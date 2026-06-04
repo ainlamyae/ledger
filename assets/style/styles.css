@@ -4,6 +4,12 @@
     box-sizing: border-box;
 }
 
+input,
+select,
+textarea {
+    max-width: 100%;
+}
+
 :root {
     color-scheme: light;
     --color-nav: #0d2e4f;
@@ -69,6 +75,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    overflow-x: hidden;
 }
 
 .top-banner {
@@ -505,6 +512,7 @@ kbd {
 .card .value {
     font-size: 1.6rem;
     font-weight: 700;
+    text-align: right;
 }
 
 .grid {
@@ -720,6 +728,12 @@ td {
     white-space: nowrap;
 }
 
+#transactions-table th:nth-child(7),
+#accounts-table th:nth-child(4),
+#wellness-table th:nth-child(5) {
+    text-align: right;
+}
+
 th {
     color: var(--color-text-muted);
 }
@@ -742,6 +756,19 @@ th.sortable:hover {
 
 .sort-indicator {
     font-size: .75rem;
+}
+
+.applications-group-title {
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--color-text-muted);
+    margin: 1rem 0 .5rem;
+}
+
+.applications-group-title:first-child {
+    margin-top: 0;
 }
 
 .app-card {
@@ -821,10 +848,12 @@ th.sortable:hover {
 
 .income {
     color: var(--color-income);
+    text-align: right;
 }
 
 .expense {
     color: var(--color-expense);
+    text-align: right;
 }
 
 .reconciliation-status {
@@ -1211,12 +1240,6 @@ td .btn {
     margin-bottom: 1rem;
 }
 
-.export-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 1rem;
-}
-
 .export-summary-text {
     margin-top: 1rem;
 }
@@ -1285,6 +1308,10 @@ td .btn {
 
     .gate {
         padding: 1rem;
+    }
+
+    .export-date-range {
+        gap: .5rem;
     }
 
     .landing-hero h1 {

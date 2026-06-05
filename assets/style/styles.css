@@ -8,6 +8,7 @@ input,
 select,
 textarea {
     max-width: 100%;
+    font-size: var(--input-font-size);
 }
 
 :root {
@@ -28,6 +29,12 @@ textarea {
     --color-error-border: #fecaca;
     --color-info-bg: #eff6ff;
     --color-info-border: #bfdbfe;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow-card: 0 1px 3px rgba(0,0,0,.08);
+    --shadow-dropdown: 0 4px 16px rgba(0,0,0,.15);
+    --transition-colors: background-color .2s ease, color .2s ease, border-color .2s ease;
+    --input-font-size: 16px;
 }
 
 :root[data-theme="dark"] {
@@ -49,7 +56,7 @@ body,
 .landing-feature,
 .modal-card,
 .btn {
-    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+    transition: var(--transition-colors);
 }
 
 :focus-visible {
@@ -78,15 +85,6 @@ body {
     overflow-x: hidden;
 }
 
-.top-banner {
-    background: var(--color-nav-hover);
-    color: #fff;
-    text-align: center;
-    font-style: italic;
-    font-size: .85rem;
-    padding: .4rem 1rem;
-}
-
 header {
     background: var(--color-nav);
     padding: .75rem 1.5rem;
@@ -104,6 +102,7 @@ header h1 {
     display: flex;
     align-items: center;
     gap: .4rem;
+    font-size: 1.25rem;
 }
 
 .logo-icon {
@@ -178,10 +177,6 @@ header h1 {
     scroll-margin-top: 65px;
 }
 
-header h1 {
-    font-size: 1.25rem;
-}
-
 .header-actions {
     display: flex;
     align-items: center;
@@ -249,8 +244,8 @@ header .btn:hover {
     background: var(--color-surface);
     color: var(--color-text);
     border: 1px solid var(--color-border);
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0,0,0,.15);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-dropdown);
     padding: .75rem;
     min-width: 200px;
     z-index: 20;
@@ -304,7 +299,7 @@ header .btn:hover {
     font: inherit;
     font-size: .85rem;
     padding: .4rem .75rem;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
@@ -370,10 +365,10 @@ header .btn:hover {
 
 .landing-feature {
     background: var(--color-surface);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 1.25rem;
     text-align: left;
-    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    box-shadow: var(--shadow-card);
 }
 
 .landing-feature h3 {
@@ -406,7 +401,7 @@ header .btn:hover {
     gap: 1rem;
     background: var(--color-error-bg);
     border: 1px solid var(--color-error-border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: .75rem 1rem;
     margin: 0 0 1rem;
 }
@@ -419,7 +414,7 @@ header .btn:hover {
     gap: .75rem;
     background: var(--color-info-bg);
     border: 1px solid var(--color-info-border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: .75rem 1rem;
     margin: 0 0 .5rem;
 }
@@ -439,7 +434,7 @@ header .btn:hover {
     background: var(--color-surface);
     color: var(--color-text);
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     box-shadow: 0 4px 16px rgba(0,0,0,.2);
     padding: .75rem 1rem;
     z-index: 30;
@@ -479,28 +474,23 @@ kbd {
 
 .cards {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 260px));
+    justify-content: start;
     gap: .75rem;
     margin-bottom: .75rem;
 }
 
-@media (max-width: 1100px) {
-    .cards {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
 @media (max-width: 820px) {
     .cards {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 260px));
     }
 }
 
 .card {
     background: var(--color-surface);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: .75rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    box-shadow: var(--shadow-card);
 }
 
 .card h3 {
@@ -523,16 +513,15 @@ kbd {
 
 .panel {
     background: var(--color-surface);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: .65rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,.08);
-    transition: background-color .2s ease, color .2s ease, border-color .2s ease,
-        transform .2s ease, box-shadow .2s ease;
+    box-shadow: var(--shadow-card);
+    transition: var(--transition-colors), transform .2s ease, box-shadow .2s ease;
 }
 
 .panel-group {
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: .6rem;
     display: flex;
     flex-direction: column;
@@ -669,8 +658,9 @@ kbd {
 .filters input,
 .filters select {
     font: inherit;
+    font-size: var(--input-font-size);
     padding: .5rem;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
@@ -1025,7 +1015,7 @@ td .btn {
 
 .modal-card {
     background: var(--color-surface);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 1.25rem;
     width: 100%;
     max-width: 420px;
@@ -1037,63 +1027,34 @@ td .btn {
     margin-bottom: 1rem;
 }
 
-#tx-form label,
-#tx-bulk-edit-form label,
-#account-form label,
-#timesheet-form label,
-#wellness-form label,
-#contact-form label,
-#travel-form label,
-#application-form label {
+.app-form label {
     display: block;
     margin-bottom: .6rem;
     font-size: .9rem;
     color: var(--color-text-muted);
 }
 
-#tx-form input,
-#tx-form select,
-#tx-bulk-edit-form input,
-#tx-bulk-edit-form select,
-#account-form input,
-#account-form select,
-#timesheet-form input,
-#timesheet-form select,
-#timesheet-form textarea,
-#wellness-form input,
-#wellness-form select,
-#wellness-form textarea,
-#contact-form input,
-#contact-form select,
-#contact-form textarea,
-#travel-form input,
-#travel-form select,
-#application-form input,
-#application-form select {
+.app-form input,
+.app-form select,
+.app-form textarea {
     display: block;
     width: 100%;
     margin-top: .25rem;
     font: inherit;
+    font-size: var(--input-font-size);
     padding: .5rem;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
 }
 
-#tx-form select,
-#tx-bulk-edit-form select,
-#account-form select,
-#timesheet-form select,
-#wellness-form select,
-#travel-form select {
+.app-form select {
     width: auto;
     min-width: 45%;
 }
 
-#timesheet-form textarea,
-#wellness-form textarea,
-#contact-form textarea {
+.app-form textarea {
     resize: vertical;
 }
 
@@ -1190,8 +1151,9 @@ td .btn {
     width: 100%;
     margin-top: .25rem;
     font: inherit;
+    font-size: var(--input-font-size);
     padding: .5rem;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
@@ -1207,8 +1169,9 @@ td .btn {
 .export-filter-row select,
 .export-filter-row input {
     font: inherit;
+    font-size: var(--input-font-size);
     padding: .5rem;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
@@ -1250,7 +1213,27 @@ td .btn {
     }
 }
 
+@media (max-width: 800px) {
+    html {
+        font-size: 14.5px;
+    }
+
+    .container {
+        padding: 1.25rem;
+    }
+
+    .cards,
+    .donut-grid,
+    .grid {
+        gap: .6rem;
+    }
+}
+
 @media (max-width: 640px) {
+    html {
+        font-size: 14px;
+    }
+
     .container {
         padding: 1rem;
     }
@@ -1394,11 +1377,32 @@ td .btn {
     }
 
     .modal {
-        padding: 1rem;
+        padding: .5rem;
     }
 
     .modal-card {
-        padding: 1rem;
+        max-width: 320px;
+        padding: .85rem;
+    }
+
+    .modal-card h2 {
+        margin-bottom: .6rem;
+        font-size: 1.05rem;
+    }
+
+    .app-form label {
+        margin-bottom: .35rem;
+        font-size: .82rem;
+    }
+
+    .app-form input,
+    .app-form select,
+    .app-form textarea {
+        padding: .4rem;
+    }
+
+    .modal-actions {
+        gap: .4rem;
     }
 
     .error-banner {

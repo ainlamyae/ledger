@@ -599,6 +599,7 @@ async function loadDashboard(forceRefresh = false) {
     // this survives a refresh instead of always starting shown.
     privacyMode = getSetting('SHOW_AMOUNTS', 1) === 0;
     updatePrivacyButtonUI();
+    // Same 0/1 convention as SHOW_AMOUNTS, just for the bulb row.
   });
 
   // Physique is what the Health Indicators charts, the today tiles, the
@@ -657,6 +658,12 @@ async function loadDashboard(forceRefresh = false) {
     // rather than off just one of them like the two panels above.
     Promise.all([physiquePromise, nutritionPromise]).then(() => {
       renderProteinRotationChart(wellnessDateRange());
+    }),
+    // Activity Rotation needs Physique (logged Workout notes) and Activities
+    // (each exercise's Group and Weekly Target) both loaded — same
+    // refresh-once-both-are-in reasoning as Protein Source Rotation above.
+    Promise.all([physiquePromise, activitiesPromise]).then(() => {
+      renderActivityRotationChart(wellnessDateRange());
     }),
     initContacts(forceRefresh),
     // Its own read of the Breakdown tab rather than a share of loadReport's: that
@@ -913,6 +920,7 @@ function bootDashboard() {
   // chart reads, and its first render is one of the readers.
   initWellnessRangeControl();
   initProteinRotationPanel();
+  initActivityRotationPanel();
   initFinancialInsight();
   initWorkoutPlan();
   setupScrollSpy();

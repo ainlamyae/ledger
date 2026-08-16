@@ -41,6 +41,16 @@
     // Same reasoning as the theme check above, for cached settings.
     try {
         var cachedSettings = JSON.parse(localStorage.getItem('ledger_cache_settings') || 'null');
+        // Same pre-paint trick for the Health/Finance/Other blocks, but inverted:
+        // they're HIDDEN unless SHOW_BLOCKS is explicitly 1, so the home page
+        // paints without them (and app.js skips loading them) by default. Guarded
+        // to the root page — window.ledgerSectionPage is defined synchronously by
+        // section-page.js before this adopted script runs, and a section page must
+        // always show its one block regardless of this preference.
+        if (!window.ledgerSectionPage
+            && Number(cachedSettings && cachedSettings.data && cachedSettings.data.SHOW_BLOCKS) !== 1) {
+            document.documentElement.setAttribute('data-blocks-pref', 'hidden');
+        }
     } catch (e) {}
 </script>
 <script>
@@ -115,6 +125,7 @@
                 <button id="rename-sheet-btn" class="account-menu-item">Rename Ledger file</button>
                 <button id="switch-sheet-btn" class="account-menu-item">Switch spreadsheet</button>
                 <button id="open-sheet-btn" class="account-menu-item">Open in Google Sheets</button>
+                <button id="blocks-toggle-btn" class="account-menu-item" hidden title="Show or hide the Health/Finance/Other blocks — hidden by default so the home page loads fast">Show blocks</button>
                 <button id="theme-toggle-btn" class="account-menu-item">Switch to dark mode</button>
                 <button id="privacy-toggle-btn" class="account-menu-item" hidden>Hide amounts</button>
                 <button id="signout-btn" class="account-menu-item account-menu-item-divider">Sign out</button>
@@ -434,7 +445,7 @@
                     days
                 </label>
                 <div id="insight-patterns-profile" class="insight-data-preview"></div>
-                <div class="table-responsive table-compact">
+                <div class="table-responsive">
                     <table id="insight-patterns-table">
                         <thead>
                         <tr>
@@ -551,7 +562,6 @@
 
             <div class="filters">
                 <input type="text" id="nutrition-search" placeholder="Search classification or ingredient name...">
-                <button type="button" id="nutrition-usage-btn" class="btn" title="Count how many logged Consumption lines (across every Physique day) resolved to each ingredient below, filling in the Uses column so you can sort it and spot ones you've stopped using — never saved anywhere, just recomputed here on demand">📊 Count Uses</button>
             </div>
 
             <div class="table-responsive">
@@ -773,6 +783,7 @@
 
             <div class="filters">
                 <input type="text" id="tx-search" placeholder="Search payee, description, account, category...">
+                <input type="text" id="tx-payee-filter" list="tx-payee-options" placeholder="All Payees" title="Narrow to one payee — type to autocomplete against your past payees">
                 <select id="tx-category-filter"></select>
             </div>
 
@@ -2170,7 +2181,7 @@
         </div>
 
         <h4>Daily</h4>
-        <div id="bmr-calibration-days" class="table-responsive table-compact">
+        <div id="bmr-calibration-days" class="table-responsive">
             <table>
                 <thead>
                 <tr>
@@ -2188,7 +2199,7 @@
         </div>
 
         <h4>Periods</h4>
-        <div id="bmr-calibration-weeks" class="table-responsive table-compact">
+        <div id="bmr-calibration-weeks" class="table-responsive">
             <table>
                 <thead>
                 <tr>
@@ -2285,6 +2296,7 @@
             <p id="activity-form-error" class="status" hidden></p>
 
             <div class="modal-actions">
+                <button type="button" id="activity-update-btn" class="btn" hidden title="Save these changes, then find every Physique day whose Workout mentions this activity's OLD name, rename those lines (if the name changed) and reprice that day's Duration and Calories Out at the new MET">Update</button>
                 <button type="button" id="activity-log-btn" class="btn btn-primary" title="Log this activity as today's workout">Log</button>
                 <button type="submit" class="btn btn-primary">Save</button>
                 <button type="button" id="activity-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
@@ -2345,6 +2357,7 @@
                 <button type="button" id="nutrition-pull-micros-single-btn" class="btn" title="Look up the typed Name's top USDA FoodData Central match and fill Calories, Protein and the full Micronutrients panel from it, scaled to Amount — Amount itself must already carry a real gram figure, and is never touched">🧬 Pull Micronutrients</button>
                 <button type="button" id="nutrition-normalize-btn" class="btn" title="Capitalize each word of Name, then rescale Amount to 100g and multiply Calories, Protein, Fiber, Fat, Carb, TEF and any pulled Micronutrients by the same factor — the gram rescale needs Amount to already carry a real gram figure">Normalize</button>
                 <button type="button" id="nutrition-update-btn" class="btn" hidden title="Save these changes, then find every Physique day whose Consumption mentions this ingredient's OLD name and rewrite those lines (renaming them if the name changed) plus their Breakdown entries and day totals to match — for any line whose unit can't be locally rescaled (e.g. cup, tbsp), only the name is updated">Update</button>
+                <button type="button" id="nutrition-log-btn" class="btn btn-primary" title="Log this ingredient as today's Consumption">Log</button>
                 <button type="submit" class="btn btn-primary">Save</button>
                 <button type="button" id="nutrition-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
             </div>

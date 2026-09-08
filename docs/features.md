@@ -37,6 +37,7 @@
 - **Accessibility** — `role="dialog"`/`aria-modal` on modals, focus trap, focus restore, keyboard-operable headers, visible focus rings.
 - **Dark mode** — floating toggle, persisted.
 - **Privacy mode** — floating toggle masks amounts, health figures, contact details and Settings values.
+- **Bulb visibility** — Section pages always keep their cards.
 - **No service worker** — the page's HTML/CSS/JS always come from the server. The old offline shell cache (`sw.js`) served cached scripts ahead of the network while section pages fetch `index.html` fresh, so an update ran new markup against old scripts; `sw.js` is now a stub that clears every cache and unregisters itself in browsers that still have it, and `index.html` removes any leftover registration on load.
 
 ## Hub and pages

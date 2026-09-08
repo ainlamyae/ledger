@@ -10,6 +10,9 @@ const CURRENCY_FORMAT = new Intl.NumberFormat('en-US', { style: 'currency', curr
 // the dashboard somewhere it can be seen over your shoulder).
 let privacyMode = false;
 
+// The home page's section glance cards; "Hide bulbs", SHOW_BULBS.
+let bulbsVisible = true;
+
 // Replaces every digit with '*', so masked values keep their currency
 // symbol, sign, and separators (e.g. "$1,234.56" -> "$*,***.**").
 function maskDigits(str) {
@@ -604,6 +607,9 @@ async function loadDashboard(forceRefresh = false) {
       privacyMode = getSetting('SHOW_AMOUNTS', 1) === 0;
       updatePrivacyButtonUI();
       // Same 0/1 convention as SHOW_AMOUNTS, just for the bulb row.
+      bulbsVisible = getSetting('SHOW_BULBS', 1) !== 0;
+      updateBulbsButtonUI();
+      applyBulbsVisibility();
       // Same 0/1 convention, but DEFAULT 0 (hidden) — the home page deliberately
       // starts without its blocks, showing them only once asked.
     });
@@ -840,6 +846,34 @@ function setupPrivacyToggle() {
   });
 }
 
+function updateBulbsButtonUI() {
+  const btn = document.getElementById('bulbs-toggle-btn');
+  btn.textContent = bulbsVisible ? 'Hide bulbs' : 'Show bulbs';
+}
+
+// Home page only; section pages keep their cards.
+function applyBulbsVisibility() {
+  if (window.ledgerSectionPage) return;
+  if (bulbsVisible) {
+    document.documentElement.removeAttribute('data-bulbs-pref');
+  } else {
+    document.documentElement.setAttribute('data-bulbs-pref', 'hidden');
+  }
+}
+
+function setupBulbsToggle() {
+  updateBulbsButtonUI();
+
+  document.getElementById('bulbs-toggle-btn').addEventListener('click', () => {
+    bulbsVisible = !bulbsVisible;
+    updateBulbsButtonUI();
+    applyBulbsVisibility();
+    saveSettingValues({ SHOW_BULBS: bulbsVisible ? 1 : 0 }).catch((err) => {
+      console.error('Failed to save SHOW_BULBS setting:', err);
+    });
+  });
+}
+
 function setupScrollSpy() {
   const navLinks = [...document.querySelectorAll('#main-nav a')];
 
@@ -978,6 +1012,7 @@ function bootDashboard() {
   if (!window.ledgerSectionPage) routeDashboard();
   setupThemeToggle();
   setupPrivacyToggle();
+  setupBulbsToggle();
   setupNotificationsButton();
   setupKeyboardShortcuts();
   applyChartTheme();

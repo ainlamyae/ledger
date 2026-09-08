@@ -41,6 +41,10 @@
     // Same reasoning as the theme check above, for cached settings.
     try {
         var cachedSettings = JSON.parse(localStorage.getItem('ledger_cache_settings') || 'null');
+        // Same for "Hide bulbs" (SHOW_BULBS).
+        if (Number(cachedSettings && cachedSettings.data && cachedSettings.data.SHOW_BULBS) === 0) {
+            document.documentElement.setAttribute('data-bulbs-pref', 'hidden');
+        }
     } catch (e) {}
 </script>
 <script>
@@ -109,6 +113,7 @@
                 <button id="theme-toggle-btn" class="account-menu-item">Switch to dark mode</button>
                 <button id="privacy-toggle-btn" class="account-menu-item" hidden>Hide amounts</button>
                 <button id="notifications-btn" class="account-menu-item" hidden title="Let Chrome show Work Time's and Car Service's daily reminders">Enable notifications</button>
+                <button id="bulbs-toggle-btn" class="account-menu-item" hidden title="Show or hide the home page's Health and Finance glance cards">Hide bulbs</button>
                 <button id="signout-btn" class="account-menu-item account-menu-item-divider">Sign out</button>
             </div>
         </div>

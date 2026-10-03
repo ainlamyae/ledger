@@ -612,6 +612,7 @@ async function loadDashboard(forceRefresh = false) {
       bulbsVisible = getSetting('SHOW_BULBS', 1) !== 0;
       updateBulbsButtonUI();
       applyBulbsVisibility();
+      renderInsightAgeBadges();
       // Same 0/1 convention, but DEFAULT 0 (hidden) — the home page deliberately
       // starts without its blocks, showing them only once asked.
     });

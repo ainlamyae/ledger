@@ -9,7 +9,7 @@
 | Authentication | [Google Identity Services](https://developers.google.com/identity), OAuth 2.0, `drive.file` + `userinfo.*` scopes |
 | File selection | [Google Picker API](https://developers.google.com/drive/picker) |
 | Data store | Google Sheets API v4 |
-| AI / nutrition | [Groq](https://groq.com/) chat-completions and [USDA FoodData Central](https://fdc.nal.usda.gov/) — per-user keys in `Setting` |
+| AI / nutrition | [Groq](https://groq.com/) or [OpenRouter](https://openrouter.ai/) chat-completions (`AI_PROVIDER`) and [USDA FoodData Central](https://fdc.nal.usda.gov/) — per-user keys in `Setting` |
 | Hosting | GitHub Pages |
 
 ---

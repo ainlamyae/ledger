@@ -32,6 +32,17 @@ function formatCurrency(value) {
   return privacyMode ? maskDigits(formatted) : formatted;
 }
 
+// A stock's own currency: "$1,234.56" for CAD, "US$1,234.56" for USD.
+const MONEY_FORMATS = new Map();
+
+function formatMoney(value, currency = 'CAD', { mask = true } = {}) {
+  if (!MONEY_FORMATS.has(currency)) {
+    MONEY_FORMATS.set(currency, new Intl.NumberFormat('en-CA', { style: 'currency', currency }));
+  }
+  const formatted = MONEY_FORMATS.get(currency).format(value);
+  return mask && privacyMode ? maskDigits(formatted) : formatted;
+}
+
 // Shared by the Transactions, Accounts, and Time Log tables for the "no
 // rows to show" case, so an empty sheet (or filter with no matches) doesn't
 // just render a blank table.
@@ -690,7 +701,17 @@ async function loadDashboard(forceRefresh = false) {
       ] : []),
       ...((shows('finance') || shows('track') || home) ? [initTransactions(forceRefresh)] : []),
       ...(home && !shows('track') ? [initTimeSheet(forceRefresh)] : []),
-      ...(shows('finance') ? [initAccountManager(forceRefresh), initBreakdown(forceRefresh)] : []),
+      // Watchlist alerts badge the Watch List and Market tiles, here and on home;
+      // the price check runs in the background once the keys (settings) are in.
+      ...((shows('finance') || home) ? [initWatchlist(forceRefresh).then(() => {
+        settingsPromise.then(() => checkWatchlistAlerts()).catch(() => {});
+        return initStockAnalysisLog();
+      })] : []),
+      ...(shows('finance') ? [
+        initAccountManager(forceRefresh),
+        initBreakdown(forceRefresh),
+        initTrades(forceRefresh),
+      ] : []),
       ...(shows('track') ? [
         initTimeSheet(forceRefresh),
         settingsPromise.then(() => initTravel(forceRefresh)),
@@ -936,6 +957,9 @@ const AUTH_GATED_SELECTOR = [
   '#contacts-bulk-delete-btn',
   '#import-csv-btn',
   '#formula-save-btn',            // Tune's Save
+  '#portfolio-write-mv-btn',
+  '#analysis-generate-btn',       // saves its read to the Analysis tab
+  '#analysis-apply-alerts-btn',   // writes the AI's alerts to the Watchlist tab
 ].join(', ');
 
 // Reads the sheet but never writes it, so it has no business prompting: the
@@ -1018,6 +1042,7 @@ function bootDashboard() {
   initProteinRotationPanel();
   initActivityRotationPanel();
   initFinancialInsight();
+  initStockAnalysis();
   initWorkoutPlan();
   setupScrollSpy();
   // A section page has routed already (routeDashboard, before this boot step).

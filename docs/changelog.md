@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](versi
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.4.0** | feat(leetcode): add track leetcode page with neetcode roadmap |
+| (this commit) | **3.5.0** | feat(nav): let the sidebar hide and colour-code hub tiles |
+| `6d933e6` | **3.4.0** | feat(leetcode): add track leetcode page with neetcode roadmap |
 | `e2ae988` | **3.3.0** | feat(versioning): generate a changelog and count versions from 0.0.0 |
 | `8e965f8` | **3.2.0** | feat(versioning): derive app version from conventional commits |
 | `fef9ec8` | **3.1.0** | feat(charts): replace date pickers with range buttons |

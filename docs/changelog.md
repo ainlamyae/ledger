@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](versi
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.7.0** | feat(nav): open contact and settings from the account menu |
+| (this commit) | **3.8.0** | feat(tune): add navy body-fat and lean body mass choice |
+| `d95fd8c` | **3.7.0** | feat(nav): open contact and settings from the account menu |
 | `939819b` | **3.6.0** | feat(activity): price new workout exercises with ai |
 | `508f320` | **3.5.0** | feat(nav): let the sidebar hide and colour-code hub tiles |
 | `6d933e6` | **3.4.0** | feat(leetcode): add track leetcode page with neetcode roadmap |

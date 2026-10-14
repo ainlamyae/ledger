@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](versi
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.9.0** | feat(nav): hide breakdown from tiles and title-case workout names |
+| (this commit) | **3.10.0** | feat(health): adopt section-page naming and add chart legends |
+| `595d68d` | **3.9.0** | feat(nav): hide breakdown from tiles and title-case workout names |
 | `68e278a` | **3.8.0** | feat(tune): add navy body-fat and lean body mass choice |
 | `d95fd8c` | **3.7.0** | feat(nav): open contact and settings from the account menu |
 | `939819b` | **3.6.0** | feat(activity): price new workout exercises with ai |

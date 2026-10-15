@@ -15,4 +15,5 @@
 ## Other
 
 - **Contacts** — searchable, paginated list; bulk export (Google/Outlook CSV), delete and merge.
+  - **Every key has a Note**: a save, the Settings form with its Note left blank, and every load fill a blank Notes cell from `SETTING_DEFAULT_NOTES` (`other-settings.js`, one note per key the app writes); an AI mode's `…_LAST_RESULT` / `…_LAST_GENERATED_AT` get one built from the key (`settingDefaultNote`).
 - **No caching** — every load and Refresh reads the sheets directly; see [Caching](../caching.md).

@@ -30,7 +30,7 @@ ledger/
 │       ├── health-nutrition.js          # Nutrition table, Group, USDA lookup
 │       ├── health-physique-estimator.js  # Calculate for food
 │       ├── health-activity-estimator.js # Calculate for workouts
-│       ├── charts-base.js        # Shared chart theming/axis/legend helpers + upsertChart
+│       ├── charts-base.js        # Shared chart theming/axis/legend helpers, htmlTooltip + upsertChart
 │       ├── confetti.js           # Confetti burst for body-mass progress and income saves; warnWithPulse (red pulse + shake) for a day short of the desired deficit
 │       ├── health-math.js      # Pure health/desired-figure formulas (BMR, TEF, projection, …)
 │       ├── health-chart.js    # Chart renderers

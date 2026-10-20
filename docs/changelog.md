@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](versi
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.16.0** | feat(leetcode): add progress card and responsive heatmap |
+| (this commit) | 3.16.1 | fix(tune): compute the BMR_avg ratio from today's figures |
+| `7e85aab` | **3.16.0** | feat(leetcode): add progress card and responsive heatmap |
 | `1810d43` | **3.15.0** | feat(charts): render chart tooltips over the page |
 | `b07cccb` | **3.14.0** | feat(charts): add intake chart and optional detail charts |
 | `c948cbe` | **3.13.0** | feat(charts): export health and finance charts as PNG |

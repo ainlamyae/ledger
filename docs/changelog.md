@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](versi
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 3.16.1 | fix(tune): compute the BMR_avg ratio from today's figures |
+| (this commit) | **3.17.0** | feat(physique): show selected BMR, macro rows and M in derived table |
+| `ca1ede9` | 3.16.1 | fix(tune): compute the BMR_avg ratio from today's figures |
 | `7e85aab` | **3.16.0** | feat(leetcode): add progress card and responsive heatmap |
 | `1810d43` | **3.15.0** | feat(charts): render chart tooltips over the page |
 | `b07cccb` | **3.14.0** | feat(charts): add intake chart and optional detail charts |

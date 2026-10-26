@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](versi
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.21.0** | feat(charts): start the calorie trend at an averaged baseline |
+| (this commit) | **3.22.0** | feat(physique): reorganise the form into labelled cards |
+| `9bdc67e` | **3.21.0** | feat(charts): start the calorie trend at an averaged baseline |
 | `305f5fc` | **3.20.0** | feat(charts): blend grade colours and add leetcode daily badge |
 | `0246dc9` | **3.19.0** | feat(charts): add daily progress heatmap and five-step grading |
 | `79113ef` | **3.18.0** | feat(physique): add remain column and colour-coded derived amounts |

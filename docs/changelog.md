@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](versi
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.23.0** | feat(leetcode): add video links, durations and watch progress |
+| (this commit) | **3.24.0** | feat(charts): simplify body mass dots and use an L_p-day trend |
+| `e0f5feb` | **3.23.0** | feat(leetcode): add video links, durations and watch progress |
 | `0c1da7b` | **3.22.0** | feat(physique): reorganise the form into labelled cards |
 | `9bdc67e` | **3.21.0** | feat(charts): start the calorie trend at an averaged baseline |
 | `305f5fc` | **3.20.0** | feat(charts): blend grade colours and add leetcode daily badge |

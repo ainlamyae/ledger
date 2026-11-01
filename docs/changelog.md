@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](versi
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.28.0** | feat(leetcode): add a printable Python cheat sheet |
+| (this commit) | **3.29.0** | feat(motion): add opener-aware motion and unified toast messages |
+| `3502b25` | **3.28.0** | feat(leetcode): add a printable Python cheat sheet |
 | `59d08f5` | **3.27.0** | feat(nutrition): list top USDA matches when completing a food |
 | `0b3f531` | **3.26.0** | feat(charts): show dates in heatmap cells and grade TEF by goal |
 | `c8fb310` | **3.25.0** | feat(charts): smooth averages over L_p and redesign leetcode heatmap |

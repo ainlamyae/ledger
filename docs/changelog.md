@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](versi
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.33.0** | feat(insight): show insight data and AI replies in cards |
+| (this commit) | **3.34.0** | feat(physique): sum amounts in the consumption total row |
+| `b974f98` | **3.33.0** | feat(insight): show insight data and AI replies in cards |
 | `dc62f58` | **3.32.0** | feat(ui): place every table in a titled card |
 | `417e96b` | **3.31.0** | feat(motion): centralise animations and split heatmap by month |
 | `478d43c` | **3.30.0** | feat(motion): rebuild motion on spring physics |

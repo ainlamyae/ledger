@@ -8,7 +8,7 @@ Each file opens with an **At a glance** summary, followed by the details.
 
 | Page | Covers |
 |---|---|
-| [Layout & Interaction](layout.md) | Responsive layout, iOS-style motion (forms zoom from their button, pages push/pop), content-width tables (columns 5px apart), forms, shortcuts, exports, printing, accessibility, dark/privacy mode |
+| [Layout & Interaction](layout.md) | Responsive layout, motion (`down`/`up` by the breadcrumb, `sideways` on the same level; only cards and fields move, the background, bars, breadcrumb, logo row and sidebar hold still), content-width tables (columns 5px apart), forms, shortcuts, exports, printing, accessibility, dark/privacy mode |
 | [Buttons](buttons.md) | Emoji actions (🔀 Transfer, 🔠 Capitalize Names, 📥 Import CSV, 📱/📧 contact exports, 🔄 Update Market Value) and button roles |
 | [Chart Conventions](charts.md) | Colours, axes, scoring, legends |
 

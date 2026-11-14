@@ -6,7 +6,7 @@ Every commit, newest first, with the version it produced (see [Versioning](versi
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.39.0** | feat(health): add body-shape checks to tune and stop unasked sign-in popups |
+| (this commit) | **3.39.0** | feat(health): seed Tune's τ/s/f from logged history, unify the healthy BMI band, and consolidate the intake charts |
 | `7f30e4c` | **3.38.0** | feat(health): add safe pace chart, daily supplements and micronutrient gaps |
 | `e311cae` | **3.37.0** | feat(physique): multiply consumption groups and add quick bulk duplicate |
 | `35ace1e` | 3.36.1 | fix(physique): give USDA and AI-priced breakdown rows a TEF |

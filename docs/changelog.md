@@ -2,11 +2,12 @@
 
 [← Back to README](../README.md)
 
-Every commit, newest first, with the version it produced (see [Versioning](versioning.md)); major and minor releases in bold. Rewritten on every commit by the post-commit hook (`scripts/version.cjs`); the newest row reads *(this commit)* until the next commit fills in its id.
+Every commit, newest first, with the version it produced (see [Versioning](development/versioning.md)); major and minor releases in bold. Rewritten on every commit by the post-commit hook (`scripts/version.cjs`); the newest row reads *(this commit)* until the next commit fills in its id.
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 3.40.2 | fix(sheets): make every Google Sheets read and write safe and consistent |
+| (this commit) | **3.41.0** | feat(security): add a Content-Security-Policy, pin CDN libraries and rewrite the docs |
+| `557973f` | 3.40.2 | fix(sheets): make every Google Sheets read and write safe and consistent |
 | `314870c` | 3.40.1 | refactor: tidy every script, the stylesheet and index.html, and fix eleven bugs |
 | `eb3a9a2` | **3.40.0** | feat(health): seed Tune's τ/s/f from logged history, unify the healthy BMI band, and consolidate the intake charts |
 | `5cc7fa1` | **3.39.0** | feat(health): add body-shape checks to tune and stop unasked sign-in popups |

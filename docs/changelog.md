@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 3.41.1 | fix(forms): parse number fields without eval so the CSP stops rejecting every value |
+| (this commit) | 3.41.2 | style(physique): gray the Consumption Breakdown's Amount column so it doesn't read as calories |
+| `e6476c2` | 3.41.1 | fix(forms): parse number fields without eval so the CSP stops rejecting every value |
 | `cae8360` | **3.41.0** | feat(security): add a Content-Security-Policy, pin CDN libraries and rewrite the docs |
 | `557973f` | 3.40.2 | fix(sheets): make every Google Sheets read and write safe and consistent |
 | `314870c` | 3.40.1 | refactor: tidy every script, the stylesheet and index.html, and fix eleven bugs |

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.42.0** | feat(finance): build every chart from Transaction, shorten displayed years, and refactor the touched files |
+| (this commit) | **3.43.0** | feat(nav): move Contact under Track, order hub tiles, and give every dated chart one x axis |
+| `9504604` | **3.42.0** | feat(finance): build every chart from Transaction, shorten displayed years, and refactor the touched files |
 | `c79e61c` | 3.41.2 | style(physique): gray the Consumption Breakdown's Amount column so it doesn't read as calories |
 | `e6476c2` | 3.41.1 | fix(forms): parse number fields without eval so the CSP stops rejecting every value |
 | `cae8360` | **3.41.0** | feat(security): add a Content-Security-Policy, pin CDN libraries and rewrite the docs |

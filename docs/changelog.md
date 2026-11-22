@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 3.45.1 | fix(physique): make Calculate settle in one click, stop weights counting as servings, and match Δm′ to D |
+| (this commit) | **3.46.0** | feat(nav): mirror hub tiles in the sidebar and fix Calculate's merging, rounding and toast |
+| `fe988e0` | 3.45.1 | fix(physique): make Calculate settle in one click, stop weights counting as servings, and match Δm′ to D |
 | `988479d` | **3.45.0** | feat(forms): turn Transfer's Pay Off, Work Time's Holiday and Physique's Pattern ticks into buttons |
 | `268f470` | 3.44.1 | fix(physique): make Consumption the reference for Calculate, put selection buttons beside the header's, and refactor the touched files |
 | `91fe04f` | **3.44.0** | feat(nav): replace Other with a Settings section at /setting/ and colour Watch List as a chart |

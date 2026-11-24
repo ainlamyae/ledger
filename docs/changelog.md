@@ -6,7 +6,7 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.46.0** | feat(nav): mirror hub tiles in the sidebar and fix Calculate's merging, rounding and toast |
+| (this commit) | **3.46.0** | fix(physique): make the breakdown table's TEF total match the Summary |
 | `fe988e0` | 3.45.1 | fix(physique): make Calculate settle in one click, stop weights counting as servings, and match Δm′ to D |
 | `988479d` | **3.45.0** | feat(forms): turn Transfer's Pay Off, Work Time's Holiday and Physique's Pattern ticks into buttons |
 | `268f470` | 3.44.1 | fix(physique): make Consumption the reference for Calculate, put selection buttons beside the header's, and refactor the touched files |

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.47.0** | feat(physique): resolve + - * / sums in Consumption lines on Calculate |
+| (this commit) | 3.47.1 | docs(structure): list Consumption line sums under health-physique-breakdown.js |
+| `859c7a2` | **3.47.0** | feat(physique): resolve + - * / sums in Consumption lines on Calculate |
 | `7588c93` | 3.46.1 | fix(physique): make the breakdown table's TEF total match the Summary |
 | `1f71180` | **3.46.0** | feat(nav): mirror hub tiles in the sidebar and fix Calculate's merging, rounding and toast |
 | `fe988e0` | 3.45.1 | fix(physique): make Calculate settle in one click, stop weights counting as servings, and match Δm′ to D |

@@ -237,27 +237,25 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
   });
 
   // Amount green/red by the Status and Intake Macros cards' rules (health-chart.js).
-  const towardHealthy = (v, healthy) => (downward ? v <= healthy : v >= healthy);
+  const massBand = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
   const bandTone = (g, band, within) => (within(g, band) || g > band.max ? 'income' : 'expense');
-  const isCut = getCalorieDesiredKind(healthEntries) === 'max';
   const carbTone = (g) => (withinCarbBand(g, bands.carb) ? 'income' : g > bands.carb.max ? 'expense' : 'neutral');
-  const balanceGood = energy ? (balanceDesired !== null
-    ? (isCut ? balance <= balanceDesired : balance >= balanceDesired)
-    : (isCut ? balance < 0 : balance > 0)) : null;
+  const balanceGood = energy ? balanceVerdict(balance, balanceDesired, downward) : null;
   // BMR: the calibrated BMR above the mean of Mifflin-St Jeor and Katch-McArdle.
   const bmrGood = [bmr.BMR_cal, bmr.BMR_mif, bmr.BMR_kat].every(Number.isFinite)
     ? bmr.BMR_cal > (bmr.BMR_mif + bmr.BMR_kat) / 2 : null;
   [
-    ['mass-reading', day.bodyMass !== null ? towardHealthy(day.bodyMass, healthyMassKg) : null],
-    ['mass-mean', mass.m_avg !== undefined ? towardHealthy(mass.m_avg, healthyMassKg) : null],
-    ['mass-delta', showsMassDelta && mass.m_d !== 0 ? (downward ? mass.m_d < 0 : mass.m_d > 0) : null],
-    ['mass-bmi', mass.BMI !== undefined && bmiDesired !== null ? towardHealthy(mass.BMI, bmiDesired) : null],
+    ['mass-reading', massVerdict(day.bodyMass, downward, massBand)],
+    ['mass-mean', massVerdict(mass.m_avg, downward, massBand)],
+    ['mass-delta', showsMassDelta ? massChangeVerdict(mass.m_d * GRAMS_PER_KG, downward, massBand, day.date) : null],
+    // BMI is of m_avg, so it reads as m_avg does.
+    ['mass-bmi', mass.BMI !== undefined && bmiDesired !== null ? massVerdict(mass.m_avg, downward, massBand) : null],
     ...[['protein', withinProteinBand], ['fiber', withinFiberBand], ['fat', withinFatBand]].map(([id, within]) => (
       [`macro-${id}`, macroG[id] !== undefined ? bandTone(macroG[id], bands[id], within) : null])),
     ['macro-carb', macroG.carb !== undefined ? carbTone(macroG.carb) : null],
     ['tei', day.caloriesIn !== null ? withinCalorieDesired(day.caloriesIn, calDesired) : null],
-    // TEF past its desire toward the mass goal (more when losing); M at least its desire (AEE's test).
-    ['tef-derived', tefKcal !== null ? (downward ? tefKcal >= digDesired : tefKcal <= digDesired) : null],
+    // M at least its desire (AEE's test).
+    ['tef-derived', tefVerdict(tefKcal, digDesired, downward)],
     ['aee', actDesiredKcal !== null ? day.caloriesOut >= actDesiredKcal : null],
     ['sleep-deprivation', sdKcal !== null ? sdKcal <= 0 : null],
     ...BMR_JSON_ORDER.map((key) => [`bmr-${key.replace('BMR_', '')}`, bmrGood]),
@@ -987,11 +985,20 @@ async function recomputeStoredPhysiqueBmr(changedKeys, { force = false } = {}) {
   return ok ? physiqueDatedAscending().length : null;
 }
 
-// Every day needs a row (unlike the weekday-only work-time reminder).
+// Every day needs a row (unlike the weekday-only work-time reminder); a Body Mass reading every
+// L_p days, m̄'s window. "Log" wins the one badge slot.
 function checkHealthReminder() {
   const today = localIso();
   const logged = Boolean(savedPhysiqueDay(today));
-  setPageBadge('health', 'physique', logged ? null : { text: 'Log', title: "Today isn't logged", record: today });
+  const lastWeighed = physiqueDatedAscending().filter((p) => p.bodyMass !== null && p.date <= today).at(-1)?.date ?? null;
+  const daysSinceWeighed = lastWeighed === null ? null : daysBetween(lastWeighed, today);
+  const weighDue = daysSinceWeighed !== null && daysSinceWeighed >= bodyMassSmoothingDays();
+
+  let badge = null;
+  if (!logged) badge = { text: 'Log', title: "Today isn't logged", record: today };
+  else if (weighDue) badge = { text: 'Weigh', title: `No body mass reading in ${daysSinceWeighed} days`, record: today };
+  setPageBadge('health', 'physique', badge);
+  if (weighDue) notifyOncePerDay('ledger_last_weigh_notified', today, `Weigh in: no body mass reading in ${daysSinceWeighed} days`);
 }
 
 // --- Physique as chart input --------------------------------------------

@@ -8,9 +8,6 @@ const SETTINGS_RANGE = sheetRange(CONFIG.SHEETS.SETTINGS, 'A2:C');
 
 const CURRENCY_FORMAT = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
-// Wide enough for the sidebar to hold the settings switches.
-const SIDEBAR_MEDIA_QUERY = '(min-width: 1180px)';
-
 // The switches' last values (0/1), so they work before sign-in; Settings replaces
 // them on load. index.html's head reads this key before first paint.
 const SWITCHES_KEY = 'ledger_switches';
@@ -97,8 +94,9 @@ const TOAST_MAX_MS = 12000;
 
 let undoToastTimer = null;
 
-// A new toast clears the old timer so it can't dismiss the new one early.
-function showUndoToast(message, onUndo, error = false) {
+// A new toast clears the old timer so it can't dismiss the new one early. `actionLabel`
+// replaces ↩️ for an action that isn't an undo.
+function showUndoToast(message, onUndo, error = false, actionLabel = null) {
   clearTimeout(undoToastTimer);
 
   const toast = document.getElementById('undo-toast');
@@ -109,6 +107,9 @@ function showUndoToast(message, onUndo, error = false) {
   const oldBtn = document.getElementById('undo-toast-btn');
   const btn = oldBtn.cloneNode(true);
   oldBtn.replaceWith(btn);
+  btn.textContent = actionLabel ?? '↩️';
+  btn.title = actionLabel ?? 'Undo';
+  btn.setAttribute('aria-label', actionLabel ?? 'Undo');
   btn.hidden = !onUndo;
   btn.addEventListener('click', () => {
     clearTimeout(undoToastTimer);
@@ -235,8 +236,20 @@ function setupKeyboardShortcuts() {
   setupModalFocusManagement();
 }
 
+// A reminder's Chrome notification, at most once a day per `key` (localStorage).
+function notifyOncePerDay(key, today, body) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    if (localStorage.getItem(key) === today) return;
+    localStorage.setItem(key, today);
+  } catch (e) {
+    return;
+  }
+  new Notification('Ledger', { body });
+}
+
 // Chrome only lets a click ask for notifications, so the account menu offers it
-// until it has been answered; Work Time's and Car Service's reminders then use it.
+// until it has been answered; notifyOncePerDay's reminders then use it.
 function setupNotificationsButton() {
   const btn = document.getElementById('notifications-btn');
   const sync = () => { btn.hidden = !('Notification' in window) || Notification.permission !== 'default'; };
@@ -247,24 +260,7 @@ function setupNotificationsButton() {
   });
 }
 
-// The settings switches sit in the sidebar on a wide screen with it open, and
-// in the account menu otherwise. page-nav.js's setSideNavOpen calls this too.
-function placeSettingsSwitches() {
-  const switches = document.getElementById('settings-switches');
-  if (!switches) return;
-  const inSidebar = window.matchMedia(SIDEBAR_MEDIA_QUERY).matches
-    && document.documentElement.dataset.sideNav !== 'closed';
-  if (inSidebar) {
-    document.querySelector('.header-actions').prepend(switches);
-  } else {
-    document.querySelector('#account-menu-dropdown .account-menu-info').after(switches);
-  }
-}
-
 function setupAccountMenu() {
-  placeSettingsSwitches();
-  window.matchMedia(SIDEBAR_MEDIA_QUERY).addEventListener('change', placeSettingsSwitches);
-
   const menu = document.getElementById('account-menu');
   const btn = document.getElementById('account-menu-btn');
   const dropdown = document.getElementById('account-menu-dropdown');

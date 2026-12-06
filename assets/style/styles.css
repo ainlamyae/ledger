@@ -451,9 +451,13 @@ header .btn:hover {
 }
 
 /* The show/hide settings: a label with an iPhone switch at its right end. */
+/* Between the account menu's info block and its buttons. */
 .settings-switches {
     display: flex;
     flex-direction: column;
+    margin-bottom: var(--space-xs);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-border);
 }
 
 .switch-row {
@@ -506,13 +510,6 @@ header .btn:hover {
 /* Refresh and Clear cache: the switch rows' height. */
 .settings-switches .account-menu-item {
     min-height: 34px;
-}
-
-/* In the account menu, between the info block and the buttons. */
-.account-menu-dropdown .settings-switches {
-    margin-bottom: var(--space-xs);
-    padding-bottom: var(--space-xs);
-    border-bottom: 1px solid var(--color-border);
 }
 
 /* The name and email beside the picture: wide screens only (below). */
@@ -1140,6 +1137,7 @@ td:has(.btn) {
 #physique-micro-range-table thead th,
 #insight-micro-table thead th,
 .car-service-table thead th,
+.recurring-table thead th,
 #travel-table thead th,
 #contacts-table thead th,
 #settings-table thead th,
@@ -1169,6 +1167,7 @@ td:has(.btn) {
 #breakdown-table tr.breakdown-category-start td,
 .workout-table-strength tr.workout-group-start td,
 #transactions-table tr.tx-receipt-start td,
+.recurring-table tr.recurring-stack-start td,
 #work-time-table tr.work-time-group-start td,
 #leetcode-cheatsheet tr.leetcode-cheatsheet-start th {
     border-top: 1px solid var(--color-border);
@@ -1258,6 +1257,18 @@ td:has(.btn) {
 /* Content width, left-aligned, rather than the global table's full width. */
 .car-service-table {
     width: auto;
+}
+
+/* Recurring's two cards share one column grid (fixed, as the Cheat Sheet's), so their
+   columns line up; narrower screens scroll it in .table-responsive. */
+.recurring-table {
+    width: 100%;
+    min-width: 48rem;
+    table-layout: fixed;
+}
+
+.recurring-table th:last-child {
+    width: 6rem;
 }
 
 /* Physique's tables fill their cards; Name takes the spare width and shrinks first. */
@@ -2200,6 +2211,8 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
 
 .body-mass-progress-meter {
     margin-top: var(--space-m);
+    /* Red to green with --fill-pct (set in JS). */
+    --meter-tone: color-mix(in srgb, var(--color-income) calc(var(--fill-pct, 0) * 1%), var(--color-danger));
 }
 
 /* Progress: full width under Status and its stack. */
@@ -2270,7 +2283,7 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     top: 0;
     left: calc(var(--meter-pct, 0) * 1%);
     transform: translateX(-50%);
-    background: color-mix(in srgb, var(--color-income) calc(var(--fill-pct, 0) * 1%), var(--color-danger));
+    background: var(--meter-tone);
     color: #fff;
     font-size: var(--text-small);
     font-weight: 600;
@@ -2288,7 +2301,7 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     left: 50%;
     transform: translateX(-50%);
     border: 4px solid transparent;
-    border-top-color: color-mix(in srgb, var(--color-income) calc(var(--fill-pct, 0) * 1%), var(--color-danger));
+    border-top-color: var(--meter-tone);
 }
 
 .body-mass-progress-meter-callout.danger,
@@ -2298,6 +2311,14 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
 
 .body-mass-progress-meter-callout.danger::after {
     border-top-color: var(--color-danger);
+}
+
+/* Maintenance / Recomposition: a dot at m̄ on the healthy band instead of a fill. */
+#body-mass-progress-meter.is-band > .body-mass-progress-meter-track-wrap .body-mass-progress-meter-fill {
+    width: 8px;
+    margin-left: calc(var(--meter-pct, 0) * 1% - 4px);
+    background-image: none;
+    background-color: var(--meter-tone);
 }
 
 /* One gradient sized to the whole track, so growing the bar reveals more of it. */
@@ -3375,10 +3396,10 @@ html.section-pages .panel.page-active .panel-toggle-icon {
     }
 
     .side-nav-section {
-        margin-top: var(--space-m);
+        margin: var(--space-l) 0 var(--space-xs);
         font-weight: 600;
         font-size: var(--text-small) !important;
-        color: var(--color-text-muted) !important;
+        color: var(--color-text) !important;
     }
 
     /* White on the blue bar, as a selected page link. */
@@ -3506,16 +3527,6 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         padding: var(--space-s);
         margin: 0;
         border-top: 1px solid var(--color-border);
-    }
-
-    .header-actions .settings-switches {
-        padding-bottom: var(--space-xs);
-        border-bottom: 1px solid var(--color-border);
-    }
-
-    .header-actions .switch-row:hover,
-    .header-actions .settings-switches .account-menu-item:hover {
-        background: var(--color-border);
     }
 
     #signin-btn {
@@ -3760,17 +3771,6 @@ html.section-pages .panel.page-active:hover {
     html[data-action-bar] .action-bar > *,
     html[data-action-bar] .action-bar > .panel-actions > * {
         flex: 0 0 auto;
-    }
-
-    /* While an emoji grows (iconBusy), only the sides crop; --bar-scroll holds the scroll. */
-    html[data-action-bar] .action-bar.bar-unclipped,
-    html[data-action-bar] .app-form .modal-actions.action-bar.bar-unclipped {
-        overflow-x: clip;
-        overflow-y: visible;
-    }
-
-    html[data-action-bar] .action-bar.bar-unclipped > :not(.modal-close) {
-        translate: calc(var(--bar-scroll, 0) * -1px) 0;
     }
 
     /* Shown again in the phone's action bar (hidden in the header above). */

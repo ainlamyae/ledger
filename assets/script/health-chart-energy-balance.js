@@ -25,6 +25,8 @@ function energyBalanceSignGrade(toward) {
 // figure, by sign alone: toward or away from the way the user is headed.
 function energyBalanceGrade(balance, isCut, desired, weeklyAvg) {
   if (balance === null) return { name: null, color: chartColor('--chart-neutral') };
+  // Off Fat loss: the week's average against the target, so one big day in a balanced week isn't a miss.
+  if (intakeIsTarget()) return desiredGradeBlended(twoSidedDesiredR((weeklyAvg ?? balance) - (desired || 0)));
   if (!desired) return energyBalanceSignGrade(isCut ? balance < 0 : balance > 0);
   return desiredGradeBlended(balance / desired, weeklyAvg === null || weeklyAvg === undefined ? null : weeklyAvg / desired);
 }

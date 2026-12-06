@@ -80,6 +80,9 @@ The `Setting` tab holds every personal preference; the full list is in [Settings
 | `ledger_widget_second_clock_location` | `ledger-widgets.js` | `{ label, timezone }` for the second clock |
 | `ledger_last_reminder_notified` | `track-work-time.js` | Date the Work Time notification last fired |
 | `ledger_last_car_service_notified` | `track-car-service.js` | Date the car-service notification last fired |
+| `ledger_last_weigh_notified` | `health-physique.js` | Date the Weigh notification last fired |
+| `ledger_last_recurring_notified` | `finance-recurring.js` | Date the Recurring notification last fired |
+| `ledger_maintenance_suggested` | `health-chart-projection.js` | Date the Maintenance toast was last offered |
 | `ledger_activity_guesses` | `health-activity-estimator.js` | Guessed burn for workout names not yet in the sheet |
 | `ledger_market_symbol` | `finance-watchlist.js`, `finance-market.js` | The stock last shown on Market |
 | `ledger_portfolio_range`, `ledger_analysis_range` | `finance-portfolio.js`, `finance-market.js` | Last chart range on Portfolio and Market |

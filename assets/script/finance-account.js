@@ -94,6 +94,7 @@ async function refreshAccountsList(forceRefresh = false) {
   accountsDataLoaded = true;
   renderAccountPaymentBadge();
   renderAccountsList();
+  renderRecurring();
   renderAccountCompositionChart(allAccounts);
 }
 
@@ -103,11 +104,10 @@ function parsePaymentDay(value) {
   return value !== '' && value !== undefined && Number.isInteger(day) && day >= 1 && day <= 31 ? day : null;
 }
 
-// That day in the month `monthOffset` from today's, clamped to the month's length.
-function paymentDueDate(day, monthOffset = 0) {
-  const today = new Date();
-  const lastDay = new Date(today.getFullYear(), today.getMonth() + monthOffset + 1, 0).getDate();
-  return new Date(today.getFullYear(), today.getMonth() + monthOffset, Math.min(day, lastDay));
+// That day in the month `monthOffset` from `from`'s (today's), clamped to the month's length.
+function paymentDueDate(day, monthOffset = 0, from = new Date()) {
+  const lastDay = new Date(from.getFullYear(), from.getMonth() + monthOffset + 1, 0).getDate();
+  return new Date(from.getFullYear(), from.getMonth() + monthOffset, Math.min(day, lastDay));
 }
 
 // The badge shows only this many days after the payment day.

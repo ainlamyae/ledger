@@ -104,8 +104,7 @@
                     <span id="last-updated" class="last-updated"></span>
                 </div>
 
-                <!-- Moved into the open sidebar on wide screens (placeSettingsSwitches). -->
-                <div id="settings-switches" class="settings-switches">
+                <div class="settings-switches">
                     <button id="refresh-btn" class="account-menu-item" hidden>Refresh data</button>
                     <button id="clear-cache-btn" class="account-menu-item" title="Re-download the app's own files and reload — for when the browser is still running an older version">Clear cache</button>
                     <a href="setting/" class="account-menu-item">Settings</a>
@@ -118,7 +117,7 @@
                 <button id="rename-sheet-btn" class="account-menu-item">Rename Ledger file</button>
                 <button id="switch-sheet-btn" class="account-menu-item">Switch spreadsheet</button>
                 <button id="open-sheet-btn" class="account-menu-item">Open in Google Sheets</button>
-                <button id="notifications-btn" class="account-menu-item" hidden title="Let Chrome show Work Time's and Car Service's daily reminders">Enable notifications</button>
+                <button id="notifications-btn" class="account-menu-item" hidden title="Let Chrome show Work Time, Car Service, Weigh and Recurring daily reminders">Enable notifications</button>
                 <button id="signout-btn" class="account-menu-item account-menu-item-divider">Sign out</button>
             </div>
         </div>
@@ -253,7 +252,7 @@
                     </span>
                     <span class="body-mass-progress-meter-stat">
                         <span id="body-mass-progress-meter-remaining" class="body-mass-progress-meter-pct">—</span>
-                        <span class="body-mass-progress-meter-stat-label">left</span>
+                        <span id="body-mass-progress-meter-remaining-label" class="body-mass-progress-meter-stat-label">left</span>
                         <span id="body-mass-progress-meter-healthy" class="body-mass-progress-meter-healthy"></span>
                     </span>
                 </div>
@@ -265,11 +264,11 @@
                     <div class="body-mass-progress-meter-stats">
                         <span class="body-mass-progress-meter-stat">
                             <span id="time-progress-meter-elapsed" class="body-mass-progress-meter-pct">—</span>
-                            <span class="body-mass-progress-meter-stat-label">elapsed</span>
+                            <span id="time-progress-meter-elapsed-label" class="body-mass-progress-meter-stat-label">elapsed</span>
                         </span>
                         <span class="body-mass-progress-meter-stat">
                             <span id="time-progress-meter-remaining" class="body-mass-progress-meter-pct">—</span>
-                            <span class="body-mass-progress-meter-stat-label">ahead</span>
+                            <span id="time-progress-meter-remaining-label" class="body-mass-progress-meter-stat-label">ahead</span>
                             <span id="time-progress-meter-eta" class="body-mass-progress-meter-healthy"></span>
                         </span>
                     </div>
@@ -735,6 +734,26 @@
                 <!-- The plan's choices, together in one card. -->
                 <div class="card formula-card formula-choices">
                     <h3>Plan Choices</h3>
+                    <fieldset class="formula-solve-for formula-goal-mode">
+                        <legend>Goal</legend>
+                        <label title="Energy deficit at the weekly fat loss toward the healthy body mass; intake a ceiling.">
+                            <input type="radio" name="formula-goal-mode" value="fat-loss" checked>
+                            Fat loss
+                        </label>
+                        <label title="Energy balance: m̄ held in the maintenance band around the healthy body mass; intake a target ± tolerance.">
+                            <input type="radio" name="formula-goal-mode" value="maintenance">
+                            Maintenance
+                        </label>
+                        <label title="Energy surplus for a LEAN_GAIN_WEEKLY_PCT gain of m̄ a week, with resistance training; the scale can't split lean from fat.">
+                            <input type="radio" name="formula-goal-mode" value="lean-gain">
+                            Lean gain
+                        </label>
+                        <label title="Energy balance at your current m̄, with resistance training and the protein band; the scale can't show the composition change.">
+                            <input type="radio" name="formula-goal-mode" value="recomposition">
+                            Recomposition
+                        </label>
+                    </fieldset>
+
                     <fieldset class="formula-solve-for">
                         <legend>Solve for</legend>
                         <label><input type="radio" name="formula-solve-for" value="EIN"> Calories</label>
@@ -750,7 +769,7 @@
                     <!-- The BMR equation the plan is built on; both stay live. -->
                     <!-- Which LBM Katch-McArdle, protein and glycogen read. -->
                     <fieldset class="formula-solve-for formula-lbm-formula">
-                        <legend>Lean body mass — feeds Katch-McArdle, the protein band and glycogen</legend>
+                        <legend>Lean body mass</legend>
                         <label title="Boer (1984): LBM from body mass, height and sex. Needs no tape measurements.">
                             <input type="radio" name="formula-lbm-formula" value="boer" checked>
                             Boer (m, h, σ)
@@ -762,7 +781,7 @@
                     </fieldset>
 
                     <fieldset class="formula-solve-for formula-bmr-formula">
-                        <legend>Basal metabolic rate — drives every deficit and desired calorie figure</legend>
+                        <legend>Basal metabolic rate</legend>
                         <label title="Mifflin-St Jeor (1990): BMR from body mass, height, age and sex. The app's original equation, and the one that needs no lean-mass estimate.">
                             <input type="radio" name="formula-bmr-formula" value="mifflin" checked>
                             Mifflin-St Jeor (m, h, a, σ)
@@ -1577,6 +1596,56 @@
             </div>
         </div>
 
+        <!-- Tracked names' next dates from transactions (finance-recurring.js). -->
+        <div class="panel" data-route="recurring">
+            <div class="panel-header">
+                <h2>Recurring</h2>
+                <button id="add-recurring-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Track a name as an alert or a restock" aria-label="Add">➕</button>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Alert: 2 days before it's due</h3>
+                <div class="table-responsive">
+                    <table id="recurring-alert-table" class="table-compact recurring-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Every</th>
+                                <th>Next</th>
+                                <th>In</th>
+                                <th class="num">Usual</th>
+                                <th>Account</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="recurring-alert-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Restock: buy-by dates</h3>
+                <div class="table-responsive">
+                    <table id="recurring-restock-table" class="table-compact recurring-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Every</th>
+                                <th>Next</th>
+                                <th>In</th>
+                                <th class="num">Usual</th>
+                                <th>Account</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="recurring-restock-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <!-- Buy/sell log at average cost (finance-portfolio.js). -->
         <div class="panel" id="portfolio-panel" data-route="portfolio">
             <div class="panel-header">
@@ -2312,6 +2381,7 @@
             <div class="modal-actions">
                 <!-- Not a submit: rewrites Amount for checking before Save. -->
                 <button type="button" id="tx-tax-btn" class="btn">Tax</button>
+                <button type="button" id="tx-track-btn" class="btn btn-icon" title="Track this name on Recurring as an alert or a restock" aria-label="Track">🔁</button>
                 <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                 <button type="button" id="tx-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
             </div>
@@ -2420,6 +2490,32 @@
             <div class="modal-actions">
                 <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                 <button type="button" id="account-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="recurring-modal" class="modal" role="dialog" aria-modal="true" aria-label="Track a Recurring Expense" hidden>
+    <div class="modal-card">
+        <form id="recurring-form" class="app-form">
+            <label>Category
+                <input type="text" id="recurring-category" list="tx-category-options" placeholder="Optional — only this category's transactions">
+            </label>
+            <label>Description
+                <input type="text" id="recurring-description" list="tx-description-options" placeholder="As in a transaction's Description or Payee, e.g. Home Rent">
+            </label>
+            <label>Kind
+                <select id="recurring-kind">
+                    <option value="alert">Alert: reminder 2 days before it's due</option>
+                    <option value="restock">Restock: buy-by date, no reminder</option>
+                </select>
+            </label>
+
+            <p id="recurring-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="recurring-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
             </div>
         </form>
     </div>
@@ -2596,10 +2692,15 @@
                     <option>WAIST_CM</option>
                     <option>HIP_CM</option>
                     <option>LBM_FORMULA</option>
+                    <option>BODY_MASS_GOAL_MODE</option>
+                    <option>INTAKE_TOLERANCE_KCAL</option>
+                    <option>RECOMPOSITION_MASS_KG</option>
+                    <option>LEAN_GAIN_WEEKLY_PCT</option>
                     <option>BIRTH_DATE</option>
                     <option>SEX</option>
                     <option>WEEKLY_FAT_LOSS_KG</option>
                     <option>WEEKLY_FAT_LOSS_PCT</option>
+                    <option>RECURRING_EXPENSES</option>
                     <option>WIDGET_DEFAULT_CITY</option>
                     <option>WIDGET_SECOND_CLOCK_CITY</option>
                     <option>AI_PROVIDER</option>
@@ -3317,6 +3418,7 @@
 <script src="assets/script/finance-transaction.js"></script>
 <script src="assets/script/track-car-service.js"></script>
 <script src="assets/script/finance-account.js"></script>
+<script src="assets/script/finance-recurring.js"></script>
 <script src="assets/script/finance-breakdown.js"></script>
 <script src="assets/script/finance-watchlist.js"></script>
 <script src="assets/script/finance-portfolio.js"></script>

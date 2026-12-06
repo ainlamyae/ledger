@@ -63,6 +63,7 @@ function openFormulaPlayground() {
   lastExplicitBmrFormula = bmrFormula();
   check('formula-bmr-formula', BMR_BASIS_RADIO_VALUES.includes(bmrBasis()) ? bmrBasis() : bmrFormula());
   check('formula-lbm-formula', lbmFormula());
+  check('formula-goal-mode', bodyMassGoal());
   loadFormulaInputsFromSettings();
   applySolveForMode('DELTA_M');
   renderFormulaPreview();
@@ -90,15 +91,37 @@ async function saveFormulaSettings() {
     return;
   }
   const pctToPin = formulaNumber('formula-weekly-loss-pct');
+  const goalMode = checkedRadioValue('formula-goal-mode');
+  const goalChanged = goalMode !== bodyMassGoal();
   if (pctPinned && pctToPin === null) {
     showFieldError('formula-status', "Can't pin a fat-loss percentage while Δm% has no value — it needs a body mass and a weekly rate, or pin the deficit instead.");
     return;
   }
-  if (pinned || pinnedCalorieDesiredKcal() !== null) {
-    overrides[CALORIE_DESIRED_PIN_KEY] = pinned ? einKcal : '';
+  // Off Fat loss, Eᵢₙ is the goal's own target, so the Δm solved from it and the pins aren't
+  // Fat loss's: keep the saved ones.
+  if (goalMode === 'fat-loss') {
+    if (pinned || pinnedCalorieDesiredKcal() !== null) {
+      overrides[CALORIE_DESIRED_PIN_KEY] = pinned ? einKcal : '';
+    }
+    if (pctPinned || pinnedWeeklyFatLossPct() !== null) {
+      overrides[WEEKLY_FAT_LOSS_PCT_PIN_KEY] = pctPinned ? pctToPin : '';
+    }
+    // A surplus is Lean gain's job; under Fat loss it would turn the cap into a floor.
+    const lossInForce = pctPinned ? pctToPin : overrides.WEEKLY_FAT_LOSS_KG;
+    if (lossInForce != null && lossInForce <= 0) {
+      showFieldError('formula-status', 'Fat loss needs a weekly fat loss above 0 — pick Lean gain for a surplus.');
+      return;
+    }
+  } else {
+    delete overrides.WEEKLY_FAT_LOSS_KG;
   }
-  if (pctPinned || pinnedWeeklyFatLossPct() !== null) {
-    overrides[WEEKLY_FAT_LOSS_PCT_PIN_KEY] = pctPinned ? pctToPin : '';
+  // Written once a goal other than Fat loss is picked, so a Fat loss sheet gains no row.
+  if (goalMode !== 'fat-loss' || getSettingString(BODY_MASS_GOAL_MODE_KEY, null) !== null) {
+    overrides[BODY_MASS_GOAL_MODE_KEY] = goalMode;
+  }
+  // Recomposition holds the mass it starts at.
+  if (goalMode === 'recomposition' && (goalChanged || getSetting(RECOMPOSITION_MASS_KEY, null) === null)) {
+    overrides[RECOMPOSITION_MASS_KEY] = Math.round(bodyMassKg * 10) / 10;
   }
 
   // Activity: pin the burn the typed τ implies, or blank it so τ is held.
@@ -163,6 +186,7 @@ async function saveFormulaSettings() {
     const notes = [
       pinned ? `Intake pinned at ${einKcal} kcal` : null,
       pctPinned && !pinned ? `Fat loss pinned at ${pctToPin}%/week` : null,
+      goalChanged ? `Goal: ${BODY_MASS_GOAL_LABELS[goalMode]}` : null,
       activityPinned ? `Activity pinned at ${activityKcalToPin} kcal/day` : null,
       ...bands.map(({ label, values }) => band(label, values)),
       `BMR: ${currentBmrFormula() === 'katch' ? 'Katch-McArdle' : 'Mifflin-St Jeor'}`,

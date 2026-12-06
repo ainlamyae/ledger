@@ -628,14 +628,11 @@ async function applySuggestedAlerts() {
   if (!entry) return;
   const previous = entry.alerts ? { ...entry.alerts } : null;
   const btn = document.getElementById('analysis-apply-alerts-btn');
-  btn.disabled = true;
   try {
-    await saveWatchlistAlerts(entry, { ...suggestedAlerts.alerts, dismissed: [] });
+    await withButtonBusy(btn, () => saveWatchlistAlerts(entry, { ...suggestedAlerts.alerts, dismissed: [] }));
     showUndoToast(`Alerts set for ${entry.symbol}.`, () => saveWatchlistAlerts(entry, previous));
   } catch (err) {
     showFieldError('analysis-form-error', `Couldn't save the alerts: ${err.message}`);
-  } finally {
-    btn.disabled = false;
   }
 }
 

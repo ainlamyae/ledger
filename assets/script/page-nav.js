@@ -61,7 +61,7 @@ const QUICK_ACTIONS = {
 // A hub's tile order, by page route or quick action key; unlisted tiles go last.
 const TILE_ORDER = {
   health: ['chart', 'micronutrients', 'insight', 'nutrition', 'physique', 'activity', 'tune', 'today', 'workouts'],
-  finance: ['chart', 'watchlist', 'insight', 'transaction', 'account', 'portfolio'],
+  finance: ['chart', 'watchlist', 'insight', 'transaction', 'recurring', 'account', 'portfolio'],
 };
 
 // Tile colour (.page-tile[data-kind]); unlisted stay gray. Quick actions default to form.
@@ -314,7 +314,6 @@ function setSideNavOpen(open) {
   toggle.title = label;
   toggle.setAttribute('aria-label', label);
   toggle.setAttribute('aria-expanded', String(open));
-  if (typeof placeSettingsSwitches === 'function') placeSettingsSwitches();
   try {
     if (open) localStorage.removeItem(SIDE_NAV_KEY);
     else localStorage.setItem(SIDE_NAV_KEY, 'closed');

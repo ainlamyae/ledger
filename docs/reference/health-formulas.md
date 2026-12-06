@@ -24,6 +24,10 @@ Every formula the Health section computes, with its constants, defaults and sour
 | m_des | Healthy body mass, kg | `BODY_MASS_HEALTHY_KG` | 70 |
 | Δm | Desired weekly fat loss, kg/week (negative = bulk) | `WEEKLY_FAT_LOSS_KG` | 1% of m̄ in Tune |
 | Δm% | Desired weekly loss as % of body mass (pin) | `WEEKLY_FAT_LOSS_PCT` | blank |
+| goal | Fat loss, Maintenance, Lean gain or Recomposition | `BODY_MASS_GOAL_MODE` | `fat-loss` |
+| tol | Two-way intake tolerance, kcal/day | `INTAKE_TOLERANCE_KCAL` | 150 |
+| g_lean | Lean gain's target gain, % of m̄ a week (Iraki et al. 2019) | `LEAN_GAIN_WEEKLY_PCT` | 0.25 |
+| m_rec | Recomposition's band centre: m̄ when the goal was saved | `RECOMPOSITION_MASS_KG` | — |
 | τ | Desired daily activity, min | `ACTIVITY_DESIRED_MIN` | 100 |
 | MET | Walking MET, from the `Activity` tab's `Walk` row | — (sheet) | 3 |
 | κ | mL O₂ per kg per min per MET | `KCAL_PER_MET_KG_MIN` | 3 |
@@ -172,9 +176,21 @@ Every formula the Health section computes, with its constants, defaults and sour
 | D_bmr% | (BMR − TEI) / BMR × 100 |
 
 - **Today's figure:** evaluated at m̄; the per-day chart line uses each day's carried-forward body mass and stored BMR.
-- **Direction:** a ceiling when m_des < m̄, a floor when m_des > m̄; at goal, a negative Δm makes it a floor.
+- **Goal:** sets Δm and how intake is graded.
+
+| Goal | Δm | Intake |
+|---|---|---|
+| Fat loss | Δm or Δm%; must be > 0 | Ceiling or floor (Direction) |
+| Maintenance, Recomposition | 200 kcal/day × clamp((m̄ − c) / ΔM_gly, −1, 1), as kg; c = m_des or m_rec; past days at their stored m_avg | Target ± tol |
+| Lean gain | −g_lean % of m̄ | Target ± tol |
+
+- **Maintenance band:** c ± ΔM_gly, ±2–2.6% of body mass, inside the <3% that defines weight maintenance (Stevens et al. 2006). The 200 kcal edge correction exceeds tol, so a steady bias within tol settles inside the band.
+- **Two-way grade:** r = 1 − max(0, \|TEI − target\| − tol) / (2·tol), on the L_p-day average; met at the Desired-met grade.
+- **Direction** (Fat loss): m_des vs m̄ while more than ΔM_gly apart; within it, Δm's sign, so a cut stays a cap down to its arrival point.
+- **Drift** (balance goals): m̄ now vs 28 days earlier, flagged past 2.5 × 0.005·m̄ × √(2/L_p) (≈ 0.5 kg; daily SD 0.5% of mass, Khosla & Billewicz 1964) away from c. 28 days spans a menstrual cycle.
+- **Lean gain rate:** the same 28-day m̄ change, as %/week.
 - **Fallback:** flat `CALORIE_DESIRED_KCAL` (2000) when height, sex, Δm, or age (Mifflin only) is missing.
-- **Pinned intake:** `CALORIE_DESIRED_FIXED_KCAL` wins everywhere and stops tracking body mass.
+- **Pinned intake:** `CALORIE_DESIRED_FIXED_KCAL` wins everywhere on Fat loss (pins don't apply to other goals) and stops tracking body mass.
 - **Pinned rate:** `WEEKLY_FAT_LOSS_PCT` replaces `WEEKLY_FAT_LOSS_KG`; pinning it blanks the intake pin and vice versa.
 - **Tracking vs pinned:** tracking re-cuts intake as you lighten (steady loss); pinned intake holds still, so loss slows.
 - **Pin-blind AEE:** the desired intake always uses the unpinned AEE, so pinning the burn doesn't move intake.

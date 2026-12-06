@@ -19,7 +19,7 @@ Every Ledger doc, grouped by what you need: using a page, looking up a fact, or 
 | [Navigation](guide/navigation.md) | Hubs, sidebar, tab bar, addresses, forms, motion, shortcuts, display switches |
 | [Health — Today](guide/health/today.md) | The day's energy budget, macros, activity, sleep and progress |
 | [Health — Chart](guide/health/chart.md) | Every Health chart on one range, with desired grades |
-| [Health — Tune](guide/health/tune.md) | The plan's settings and the arithmetic behind each desired figure |
+| [Health — Tune](guide/health/tune.md) | The plan's goal and settings, and the arithmetic behind each desired figure |
 | [Health — Physique](guide/health/physique.md) | The daily log and its day form |
 | [Health — Nutrition](guide/health/nutrition.md) | The ingredient catalogue, USDA lookup and label scan |
 | [Health — Activity](guide/health/activity.md) | Exercise catalogue, Activity Plan and Workouts |
@@ -28,6 +28,7 @@ Every Ledger doc, grouped by what you need: using a page, looking up a fact, or 
 | [Finance — Watch List](guide/finance/watchlist.md) | Followed stocks, latest moves and price alerts |
 | [Finance — Market](guide/finance/market.md) | One stock's verdict, chart, risk, news and AI read |
 | [Finance — Portfolio](guide/finance/portfolio.md) | Trade log, holdings at average cost, gain/loss in CAD |
+| [Finance — Recurring](guide/finance/recurring.md) | Bills, medicines and groceries: next dates and reminders |
 | [Track](guide/track.md) | LeetCode, Work Time, Car Service, Travel, Applications, Contacts |
 | [Settings](guide/settings.md) | Every key on the Setting tab |
 

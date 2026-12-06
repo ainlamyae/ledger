@@ -108,6 +108,7 @@ Every folder and file in the repository, one line each.
 | `finance-market-chart.js` | Range buttons and price/gain line charts |
 | `finance-watchlist.js` | Watch List block and alerts |
 | `finance-portfolio.js` | Portfolio block: trades, holdings, gain charts, Market Value write |
+| `finance-recurring.js` | Recurring block: tracked names' next dates, reminder, 🔁 on the transaction form |
 | `finance-market.js` | Market block: chart, signals, news, AI read, Analysis history |
 
 ## Track and Settings scripts

@@ -21,13 +21,13 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 
 | Colour | Opens | Tiles |
 |---|---|---|
-| Gray | A sheet's rows | Nutrition, Physique, Activity, Transaction, Account, Portfolio, Watch List, LeetCode, Work Time, Car Service, Travel, Application |
+| Gray | A sheet's rows | Nutrition, Physique, Activity, Transaction, Recurring, Account, Portfolio, Watch List, LeetCode, Work Time, Car Service, Travel, Application |
 | Green | A form | Tune, Today, Workouts |
 | Orange | Charts | Chart (Health and Finance), Micronutrients |
 | Purple | An AI read | Insight (Health and Finance), Market, and Insight's mode tiles |
 
 - **Quick actions:** the Health hub adds **Today**, **Workouts** and **Micronutrients** tiles that open their form or view directly.
-- **Order:** Health: Chart, Micronutrients, Insight, Nutrition, Physique, Activity, Tune, Today, Workouts; Finance: Chart, Watch List, Insight, Transaction, Account, Portfolio (`TILE_ORDER`).
+- **Order:** Health: Chart, Micronutrients, Insight, Nutrition, Physique, Activity, Tune, Today, Workouts; Finance: Chart, Watch List, Insight, Transaction, Recurring, Account, Portfolio (`TILE_ORDER`).
 - **Tiles elsewhere:** Market's tile sits on Finance Insight's page beside Snapshot; Breakdown has no tile but `/finance/breakdown/` opens.
 - **Badges:** a small red pill on a tile's corner and after its breadcrumb, e.g. `5d`, `Log`, `A<T $13`, `AC.TO<20.16`.
   - Each badge is explained on its page's guide; a `Log` or Work Time badge opens today's day.
@@ -35,7 +35,7 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 ### Sidebar and tab bar
 
 - **Sidebar (wide screens):** **Ledger** at the top, then each section with the same entries, names and order as its tile card, quick actions included; the current one is white on blue.
-  - **Bottom panel:** Refresh data, Clear cache, Settings, the switches, then your account row.
+  - **Bottom panel:** your account row, which opens the account menu.
   - **Hide it:** the button beside **Ledger**, or Ctrl+. (⌘. on a Mac); the choice is kept in this browser.
 - **Tab bar (≤1179px):** Ledger · Health · Finance · Track, pinned to the bottom; your avatar (or 🔑 sign-in) sits bottom-left.
 - **Action bar:** a page's buttons in one place and order, ❌ last; top of the page on a laptop, the bottom bar on a phone.
@@ -44,9 +44,9 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 
 ### Account menu
 
-- **Items:** Refresh data, Clear cache, Settings, then Rename Ledger file, Switch spreadsheet, Open in Google Sheets, Sign out.
+- **Items:** Refresh data, Clear cache, Settings, the display switches, then Rename Ledger file, Switch spreadsheet, Open in Google Sheets, Sign out.
 - **Last load:** "Updated 11:00:44" sits under your name and email.
-- **Enable notifications:** shown until answered; lets Chrome show Work Time's and Car Service's daily reminders.
+- **Enable notifications:** shown until answered; lets Chrome show Work Time, Car Service, Weigh and Recurring daily reminders.
 - **Clear cache:** re-downloads the app's own files and reloads, for when the browser still runs an older version.
 
 ## Actions
@@ -69,7 +69,6 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 - **Amounts:** off masks money, health figures, contact details and Settings values (for reading over a shoulder).
 - **Widgets:** shows the Time/Date/Azan/Weather row on the home page.
 - **Bulbs:** shows the home page's Health and Finance glance cards.
-- **Where they live:** the sidebar's bottom panel while it's open, otherwise the account menu.
 - **Before sign-in:** they work from this browser's last values; once signed in, the Setting tab's `SHOW_*` keys rule.
 
 ### Forms

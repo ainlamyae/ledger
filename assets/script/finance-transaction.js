@@ -112,6 +112,7 @@ async function initTransactions(forceRefresh = false) {
   });
   document.getElementById('tx-cancel-btn').addEventListener('click', closeTransactionForm);
   document.getElementById('tx-tax-btn').addEventListener('click', applyTaxToAmount);
+  setupRecurring();
   onFormSubmit('tx-form', submitTransactionForm);
 
   // Balance writability depends on the account.
@@ -176,6 +177,7 @@ async function refreshTransactions(forceRefresh = false) {
   renderTransactions();
   updateTransactionStaleBadge();
   renderCarService();
+  renderRecurring();
   populateAutocompleteOptions();
   syncExportAccountOptions();
 }
@@ -461,6 +463,7 @@ function openTransactionForm(transaction, duplicate = false) {
   document.getElementById('tx-tax-btn').title =
     `Add ${rate}% tax to the amount — multiplies it by ${Math.round((1 + rate / 100) * 10000) / 10000}.`;
 
+  syncRecurringTrackBtn();
   clearFieldError('tx-form-error');
   document.getElementById('tx-modal').hidden = false;
 }

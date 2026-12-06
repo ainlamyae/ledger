@@ -17,6 +17,10 @@ function renderHealthProjectionChart(entries) {
   const meterDone = document.getElementById('body-mass-progress-meter-done');
   const meterRemaining = document.getElementById('body-mass-progress-meter-remaining');
   const meterHealthy = document.getElementById('body-mass-progress-meter-healthy');
+  const meterDoneLabel = document.getElementById('body-mass-progress-meter-done-label');
+  const meterRemainingLabel = document.getElementById('body-mass-progress-meter-remaining-label');
+  const timeElapsedLabel = document.getElementById('time-progress-meter-elapsed-label');
+  const timeRemainingLabel = document.getElementById('time-progress-meter-remaining-label');
   const timeWrap = document.getElementById('time-progress-meter');
   const timeElapsed = document.getElementById('time-progress-meter-elapsed');
   const timeRemaining = document.getElementById('time-progress-meter-remaining');
@@ -38,10 +42,17 @@ function renderHealthProjectionChart(entries) {
     wrap.style.setProperty('--meter-pct', '0');
   });
   [meterTrack, timeTrack].forEach((track) => track.style.removeProperty('--mark-step'));
-  [meterFill, meterCallout, meterRemaining].forEach((el) => el.classList.remove('danger'));
+  [meterFill, meterCallout, meterDone, meterRemaining].forEach((el) => el.classList.remove('danger'));
   [meterDone, meterRemaining, timeElapsed, timeRemaining].forEach((el) => { el.textContent = '—'; });
   [meterCallout, meterHealthy, timeEta, etaEl, plateauNote].forEach((el) => { el.textContent = ''; });
   plateauNote.classList.remove('warning');
+  meterDoneLabel.textContent = 'lost';
+  meterRemainingLabel.textContent = 'left';
+  timeElapsedLabel.textContent = 'elapsed';
+  timeRemainingLabel.textContent = 'ahead';
+  meterWrap.classList.remove('is-band');
+  timeWrap.hidden = false;
+  timeRemaining.parentElement.hidden = false;
 
   const bodyMassEntries = entries
     .filter((e) => e.category === 'Body Mass' && e.amount !== null)
@@ -61,26 +72,76 @@ function renderHealthProjectionChart(entries) {
   const sex = getSettingString('SEX', null);
   const swingKg = glycogenSwingKg(lastBodyMass, heightCm, sex);
 
-  // First reading to healthy, whatever the status: "wrong direction" in the danger colour.
   const bodyMassHealthy = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
+  const bodyMassByDate = bodyMassByDateMap(bodyMassEntries);
+  const trendMap = computeBodyMassTrend(bodyMassByDate);
+  // m̄ as the Status card reads it: today's stored m_avg, else worked out.
+  const mBar = storedMassAsOf(todayIso)?.m_avg ?? planBodyMassKg(entries);
+  // The reading, then m̄ in brackets.
+  const showCallout = () => showMasked(meterCallout, Number.isFinite(mBar) ? `${lastBodyMass} (${round1(mBar)}) kg` : `${lastBodyMass} kg`);
+  const clampPct = (v) => Math.max(0, Math.min(100, v));
   const totalDelta = startBodyMass - bodyMassHealthy;
-  if (Math.abs(totalDelta) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
-    const pct = Math.max(0, Math.min(100, ((startBodyMass - lastBodyMass) / totalDelta) * 100));
+  const isBalance = proj.status === 'balance';
+  const isLeanGain = proj.status === 'lean-gain';
+  const band = isBalance ? maintenanceBand(lastBodyMass) : null;
+
+  if (!isLeanGain && Math.abs(totalDelta) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
+    showMasked(meterDone, `${round1(Math.abs(startBodyMass - lastBodyMass))} kg`);
+    meterDoneLabel.textContent = totalDelta > 0 ? 'lost' : 'gained';
+  }
+
+  if (isBalance) {
+    // A dot at m̄ on the maintenance band, one mark at its centre; days in band below.
+    timeElapsedLabel.textContent = 'in band';
+    timeRemaining.parentElement.hidden = true;
+    if (band !== null && Number.isFinite(mBar)) {
+      const inBand = band.contains(mBar);
+      meterWrap.classList.add('is-band');
+      setMeter(meterWrap, meterTrack, clampPct(((mBar - band.lowKg) / (2 * band.swingKg)) * 100), 50);
+      meterWrap.style.setProperty('--fill-pct', `${Math.round(Math.max(0, 1 - Math.abs(mBar - band.centreKg) / band.swingKg) * 100)}`);
+      showCallout();
+      showMasked(meterHealthy, `→ ${round1(band.centreKg)} ± ${round1(band.swingKg)} kg`);
+      meterRemainingLabel.textContent = mBar < band.centreKg ? 'below' : 'above';
+      showMasked(meterRemaining, `${round1(Math.abs(mBar - band.centreKg))} kg`);
+      meterRemaining.classList.toggle('danger', !inBand);
+
+      const daysHeld = maintenanceDaysHeld(storedMassByDate(), band, todayIso);
+      setMeter(timeWrap, timeTrack, daysHeld > 0 ? 100 : 0, daysHeld > 0 ? (PROJECTION_METER_MARK_DAYS / daysHeld) * 100 : 100);
+      timeWrap.style.setProperty('--fill-pct', '100');
+      showMasked(timeElapsed, dayCount(daysHeld));
+      if (!inBand) showMasked(etaEl, `Outside the maintenance band — intake target adjusted toward ${round1(band.centreKg)} kg`);
+    }
+  } else if (isLeanGain) {
+    // No target mass, so the scale checks only the rate: m̄'s change over MASS_CHANGE_SPAN_DAYS
+    // as %/week, a dot on 0 to 2× LEAN_GAIN_WEEKLY_PCT.
+    const targetPct = leanGainWeeklyPct();
+    const change = storedMassChange(storedMassByDate(), todayIso);
+    timeWrap.hidden = true;
+    meterRemainingLabel.textContent = 'target rate';
+    showMasked(meterRemaining, `${targetPct}%/week`);
+    if (change === null || !Number.isFinite(mBar)) {
+      showMasked(etaEl, `The measured rate needs ${MASS_CHANGE_SPAN_DAYS} days of readings`);
+    } else if (targetPct > 0) {
+      const actualPct = weeklyFatLossPct((change.changeKg * 7) / change.days, mBar);
+      meterWrap.classList.add('is-band');
+      setMeter(meterWrap, meterTrack, clampPct((actualPct / (2 * targetPct)) * 100), 50);
+      meterWrap.style.setProperty('--fill-pct', `${Math.round(Math.max(0, 1 - Math.abs(actualPct - targetPct) / targetPct) * 100)}`);
+      showCallout();
+      meterDoneLabel.textContent = actualPct >= 0 ? 'gaining' : 'losing';
+      showMasked(meterDone, `${Math.abs(actualPct)}%/week`);
+      meterDone.classList.toggle('danger', actualPct < 0 || actualPct > 2 * targetPct);
+    }
+  } else if (Math.abs(totalDelta) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
+    // First reading to healthy, whatever the status: "wrong direction" in the danger colour.
+    const pct = clampPct(((startBodyMass - lastBodyMass) / totalDelta) * 100);
     const isWrongDirection = proj.status === 'wrong-direction';
 
     setMeter(meterWrap, meterTrack, pct, (PROJECTION_METER_MARK_KG / Math.abs(totalDelta)) * 100);
     meterFill.classList.toggle('danger', isWrongDirection);
     if (!isWrongDirection) meterWrap.style.setProperty('--fill-pct', `${Math.round(pct)}`);
 
-    // The reading, then m̄ (as the Status card reads it) in brackets.
-    const mBar = storedMassAsOf(todayIso)?.m_avg ?? planBodyMassKg(entries);
-    showMasked(meterCallout, Number.isFinite(mBar)
-      ? `${lastBodyMass} (${round1(mBar)}) kg`
-      : `${lastBodyMass} kg`);
+    showCallout();
     meterCallout.classList.toggle('danger', isWrongDirection);
-
-    showMasked(meterDone, `${round1(Math.abs(startBodyMass - lastBodyMass))} kg`);
-    document.getElementById('body-mass-progress-meter-done-label').textContent = totalDelta > 0 ? 'lost' : 'gained';
 
     showMasked(meterRemaining, `${round1(Math.abs(lastBodyMass - bodyMassHealthy))} kg`);
     meterRemaining.classList.toggle('danger', isWrongDirection);
@@ -93,6 +154,7 @@ function renderHealthProjectionChart(entries) {
 
   // An undrawable projection drops only the projected segment; the status line says why.
   const rateNote = () => `${proj.slope > 0 ? 'gaining' : 'losing'} ~${Math.abs(proj.slope * 7).toFixed(2)} kg/week`;
+  if (proj.status === 'reached') suggestMaintenanceMode(todayIso);
   const statusNote = {
     reached: () => 'Desired mass reached! 🎉',
     'no-change': () => 'No net change at current habits',
@@ -108,7 +170,7 @@ function renderHealthProjectionChart(entries) {
   // The same journey in time: elapsed since the first reading against days to go.
   if (hasProjection) {
     // UTC, so today sits on the same footing as every other date here.
-    const daysElapsed = Math.max(0, Math.round((parseIsoDateUTC(todayIso) - parseIsoDateUTC(firstDate)) / MS_PER_DAY));
+    const daysElapsed = Math.max(0, daysBetween(firstDate, todayIso));
     const daysToGo = Math.max(0, proj.daysToHealthy);
     const totalDays = daysElapsed + daysToGo;
 
@@ -119,6 +181,21 @@ function renderHealthProjectionChart(entries) {
       showMasked(timeElapsed, dayCount(daysElapsed));
       showMasked(timeRemaining, dayCount(daysToGo));
       showMasked(timeEta, `→ ${shortYearDate(isoFromDate(proj.etaDate))}`);
+    }
+  }
+
+  // Fat loss warns on a stall; the balance goals, where flat is the aim, on a drift.
+  if (isBalance) {
+    const drift = band === null ? null : detectDrift(storedMassByDate(), band, todayIso);
+    if (drift !== null) {
+      showMasked(plateauNote, `⚠️ m̄ moved ${withExplicitSign(round1(drift.changeKg))} kg in ${dayCount(drift.days)}, away from ${round1(band.centreKg)} kg`);
+      plateauNote.classList.add('warning');
+    }
+  } else if (!isLeanGain) {
+    const plateauDays = detectPlateau(trendMap);
+    if (plateauDays) {
+      showMasked(plateauNote, `⚠️ Body mass trend has been flat for ~${plateauDays} days — consider adjusting your calorie limit`);
+      plateauNote.classList.add('warning');
     }
   }
 
@@ -134,8 +211,6 @@ function renderHealthProjectionChart(entries) {
 
   const projMap = new Map(projPoints.map((p) => [p.date, p.bodyMass]));
   const lastDate = histLabels[histLabels.length - 1];
-  const bodyMassByDate = bodyMassByDateMap(bodyMassEntries);
-  const trendMap = computeBodyMassTrend(bodyMassByDate);
 
   // The trajectory logged calories alone imply; needs a profile for BMR. Its gap to the
   // trend is what calories can't explain.
@@ -147,12 +222,6 @@ function renderHealthProjectionChart(entries) {
 
   // The swing zone hangs below the calorie trajectory (its driest reading).
   const zoneAnchorMap = (swingKg === null || !haveProfile) ? null : calorieTrendMap;
-
-  const plateauDays = detectPlateau(trendMap);
-  if (plateauDays) {
-    showMasked(plateauNote, `⚠️ Body mass trend has been flat for ~${plateauDays} days — consider adjusting your calorie limit`);
-    plateauNote.classList.add('warning');
-  }
 
   // A linear day-offset axis, so a weekly projected gap reads 7x a daily one.
   const firstDateMs = parseIsoDateUTC(allLabels[0]);
@@ -299,4 +368,24 @@ function renderHealthProjectionChart(entries) {
       },
     });
   }
+}
+
+// Once a day on 'reached'; only a tap saves.
+const MAINTENANCE_SUGGESTED_KEY = 'ledger_maintenance_suggested';
+
+function suggestMaintenanceMode(todayIso) {
+  try {
+    if (localStorage.getItem(MAINTENANCE_SUGGESTED_KEY) === todayIso) return;
+    localStorage.setItem(MAINTENANCE_SUGGESTED_KEY, todayIso);
+  } catch (e) {}
+  showUndoToast('Desired mass reached. Switch the goal to Maintenance?', async () => {
+    try {
+      await saveSettingValues({ [BODY_MASS_GOAL_MODE_KEY]: 'maintenance' });
+      applySettingsToWidgets();
+      renderHealthCharts(physiqueAsHealthEntries());
+      showToast('Goal set to Maintenance');
+    } catch (err) {
+      showToast(`Couldn't switch to Maintenance: ${err.message}`, true);
+    }
+  }, false, 'Maintenance');
 }

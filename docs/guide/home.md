@@ -39,7 +39,7 @@ The home page (`/`) is an overview of every section: four widgets, each section'
 - **Pick a city:** click the location beside the time to type a city or choose **Use my location (auto-detect)**.
   - The second clock has its own picker for its city.
 - **Open a page:** click a tile; quick-action tiles (**Today**, **Workouts**, **Micronutrients**) open their form or view directly.
-- **Hide parts:** account menu (or sidebar) switches **Widgets** and **Bulbs**; the choice is kept across loads.
+- **Hide parts:** account menu switches **Widgets** and **Bulbs**; the choice is kept across loads.
 
 ## Rules & calculations
 

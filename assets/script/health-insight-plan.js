@@ -119,8 +119,8 @@ function gatherPlanSnapshot() {
     activityKcal: Math.round(detail.activityKcal),
     intakeKcal: detail.kcal,
     // Which figure is pinned changes what "following the plan" means.
-    intakeIsPinned: pinnedCalorieDesiredKcal() !== null,
-    pinnedPct: pinnedWeeklyFatLossPct(),
+    intakeIsPinned: activeCalorieDesiredPin() !== null,
+    pinnedPct: activeWeeklyFatLossPct(),
     weeklyFatLossPct: weeklyFatLossPct(detail.weeklyFatLossKg, bodyMassKg),
     activityIsPinned: pinnedActivityDesiredKcal() !== null,
     a: Math.round(a),

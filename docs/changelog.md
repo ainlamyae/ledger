@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.48.0** | feat(micronutrients): show each row's unit once in a last column |
+| (this commit) | **3.49.0** | feat(finance): add Recurring with alerts, restock dates and 🔁 tracking |
+| `cf7a723` | **3.48.0** | feat(micronutrients): show each row's unit once in a last column |
 | `3c279a1` | 3.47.1 | docs(structure): list Consumption line sums under health-physique-breakdown.js |
 | `859c7a2` | **3.47.0** | feat(physique): resolve + - * / sums in Consumption lines on Calculate |
 | `7588c93` | 3.46.1 | fix(physique): make the breakdown table's TEF total match the Summary |

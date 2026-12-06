@@ -6,11 +6,12 @@ The Finance section tracks money: summary cards, charts, transactions, accounts,
 
 ## At a glance
 
-- **Hub:** `/finance/` shows the summary cards, then tiles for Chart, Watch List, Insight, Transaction, Account and Portfolio.
+- **Hub:** `/finance/` shows the summary cards, then tiles for Chart, Watch List, Insight, Transaction, Recurring, Account and Portfolio.
 - **Transactions drive everything:** each row is one money movement; the sheet's own formulas turn them into monthly figures.
 - **Accounts hold balances:** a transaction can move its account's Balance as it saves; 🔀 moves money between two accounts.
 - **Checks on the tiles:** red badges flag a stale log, a balance that doesn't match the transactions, and a missed payment.
 - **Stocks:** [Watch List](watchlist.md), [Market](market.md) and [Portfolio](portfolio.md) have their own guides.
+- **Recurring:** [bills, medicines and groceries](recurring.md) predicted from past transactions.
 
 ## Summary
 
@@ -67,6 +68,7 @@ The Finance section tracks money: summary cards, charts, transactions, accounts,
 - **Select rows:** tick boxes to show ✏️ Edit Selected and 🗑️ Delete Selected left of the header's buttons (the bottom bar on a phone); untick to clear.
   - **Edit Selected** (`/finance/transaction/bulk-edit/`) changes only the fields you fill; Undo writes the old values back.
 - **Tax:** multiplies Amount by `TAX_RATE_PCT` (default 13) so you can check it before 💾; a second click taxes again.
+- **🔁 Track:** tracks the Description (or Payee) on [Recurring](recurring.md) as Alert or Restock, saved at once with Undo; it then reads ✅, and a click on ✅ stops tracking.
 - **Confetti:** saving an Income transaction above 0 fires a burst.
 
 ### Rules & calculations

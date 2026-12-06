@@ -14,11 +14,12 @@ Tune is the plan's worksheet: it sets every desired figure the Health pages use 
 
 ## What it shows
 
-- **Plan Choices:** the five decisions that shape the plan.
+- **Plan Choices:** the six decisions that shape the plan.
 
 | Question | Options |
 |---|---|
 | Solve for | Calories, Healthy body mass, Activity, Weekly fat loss (default), Weekly fat loss % |
+| Goal | Fat loss (default), Maintenance, Lean gain, Recomposition |
 | Lean body mass | Boer (m, h, σ) (default), U.S. Navy (C_neck, C_waist, C_hip, h, σ) |
 | Basal metabolic rate | Mifflin-St Jeor (default), Katch-McArdle, BMR_cal (calibrated), BMR_adp (adapted), BMR_avg (average) |
 | Which stays fixed as you lose body mass | Pin desired deficit/fat loss (default), Pin desired daily intake, Pin desired fat-loss % |

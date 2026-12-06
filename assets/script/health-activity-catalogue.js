@@ -820,14 +820,11 @@ async function logGuideTicks() {
     .filter(Boolean)
     .map((a) => `${workoutNoteQuantityForForm(a.unit, a.amount)} ${a.name}`);
   if (!lines.length) return;
-  btn.disabled = true;
-  btn.textContent = '⏳';
   try {
-    await quickLogWorkoutLines(lines);
+    await withButtonBusy(btn, () => quickLogWorkoutLines(lines));
   } catch (err) {
     alert(`Not logged: ${err.message}`);
   } finally {
-    btn.textContent = '📝';
     renderInstructionList();
   }
 }

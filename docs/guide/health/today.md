@@ -11,6 +11,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Colours:** a value reads green when it is on the right side of its desired figure, red when not, and muted when nothing is logged.
 - **Same maths as the charts:** each card uses the same desired figures as the chart of the same name, so the two can't disagree.
 - **Log reminder:** the Physique tile shows a **Log** badge until today has a Physique row, every day of the week.
+- **Weigh reminder:** once the newest body-mass reading is L_p days old, the tile shows **Weigh** and Chrome notifies once a day if allowed; **Log** wins the one slot.
 
 ## What it shows
 
@@ -29,7 +30,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 | M | Maintenance (BMR + AEE): today's, then with the desired AEE | `-1648 / -2003 kcal` |
 | D | The day's net energy balance against the desired balance | `-1058 / -852 kcal` |
 | Δm′ | Calculated change: D as fat mass (D ÷ 7700 kcal/kg), against the desired D converted the same way | `-137 / -111 g` |
-| ETA | Days to the healthy body mass and the arrival date, as on the Progress card | `102 days (2027-01-27)` |
+| ETA | Days to the healthy body mass and the arrival date, as on the Progress card; **In band** / **Out of band** on Maintenance and Recomposition | `102 days (2027-01-27)` |
 
 - **Not logged yet:** an empty day reads as 0 against its desired figure (`0 / 2100 kcal`), not `—`.
 - **Row hovers:** each row's tooltip spells out its short label.
@@ -37,10 +38,14 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Physical Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
 - **Sleep:** **Window** (bed–wake, `01:16-08:58`) and **Duration** against the desired sleep.
 - **Progress:** two bars from the first body-mass reading.
-  - **Body-mass bar:** kg lost (or gained on a bulk) and kg left, marked every 2 kg; the bubble shows today's reading with m̄ in brackets (`79.1 (80) kg`).
+  - **Body-mass bar:** kg lost (or gained) and kg left, marked every 2 kg; the bubble shows today's reading with m̄ in brackets (`79.1 (80) kg`).
   - **Time bar:** days elapsed and days ahead, marked every 4 weeks, ending at the projected arrival date.
   - **Fill colour:** blends from red through amber to green as the goal nears; a wrong-direction bar stays red.
   - **Note:** a line appears under the bars only when there is no forecast: reached, no change, wrong direction or levelling off.
+  - **Reached:** a toast offers **Maintenance** once a day; only a tap saves it.
+- **Progress by goal** (Tune → Goal):
+  - **Maintenance, Recomposition:** a dot at m̄ on the maintenance band, one mark at its centre; **above**/**below** is m̄'s distance from the centre. **in band** counts the unbroken days whose stored m_avg sat inside. A **drift** warning replaces the flat-trend one.
+  - **Lean gain:** no target mass, so the dot shows the measured rate (m̄'s change over 28 days, %/week) on 0 to 2× the **target rate**; no time bar.
 - **Micronutrient Gaps:** every nutrient whose last-week average (supplements included) is a mild or severe gap.
   - Shown as `average / ideal unit` (`0.006 / 1.6 g`), largest shortfall first, in two columns (one on a phone).
   - Reads **None** (all met) when there is no gap, and **no logged days** when the week is empty.

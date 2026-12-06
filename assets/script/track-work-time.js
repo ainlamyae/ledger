@@ -250,11 +250,7 @@ function checkWorkTimeReminder() {
   const last = entries.reduce((max, e) => (e.date > max ? e.date : max), '');
   const days = Math.round((dateFromIso(today) - dateFromIso(last)) / MS_PER_DAY);
   setPageBadge('track', 'work-time', { text: `${days}d`, title: `Today's hours aren't logged; last logged ${days} days ago (${shortYearDate(last)})`, record: today });
-  if ('Notification' in window && Notification.permission === 'granted'
-    && localStorage.getItem('ledger_last_reminder_notified') !== today) {
-    new Notification('Ledger', { body: 'Work Time: log today' });
-    localStorage.setItem('ledger_last_reminder_notified', today);
-  }
+  notifyOncePerDay('ledger_last_reminder_notified', today, 'Work Time: log today');
 }
 
 function getFilteredTimeEntries() {

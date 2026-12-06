@@ -605,11 +605,11 @@ function makeAddToNutritionButton(row, breakdown, totalCalories, totalProtein, f
   btn.title = `Not in your Nutrition table yet — save "${row.name}" (${row.newRow.amount}, ${row.newRow.calories} kcal, ${row.newRow.protein}g protein) so it's a trusted lookup next time instead of a fresh guess`;
   btn.setAttribute('aria-label', `Save ${row.name} to Nutrition`);
   btn.addEventListener('click', async () => {
-    btn.disabled = true;
-    btn.textContent = '⏳';
     try {
-      await bankNewNutritionRow(row.newRow);
-      await refreshNutrition(true);
+      await withButtonBusy(btn, async () => {
+        await bankNewNutritionRow(row.newRow);
+        await refreshNutrition(true);
+      });
       const savedName = row.newRow.name;
       breakdown.forEach((r) => {
         if (r.newRow && r.newRow.name === savedName) {
@@ -619,8 +619,6 @@ function makeAddToNutritionButton(row, breakdown, totalCalories, totalProtein, f
       });
       renderCalcBreakdown(breakdown, totalCalories, totalProtein, form);
     } catch (err) {
-      btn.disabled = false;
-      btn.textContent = '💾';
       showFieldError(`${form}-form-error`, err.message);
     }
   });

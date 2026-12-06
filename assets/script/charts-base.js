@@ -457,9 +457,6 @@ async function saveScreenshot(blob, filename) {
 
 async function capturePageScreenshot(button) {
   const panel = button.closest('.panel');
-  const label = button.textContent;
-  button.disabled = true;
-  button.textContent = '⏳';
   try {
     const html2canvas = await loadHtml2canvas();
     buildPendingCharts(panel);
@@ -483,14 +480,11 @@ async function capturePageScreenshot(button) {
     await saveScreenshot(blob, `${button.dataset.screenshot}-${localIso()}.png`);
   } catch (err) {
     console.error('Screenshot failed', err);
-  } finally {
-    button.disabled = false;
-    button.textContent = label;
   }
 }
 
 function initPageScreenshots() {
   document.querySelectorAll('button[data-screenshot]').forEach((button) => {
-    button.addEventListener('click', () => capturePageScreenshot(button));
+    button.addEventListener('click', () => withButtonBusy(button, () => capturePageScreenshot(button)));
   });
 }

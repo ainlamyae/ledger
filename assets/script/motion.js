@@ -718,54 +718,58 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     el.addEventListener('animationend', () => el.classList.remove(name), { once: true });
   }
 
-  // An emoji button grows while its action runs, then bounces back.
+  // An emoji button grows while its action runs, then bounces back. The phone's bottom
+  // bar clips whatever passes its edges, so there a copy grows in the foreground at the
+  // button's place while the button itself waits unseen.
+  const iconFloats = new WeakMap();
+  const FLOAT_STYLE = ['box-sizing', 'display', 'align-items', 'justify-content', 'padding',
+    'font-family', 'font-size', 'font-weight', 'line-height', 'color', 'background-color',
+    'background-image', 'border', 'border-radius', 'box-shadow', 'backdrop-filter',
+    '-webkit-backdrop-filter', 'opacity'];
+
   function iconBusy(btn) {
-    btn.classList.remove('icon-settle');
-    btn.classList.add('icon-busy');
-    unclipBar(btn);
+    dropIconFloat(btn);
+    const target = floatOverBar(btn) || btn;
+    target.classList.remove('icon-settle');
+    target.classList.add('icon-busy');
   }
 
   function iconSettle(btn) {
-    btn.classList.remove('icon-busy');
-    playClass(btn, 'icon-settle');
-    btn.addEventListener('animationend', () => reclipBar(btn), { once: true });
+    const target = iconFloats.get(btn) || btn;
+    target.classList.remove('icon-busy');
+    playClass(target, 'icon-settle');
+    if (target === btn) return;
+    const drop = () => dropIconFloat(btn);
+    target.addEventListener('animationend', drop, { once: true });
+    target.addEventListener('animationcancel', drop, { once: true });
   }
 
-  // The phone's bottom bar scrolls, which crops a growing emoji top and bottom;
-  // while it grows the bar stops scrolling, everything held where it was.
-  function unclipBar(btn) {
+  function floatOverBar(btn) {
     const bar = btn.closest('.action-bar');
-    if (!bar || getComputedStyle(bar).position !== 'fixed') return;
-    if (bar.classList.contains('bar-unclipped')) {
-      if (bar.querySelectorAll('.icon-busy').length > 1) return;
-      resetBar(bar); // left over from a button that went before settling
-    }
-    const close = bar.querySelector(':scope > .modal-close');
-    // ❌ stays where it stuck at the right edge.
-    if (close && bar.scrollWidth > bar.clientWidth) {
-      const b = bar.getBoundingClientRect();
-      const c = close.getBoundingClientRect();
-      close.style.position = 'absolute';
-      close.style.left = `${c.left - b.left - bar.clientLeft}px`;
-      close.style.top = `${c.top - b.top - bar.clientTop}px`;
-    }
-    bar.dataset.barScroll = bar.scrollLeft;
-    bar.style.setProperty('--bar-scroll', bar.scrollLeft);
-    bar.classList.add('bar-unclipped');
+    if (!bar || getComputedStyle(bar).position !== 'fixed') return null;
+    const r = btn.getBoundingClientRect();
+    const cs = getComputedStyle(btn);
+    const copy = btn.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.inert = true;
+    copy.setAttribute('aria-hidden', 'true');
+    FLOAT_STYLE.forEach((prop) => copy.style.setProperty(prop, cs.getPropertyValue(prop)));
+    Object.assign(copy.style, {
+      position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`,
+      height: `${r.height}px`, margin: '0', zIndex: '21', pointerEvents: 'none',
+    });
+    document.body.appendChild(copy);
+    btn.style.visibility = 'hidden';
+    iconFloats.set(btn, copy);
+    return copy;
   }
 
-  function reclipBar(btn) {
-    const bar = btn.closest('.bar-unclipped');
-    if (bar && !bar.querySelector('.icon-busy')) resetBar(bar);
-  }
-
-  function resetBar(bar) {
-    const close = bar.querySelector(':scope > .modal-close');
-    if (close) ['position', 'left', 'top'].forEach((p) => close.style.removeProperty(p));
-    bar.classList.remove('bar-unclipped');
-    bar.style.removeProperty('--bar-scroll');
-    bar.scrollLeft = Number(bar.dataset.barScroll) || 0;
-    delete bar.dataset.barScroll;
+  function dropIconFloat(btn) {
+    const copy = iconFloats.get(btn);
+    if (!copy) return;
+    copy.remove();
+    iconFloats.delete(btn);
+    btn.style.removeProperty('visibility');
   }
 
   // Staggered fade/slide-in, the index-th block after the first.

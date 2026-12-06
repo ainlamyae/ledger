@@ -598,9 +598,11 @@ function sleepAdjustedDeficitKcal(rawDeficitKcal, planSleepHours, sleepDesiredHo
 // deficit) / (1 − f). No lifestyle multiplier, so it agrees with the forecast and Calorie
 // Balance. Null when an input is missing (callers fall back to CALORIE_DESIRED_KCAL).
 // `storedBmr`: a past day's stored BMR, used instead of the equation.
-function calorieDesiredDetail(bodyMassKg, storedBmr = null) {
+// `rateMassKg`: the mass Maintenance's band correction reads (a past day's stored m_avg), when it
+// isn't `bodyMassKg` itself.
+function calorieDesiredDetail(bodyMassKg, storedBmr = null, rateMassKg = null) {
   const { heightCm, age, sex, complete } = bmrProfileFromSettings();
-  const weeklyFatLossKg = weeklyFatLossKgAt(bodyMassKg);
+  const weeklyFatLossKg = weeklyFatLossKgAt(rateMassKg ?? bodyMassKg);
 
   if (bodyMassKg === null || weeklyFatLossKg === null || (storedBmr === null && !complete)) return null;
 
@@ -661,15 +663,97 @@ function pinnedWeeklyFatLossPct() {
   return getSetting(WEEKLY_FAT_LOSS_PCT_PIN_KEY, null);
 }
 
-// The weekly kg AT a body mass: flat WEEKLY_FAT_LOSS_KG, or the pinned share of that mass.
-function weeklyFatLossKgAt(bodyMassKg) {
-  const pct = pinnedWeeklyFatLossPct();
-  if (pct !== null && bodyMassKg !== null) return weeklyFatLossKgFromPct(pct, bodyMassKg);
-  return getSetting('WEEKLY_FAT_LOSS_KG', null);
+// The goal (Tune → Goal); weeklyFatLossKgAt gives each one's rate.
+const BODY_MASS_GOAL_MODE_KEY = 'BODY_MASS_GOAL_MODE';
+const BODY_MASS_GOAL_LABELS = {
+  'fat-loss': 'Fat loss', maintenance: 'Maintenance', 'lean-gain': 'Lean gain', recomposition: 'Recomposition',
+};
+
+function bodyMassGoal() {
+  const goal = getSettingString(BODY_MASS_GOAL_MODE_KEY, 'fat-loss');
+  return Object.hasOwn(BODY_MASS_GOAL_LABELS, goal) ? goal : 'fat-loss';
 }
 
-function calculatedCalorieDesiredKcal(bodyMassKg, storedBmr = null) {
-  const detail = calorieDesiredDetail(bodyMassKg, storedBmr);
+// Maintenance and Recomposition hold m̄ in the maintenance band.
+function isBalanceGoal() {
+  const goal = bodyMassGoal();
+  return goal === 'maintenance' || goal === 'recomposition';
+}
+
+// Off Fat loss, intake is a two-way target and the pins don't apply.
+function intakeIsTarget() {
+  return bodyMassGoal() !== 'fat-loss';
+}
+
+// ± kcal/day around a two-way target.
+const INTAKE_TOLERANCE_KCAL_KEY = 'INTAKE_TOLERANCE_KCAL';
+const INTAKE_TOLERANCE_KCAL_DEFAULT = 150;
+
+function intakeToleranceKcal() {
+  const tol = getSetting(INTAKE_TOLERANCE_KCAL_KEY, INTAKE_TOLERANCE_KCAL_DEFAULT);
+  return tol > 0 ? tol : INTAKE_TOLERANCE_KCAL_DEFAULT;
+}
+
+// r for a two-way target on DESIRED_GRADES' scale: 1 within ± tolerance, then 0.5 lower per
+// further tolerance.
+function twoSidedDesiredR(deviationKcal) {
+  if (!Number.isFinite(deviationKcal)) return null;
+  const tol = intakeToleranceKcal();
+  return 1 - Math.max(0, Math.abs(deviationKcal) - tol) / (2 * tol);
+}
+
+// Lean gain's target body-mass gain, % of m̄ a week (0.25–0.5 for novice to intermediate
+// lifters; Iraki et al. 2019).
+const LEAN_GAIN_WEEKLY_PCT_KEY = 'LEAN_GAIN_WEEKLY_PCT';
+const LEAN_GAIN_WEEKLY_PCT_DEFAULT = 0.25;
+
+function leanGainWeeklyPct() {
+  return getSetting(LEAN_GAIN_WEEKLY_PCT_KEY, LEAN_GAIN_WEEKLY_PCT_DEFAULT);
+}
+
+// Recomposition's band centre: m̄ when the goal was saved (Tune writes it).
+const RECOMPOSITION_MASS_KEY = 'RECOMPOSITION_MASS_KG';
+
+// The balance goals' correction at the band's edge, kcal/day; above the intake tolerance, so a
+// steady bias inside it still settles inside the band.
+const MAINTENANCE_CORRECTION_KCAL_MAX = 200;
+
+function activeWeeklyFatLossPct() {
+  return intakeIsTarget() ? null : pinnedWeeklyFatLossPct();
+}
+
+// The maintenance band: centre (the healthy mass, or Recomposition's saved mass) ± the
+// glycogen-water swing — ±2–2.6% of body mass, inside the <3% that defines weight maintenance
+// (Stevens et al. 2006). Null without a swing.
+function maintenanceBand(bodyMassKg) {
+  const healthyKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
+  const centreKg = bodyMassGoal() === 'recomposition' ? getSetting(RECOMPOSITION_MASS_KEY, healthyKg) : healthyKg;
+  const swingKg = glycogenSwingKg(bodyMassKg, getSetting('HEIGHT_CM', null), getSettingString('SEX', null));
+  if (!(swingKg > 0)) return null;
+  const lowKg = centreKg - swingKg;
+  const highKg = centreKg + swingKg;
+  return { centreKg, swingKg, lowKg, highKg, contains: (kg) => kg >= lowKg && kg <= highKg };
+}
+
+// The weekly kg AT a body mass (positive a loss, negative a gain), by goal:
+//   Fat loss       WEEKLY_FAT_LOSS_KG, or the pinned % of that mass
+//   balance goals  MAINTENANCE_CORRECTION_KCAL_MAX × clamp((m − centre) / swing, ±1)
+//   Lean gain      −LEAN_GAIN_WEEKLY_PCT of that mass
+function weeklyFatLossKgAt(bodyMassKg) {
+  const goal = bodyMassGoal();
+  if (goal === 'lean-gain') return bodyMassKg === null ? null : -weeklyFatLossKgFromPct(leanGainWeeklyPct(), bodyMassKg);
+  if (goal === 'fat-loss') {
+    const pct = pinnedWeeklyFatLossPct();
+    return pct !== null && bodyMassKg !== null ? weeklyFatLossKgFromPct(pct, bodyMassKg) : getSetting('WEEKLY_FAT_LOSS_KG', null);
+  }
+  const band = bodyMassKg === null ? null : maintenanceBand(bodyMassKg);
+  if (band === null) return 0;
+  const share = Math.max(-1, Math.min(1, (bodyMassKg - band.centreKg) / band.swingKg));
+  return Math.round(((MAINTENANCE_CORRECTION_KCAL_MAX * 7) / GENERIC_KCAL_PER_KG_FAT) * share * 1000) / 1000;
+}
+
+function calculatedCalorieDesiredKcal(bodyMassKg, storedBmr = null, rateMassKg = null) {
+  const detail = calorieDesiredDetail(bodyMassKg, storedBmr, rateMassKg);
   return detail === null ? null : detail.kcal;
 }
 
@@ -686,10 +770,14 @@ function pinnedCalorieDesiredKcal() {
   return getSetting(CALORIE_DESIRED_PIN_KEY, null);
 }
 
+function activeCalorieDesiredPin() {
+  return intakeIsTarget() ? null : pinnedCalorieDesiredKcal();
+}
+
 // TODAY's desired intake figure: pinned, else calculated at m̄ (Tune's basis too), else flat.
 // Which side to be on is getCalorieDesiredKind.
 function getCalorieDesiredKcal(entries) {
-  return pinnedCalorieDesiredKcal()
+  return activeCalorieDesiredPin()
     ?? calculatedCalorieDesiredKcal(planBodyMassKg(entries))
     ?? flatCalorieDesiredKcal();
 }
@@ -697,32 +785,34 @@ function getCalorieDesiredKcal(entries) {
 // The desired intake per day, at that day's own body mass (it moves ~16 kcal/kg). bodyMassKg
 // rides along for the tooltip; null when the figure ignores it (pinned or flat).
 function calorieDesiredSeries(entries, dates) {
-  const pinned = pinnedCalorieDesiredKcal();
+  const pinned = activeCalorieDesiredPin();
   if (pinned !== null) return dates.map(() => ({ kcal: pinned, bodyMassKg: null }));
 
   const bodyMassForDate = carryForwardBodyMassByDate(bodyMassByDateMap(entries.filter(isBodyMassReading)), dates);
   const flat = flatCalorieDesiredKcal();
+  // The balance goals correct on that day's stored m_avg, as today's target does on m̄.
+  const balanceGoal = isBalanceGoal();
 
   return dates.map((date) => {
     const bodyMassKg = bodyMassForDate.get(date) ?? null;
-    const kcal = calculatedCalorieDesiredKcal(bodyMassKg, storedBmrForDate(date));
+    const rateMassKg = balanceGoal ? (storedMassAsOf(date)?.m_avg ?? null) : null;
+    const kcal = calculatedCalorieDesiredKcal(bodyMassKg, storedBmrForDate(date), rateMassKg);
     return kcal === null ? { kcal: flat, bodyMassKg: null } : { kcal, bodyMassKg };
   });
 }
 
-// Desired intake is a ceiling when heading down, a floor heading up: healthy mass vs. m̄
-// (smoothed, so one noisy reading can't flip the scoring near goal). At goal or without
-// either mass, a negative weekly rate means a bulk; nothing at all keeps the ceiling.
+// 'target' off Fat loss. On Fat loss: healthy vs m̄ while they're more than the swing apart;
+// within it, Δm's sign (so a cut stays a cap down to its arrival point); else 'max'.
 function getCalorieDesiredKind(entries) {
-  const healthyKg = getSetting('BODY_MASS_HEALTHY_KG', null);
+  if (intakeIsTarget()) return 'target';
   const currentKg = planBodyMassKg(entries);
-
-  if (healthyKg !== null && currentKg !== null && Math.abs(healthyKg - currentKg) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
+  const healthyKg = getSetting('BODY_MASS_HEALTHY_KG', null);
+  const swingKg = glycogenSwingKg(currentKg, getSetting('HEIGHT_CM', null), getSettingString('SEX', null)) ?? 0;
+  if (healthyKg !== null && currentKg !== null && Math.abs(healthyKg - currentKg) > Math.max(swingKg, BODY_MASS_AT_HEALTHY_TOLERANCE_KG)) {
     return healthyKg < currentKg ? 'max' : 'min';
   }
-
   const weeklyFatLossKg = weeklyFatLossKgAt(currentKg);
-  return (weeklyFatLossKg !== null && weeklyFatLossKg < 0) ? 'min' : 'max';
+  return weeklyFatLossKg !== null && weeklyFatLossKg < 0 ? 'min' : 'max';
 }
 
 // Figure, kind and display words together, so no label can describe them differently.
@@ -732,13 +822,15 @@ function getCalorieDesired(entries) {
     kcal: getCalorieDesiredKcal(entries),
     kind,
     isMax: kind === 'max',
-    word: kind === 'max' ? 'Max' : 'Min',
-    full: kind === 'max' ? 'Maximum' : 'Minimum',
+    isTarget: kind === 'target',
+    word: { max: 'Max', min: 'Min', target: 'Target' }[kind],
+    full: { max: 'Maximum', min: 'Minimum', target: 'Target' }[kind],
   };
 }
 
-// At-or-under a ceiling, at-or-over a floor.
+// At-or-under a ceiling, at-or-over a floor, within ± tolerance of a target.
 function withinCalorieDesired(kcal, desired) {
+  if (desired.isTarget) return withinTwoWay(kcal - desired.kcal);
   return desired.isMax ? kcal <= desired.kcal : kcal >= desired.kcal;
 }
 
@@ -767,6 +859,11 @@ function avg(map) {
 function parseIsoDateUTC(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number);
   return Date.UTC(y, m - 1, d);
+}
+
+// Whole days from one ISO date to another, on UTC so a DST change can't shift it.
+function daysBetween(fromIso, toIso) {
+  return Math.round((parseIsoDateUTC(toIso) - parseIsoDateUTC(fromIso)) / MS_PER_DAY);
 }
 
 // In LOGGED POINTS, not calendar days.
@@ -828,6 +925,45 @@ function detectPlateau(trendMap) {
   if (Math.abs(change) >= PLATEAU_THRESHOLD_KG) return null;
 
   return Math.round((lastMs - parseIsoDateUTC(windowStartDate)) / MS_PER_DAY);
+}
+
+// Stored m̄ (m_avg) 28 days apart: four 7-day windows, so a menstrual cycle cancels. Feeds
+// the drift warning and Lean gain's measured rate.
+const MASS_CHANGE_SPAN_DAYS = 28;
+// Day-to-day body-mass SD as a share of mass (Khosla & Billewicz 1964).
+const DAILY_MASS_SD_FRACTION = 0.005;
+
+// {changeKg, days} from the stored m_avg MASS_CHANGE_SPAN_DAYS before the latest one; null
+// without that much history.
+function storedMassChange(storedByDate, todayIso) {
+  const dates = [...storedByDate.keys()].filter((d) => d <= todayIso && storedByDate.get(d)?.m_avg != null);
+  if (!dates.length) return null;
+  const lastDate = dates[dates.length - 1];
+  const startMs = parseIsoDateUTC(lastDate) - MASS_CHANGE_SPAN_DAYS * MS_PER_DAY;
+  const startDate = dates.filter((d) => parseIsoDateUTC(d) <= startMs).at(-1);
+  if (startDate === undefined) return null;
+  return { changeKg: storedByDate.get(lastDate).m_avg - storedByDate.get(startDate).m_avg, days: daysBetween(startDate, lastDate) };
+}
+
+// A balance goal's drift: m̄ moved away from the band's centre by more than 2.5 SD of the
+// difference of two L_p-day means (≈ 0.5 kg at 70 kg). The change, else null.
+function detectDrift(storedByDate, band, todayIso) {
+  const change = storedMassChange(storedByDate, todayIso);
+  if (change === null) return null;
+  const endKg = storedMassAsOf(todayIso).m_avg;
+  const thresholdKg = 2.5 * DAILY_MASS_SD_FRACTION * endKg * Math.sqrt(2 / bodyMassSmoothingDays());
+  if (Math.abs(change.changeKg) < thresholdKg) return null;
+  const startKg = endKg - change.changeKg;
+  const awaySign = Math.sign(startKg - band.centreKg) || Math.sign(change.changeKg);
+  return Math.sign(change.changeKg) === awaySign ? change : null;
+}
+
+// Days m_avg has stayed in the band, up to the latest; 0 if it's outside.
+function maintenanceDaysHeld(storedByDate, band, todayIso) {
+  const dates = [...storedByDate.keys()].filter((d) => d <= todayIso && storedByDate.get(d)?.m_avg != null);
+  let runStart = null;
+  for (let i = dates.length - 1; i >= 0 && band.contains(storedByDate.get(dates[i]).m_avg); i--) runStart = dates[i];
+  return runStart === null ? 0 : daysBetween(runStart, todayIso);
 }
 
 // Maintenance is affine in body mass, M(m) = A + B·m, under both equations (Boer's LBM is
@@ -954,7 +1090,7 @@ function projectHealthyDaysAtFixedPct({ bodyMassKg, healthyKg, weeklyPct }) {
 // for the chart and the Health Plan prompt. A/B are merged in either way. Only pct > 0
 // takes the proportional form; a hold or bulk needs the constant-Eᵢₙ one.
 function healthyJourneyProjection({ intakeKcal, bodyMassKg, heightCm, age, sex, met, tau, kappa, healthyKg }) {
-  const pct = pinnedWeeklyFatLossPct();
+  const pct = activeWeeklyFatLossPct();
   if (pct !== null && pct > 0) {
     return {
       ...maintenanceAffineCoefficients({ heightCm, age, sex, met, tau, kappa, bodyMassKg }),
@@ -1015,15 +1151,20 @@ function calcProjection(entries) {
 
   const bodyMassEntries = bodyMassReadingsAscending(entries);
   if (bodyMassEntries.length < 2) return null;
+  // No arrival to forecast: the balance goals hold a band, Lean gain has no target mass.
+  if (isBalanceGoal()) return { status: 'balance' };
+  if (bodyMassGoal() === 'lean-gain') return { status: 'lean-gain' };
 
   const lastBodyMass = bodyMassEntries[bodyMassEntries.length - 1].amount;
   // m̄, as Tune uses, so the day count and ETA match it.
   const planMass = planBodyMassKg(entries) ?? lastBodyMass;
 
+  const isDownward = bodyMassHealthyIsDownward(entries);
   const arrivalHealthy = arrivalHealthyKg(
-    bodyMassHealthy, planMass, getSetting('HEIGHT_CM', null), getSettingString('SEX', null),
-    bodyMassHealthyIsDownward(entries),
+    bodyMassHealthy, planMass, getSetting('HEIGHT_CM', null), getSettingString('SEX', null), isDownward,
   );
+  // Past the arrival point is arrived too, not a plateau short of it.
+  if (isDownward ? planMass <= arrivalHealthy : planMass >= arrivalHealthy) return { status: 'reached' };
 
   // The DESIRED plan wins whenever there's a profile — the same projection Tune prints, so
   // the forecast states the plan rather than recent behaviour (Calorie Balance shows that).

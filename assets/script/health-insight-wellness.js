@@ -238,6 +238,8 @@ function gatherInsightMetrics(fromIso, toIso) {
 function formatTrajectoryLine(projection) {
   if (!projection) return 'Body mass trajectory: not enough reading history yet to estimate a trend.';
   if (projection.status === 'reached') return 'Body mass trajectory: already at desired body mass.';
+  if (projection.status === 'lean-gain') return `Body mass trajectory: goal set to Lean gain, a target gain of ${leanGainWeeklyPct()}% of body mass a week.`;
+  if (projection.status === 'balance') return `Body mass trajectory: goal set to ${BODY_MASS_GOAL_LABELS[bodyMassGoal()]}, holding body mass within its maintenance band.`;
   if (projection.status === 'no-change') return 'Body mass trajectory: current habits project no meaningful body mass change.';
   if (projection.status === 'wrong-direction') return 'Body mass trajectory: current trend is moving away from the desired mass, not toward it.';
   // Right direction, but the average intake is maintenance short of the desired mass.

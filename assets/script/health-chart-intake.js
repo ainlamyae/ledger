@@ -81,10 +81,13 @@ function renderHealthIntakeChart(entries) {
   const values = dates.map((d) => (byDate.has(d) ? byDate.get(d) : null));
   const weeklyAvg = emaSeries(values, bodyMassSmoothingDays());
   const balanceKcal = desiredBalanceKcal(planBodyMassKg(entries));
-  const dotGrades = dates.map((d, i) => desiredGradeBlended(
-    intakeDesiredR(values[i], dayDesired(i), balanceKcal),
-    intakeDesiredR(weeklyAvg[i], dayDesired(i), balanceKcal),
-  ) ?? { name: null, color: chartColor('--chart-good') });
+  // A two-way target's day is graded by its L_p-day average alone (the week, not the day).
+  const dotGrades = dates.map((d, i) => (desired.isTarget
+    ? (values[i] === null ? null : desiredGradeBlended(intakeDesiredR(weeklyAvg[i], dayDesired(i), balanceKcal)))
+    : desiredGradeBlended(
+      intakeDesiredR(values[i], dayDesired(i), balanceKcal),
+      intakeDesiredR(weeklyAvg[i], dayDesired(i), balanceKcal),
+    )) ?? { name: null, color: chartColor('--chart-good') });
   const dotColors = dotGrades.map((g) => g.color);
 
   // Hidden legend entries leave the axes too.

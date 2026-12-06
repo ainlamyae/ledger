@@ -67,10 +67,6 @@ function carTypeInfo(type) {
   return CAR_SERVICE_TYPES.find((t) => t.type === type) || CAR_OTHER_TYPE;
 }
 
-function carDaysBetween(fromIso, toIso) {
-  return Math.round((parseIsoDateUTC(toIso) - parseIsoDateUTC(fromIso)) / MS_PER_DAY);
-}
-
 function carKmText(km) {
   const text = Math.round(km).toLocaleString('en-US');
   return privacyMode ? maskDigits(text) : text;
@@ -93,7 +89,7 @@ function parseCarServiceTransactions() {
 // Least-squares km/day over every reading, anchored at the latest one.
 function carOdometerFit(records) {
   const last = records[records.length - 1];
-  const xs = records.map((r) => carDaysBetween(records[0].date, r.date));
+  const xs = records.map((r) => daysBetween(records[0].date, r.date));
   const ys = records.map((r) => r.km);
   const n = xs.length;
   const meanX = xs.reduce((s, x) => s + x, 0) / n;
@@ -105,7 +101,7 @@ function carOdometerFit(records) {
     kmPerDay,
     lastDate: last.date,
     lastKm: last.km,
-    kmAt: (date) => last.km + kmPerDay * carDaysBetween(last.date, date),
+    kmAt: (date) => last.km + kmPerDay * daysBetween(last.date, date),
     dateFor: (km) => isoDatePlusDays(last.date, kmPerDay > 0 ? Math.round((km - last.km) / kmPerDay) : 0),
   };
 }
@@ -118,7 +114,7 @@ function carSeasonalChangeovers(records, today) {
   const changeovers = records.filter((r) => r.type === 'changeover');
   const springDays = changeovers
     .filter((r) => { const m = carIsoMonth(r.date); return m >= CAR_SPRING_FIRST_MONTH && m <= CAR_SPRING_LAST_MONTH; })
-    .map((r) => carDaysBetween(`${r.date.slice(0, 4)}-01-01`, r.date));
+    .map((r) => daysBetween(`${r.date.slice(0, 4)}-01-01`, r.date));
   // Your own average spring date, never before TD's earliest.
   const avgSpringDay = springDays.length ? Math.round(springDays.reduce((s, d) => s + d, 0) / springDays.length) : CAR_SPRING_DEFAULT_DAY;
   const toSpring = (year) => {
@@ -330,22 +326,18 @@ function renderCarServiceChart(records, predictions, fit, today) {
 
 // Heading badge and a once-a-day notification for services due soon or overdue.
 function updateCarServiceReminder(predictions, today) {
-  const due = predictions.filter((p) => carDaysBetween(today, p.date) <= CAR_REMINDER_DAYS);
+  const due = predictions.filter((p) => daysBetween(today, p.date) <= CAR_REMINDER_DAYS);
   if (!due.length) {
     setPageBadge('track', 'car-service', null);
     return;
   }
 
-  const days = carDaysBetween(today, due[0].date);
+  const days = daysBetween(today, due[0].date);
   const names = [...new Set(due.map((p) => carTypeInfo(p.type).short))].join('+');
   const detail = due.map((p) => `${p.label} (${shortYearDate(p.date)})`).join(', ');
   setPageBadge('track', 'car-service', { text: `${days}d`, title: `Car service due: ${detail}` });
 
-  if ('Notification' in window && Notification.permission === 'granted'
-    && localStorage.getItem(CAR_NOTIFIED_KEY) !== today) {
-    new Notification('Ledger', { body: `Car service ${days}d: ${names}` });
-    localStorage.setItem(CAR_NOTIFIED_KEY, today);
-  }
+  notifyOncePerDay(CAR_NOTIFIED_KEY, today, `Car service ${days}d: ${names}`);
 }
 
 // Called from refreshTransactions (finance-transaction.js) whenever the rows change.

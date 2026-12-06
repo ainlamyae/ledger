@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.50.0** | feat(finance): add Recurring with alerts, restock dates and 🔁 tracking |
+| (this commit) | 3.50.1 | fix: size Recurring columns to their text, drop the dialog blur, and list Micronutrients without a target below the ruled ones |
+| `6dcf416` | **3.50.0** | feat(finance): add Recurring with alerts, restock dates and 🔁 tracking |
 | `7c54797` | **3.49.0** | feat(micronutrients): show each row's unit once in a last column |
 | `ee791d8` | 3.48.1 | docs(structure): list Consumption line sums under health-physique-breakdown.js |
 | `6e6fcbf` | **3.48.0** | feat(physique): resolve + - * / sums in Consumption lines on Calculate |

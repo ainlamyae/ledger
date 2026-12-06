@@ -1259,17 +1259,6 @@ td:has(.btn) {
     width: auto;
 }
 
-/* Recurring's two cards share one column grid (fixed, as the Cheat Sheet's), so their
-   columns line up; narrower screens scroll it in .table-responsive. */
-.recurring-table {
-    width: 100%;
-    min-width: 48rem;
-    table-layout: fixed;
-}
-
-.recurring-table th:last-child {
-    width: 6rem;
-}
 
 /* Physique's tables fill their cards; Name takes the spare width and shrinks first. */
 #physique-calc-breakdown table,
@@ -3410,8 +3399,6 @@ html.section-pages .panel.page-active .panel-toggle-icon {
     /* Glass dialogs on a wide screen only; a .form-page sits on the page. */
     .modal:not(.form-page) {
         background: rgba(15, 23, 42, .25);
-        -webkit-backdrop-filter: blur(6px);
-        backdrop-filter: blur(6px);
     }
 
     .modal:not(.form-page) .modal-card {

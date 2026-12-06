@@ -198,7 +198,8 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
       return {
         name,
         displayName: factsRanks.get(name)?.label || NUTRIENT_DISPLAY_NAME[name] || name,
-        factsLine: factsRanks.has(name),
+        // A facts line without a desired amount sorts with the rest.
+        factsLine: factsRanks.has(name) && !!desired,
         unit: v.unit,
         total: roundThousandth(v.total),
         perDay,
@@ -215,11 +216,11 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
     })
     // Zero with no (or a zero) desired amount says nothing; zero against a real one is a gap.
     .filter((n) => n.total !== 0 || (n.ideal !== null && n.ideal !== 0))
-    // Facts lines in label order; then those with a desired amount; then the rest:
+    // Facts lines with a desired amount in label order; then the others with one; then the rest:
     // supplemented first, then by family. Alphabetical within each.
     .sort((a, b) => {
-      const aRank = factsRanks.get(a.name)?.rank ?? Infinity;
-      const bRank = factsRanks.get(b.name)?.rank ?? Infinity;
+      const aRank = a.factsLine ? factsRanks.get(a.name).rank : Infinity;
+      const bRank = b.factsLine ? factsRanks.get(b.name).rank : Infinity;
       if (aRank !== bRank) return aRank - bRank;
       const aHasIdeal = a.ideal !== null;
       const bHasIdeal = b.ideal !== null;

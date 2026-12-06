@@ -499,8 +499,8 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   function fadeBackdrop(el, show, timing) {
     const cs = getComputedStyle(el);
     const frames = [
-      { backgroundColor: 'rgba(0, 0, 0, 0)', backdropFilter: 'blur(0px)' },
-      { backgroundColor: cs.backgroundColor, backdropFilter: cs.backdropFilter === 'none' ? 'blur(0px)' : cs.backdropFilter },
+      { backgroundColor: 'rgba(0, 0, 0, 0)' },
+      { backgroundColor: cs.backgroundColor },
     ];
     return el.animate(show ? frames : frames.reverse(), { ...timing, fill: show ? 'none' : 'forwards' });
   }
@@ -542,7 +542,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
       backdrop = document.createElement('div');
       Object.assign(backdrop.style, {
         position: 'fixed', inset: '0', zIndex: '999', pointerEvents: 'none',
-        backgroundColor: ms.backgroundColor, backdropFilter: ms.backdropFilter,
+        backgroundColor: ms.backgroundColor,
       });
       document.body.appendChild(backdrop);
     }

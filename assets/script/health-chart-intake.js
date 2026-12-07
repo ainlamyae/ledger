@@ -204,7 +204,7 @@ function renderHealthIntakeChart(entries) {
 
   renderToggleLegend('health-intake-legend', dates.length === 0 ? [] : [
     ...INTAKE_MACROS.map(({ label }, m) => ({ name: label, color: macroColors[m] })),
-    ...desiredGradeLegend(),
+    desiredGradeLegend('Total Energy Intake'),
     { name: healthAvgName(), color: desiredMarkColor() },
     { name: `Desired ${desired.word}`, color: chartColor('--chart-cyan') },
     ...(hasBmr ? [{ name: bmrName, color: bmrColor }] : []),

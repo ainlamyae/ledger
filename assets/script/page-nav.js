@@ -276,7 +276,7 @@ function buildSideNav(sections) {
   aside.id = 'side-nav';
   aside.className = 'side-nav';
   aside.setAttribute('aria-label', 'Pages');
-  // The links scroll above the fixed bottom panel (index.html's .header-actions).
+  // The links scroll inside the sidebar.
   const links = document.createElement('div');
   links.className = 'side-nav-links';
   aside.appendChild(links);
@@ -299,7 +299,6 @@ function buildSideNav(sections) {
   });
   document.body.appendChild(aside);
   document.body.classList.add('with-side-nav');
-  trackSideNavFooter();
   initSideNavToggle();
 }
 
@@ -318,15 +317,6 @@ function setSideNavOpen(open) {
     if (open) localStorage.removeItem(SIDE_NAV_KEY);
     else localStorage.setItem(SIDE_NAV_KEY, 'closed');
   } catch (e) {}
-}
-
-// The bottom panel's height as --side-nav-footer, which the links stop above.
-function trackSideNavFooter() {
-  const footer = document.querySelector('.header-actions');
-  if (!footer || !('ResizeObserver' in window)) return;
-  new ResizeObserver(() => {
-    document.documentElement.style.setProperty('--side-nav-footer', `${footer.offsetHeight}px`);
-  }).observe(footer);
 }
 
 function initSideNavToggle() {

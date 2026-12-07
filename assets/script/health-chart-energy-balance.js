@@ -241,7 +241,7 @@ function renderHealthEnergyBalanceChart(entries) {
   });
 
   renderToggleLegend('health-energy-balance-legend', labels.length === 0 ? [] : [
-    ...(desired ? desiredGradeLegend() : [true, false].map(energyBalanceSignGrade)),
+    desired ? desiredGradeLegend('Calorie Balance') : legendGroup('Calorie Balance', [true, false].map(energyBalanceSignGrade)),
     { name: healthAvgName(), color: desiredMarkColor() },
     ...(desired !== null ? [{ name: desiredName, color: chartColor('--chart-cyan') }] : []),
   ], () => renderHealthEnergyBalanceChart(entries));

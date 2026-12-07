@@ -718,14 +718,12 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     el.addEventListener('animationend', () => el.classList.remove(name), { once: true });
   }
 
-  // An emoji button grows while its action runs, then bounces back. The phone's bottom
-  // bar clips whatever passes its edges, so there a copy grows in the foreground at the
-  // button's place while the button itself waits unseen.
+  // An emoji button grows while its action runs, then bounces back. The bottom bar clips
+  // what passes its edges, so there an emoji-only copy grows over the button, whose
+  // square stays put with its own emoji hidden.
   const iconFloats = new WeakMap();
   const FLOAT_STYLE = ['box-sizing', 'display', 'align-items', 'justify-content', 'padding',
-    'font-family', 'font-size', 'font-weight', 'line-height', 'color', 'background-color',
-    'background-image', 'border', 'border-radius', 'box-shadow', 'backdrop-filter',
-    '-webkit-backdrop-filter', 'opacity'];
+    'font-family', 'font-size', 'font-weight', 'line-height', 'color', 'border-width', 'opacity'];
 
   function iconBusy(btn) {
     dropIconFloat(btn);
@@ -757,9 +755,11 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     Object.assign(copy.style, {
       position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`,
       height: `${r.height}px`, margin: '0', zIndex: '21', pointerEvents: 'none',
+      background: 'none', borderColor: 'transparent', boxShadow: 'none',
+      backdropFilter: 'none', webkitBackdropFilter: 'none',
     });
     document.body.appendChild(copy);
-    btn.style.visibility = 'hidden';
+    btn.style.color = 'transparent';
     iconFloats.set(btn, copy);
     return copy;
   }
@@ -769,7 +769,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     if (!copy) return;
     copy.remove();
     iconFloats.delete(btn);
-    btn.style.removeProperty('visibility');
+    btn.style.removeProperty('color');
   }
 
   // Staggered fade/slide-in, the index-th block after the first.

@@ -17,7 +17,7 @@ What Ledger can reach, what leaves the browser, and how the pages guard against 
 | Item | Secret? | Notes |
 |---|---|---|
 | `drive.file` | — | Only files the app created or the user picked in Picker; can't list the rest of Drive |
-| `userinfo.email`, `userinfo.profile` | — | Header avatar and name only |
+| `userinfo.email`, `userinfo.profile` | — | Account avatar and name only |
 | `CLIENT_ID`, `TEMPLATE_SPREADSHEET_ID`, `PICKER_API_KEY` | No | Public in `config.js`; access is enforced by OAuth consent and file ownership |
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `USDA_FDC_API_KEY` | Yes | Stored in the user's `Setting` tab, never committed |
 | `TWELVE_DATA_API_KEY`, `ALPHA_VANTAGE_API_KEY`, `FINNHUB_API_KEY` | Yes | Same; sent as a query parameter, as those services require |

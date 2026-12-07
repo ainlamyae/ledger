@@ -35,7 +35,7 @@ How Ledger reads and writes Google Sheets, stays under Google's quota, and what 
 - **One request where possible:** multi-step writes (Breakdown add, Work Time edit, Nutrition headers) go as one `batchUpdate`.
 - **Failures are shown:** a failed write always reaches the user as a field error, toast or alert, naming the failed step.
 - **After a write:** only the affected tab is re-read and re-rendered; the page doesn't reload.
-- **Busy buttons:** the clicked button shows `…` and ignores clicks until the write settles; Settings saves run one at a time.
+- **Busy buttons:** the clicked button shows `…` (an emoji button grows instead) and ignores clicks until the write settles; Settings saves run one at a time.
 - **Bulk deletes:** one `batchUpdate`, highest row first, with an Undo toast.
 
 ## Quota and retries

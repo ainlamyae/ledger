@@ -172,7 +172,7 @@ function renderHealthMacroBandChart(entries, spec) {
 
   // Swatches under the chart, named as in the hover.
   renderToggleLegend(legendId, dates.length === 0 ? [] : [
-    ...Object.entries(classColors).map(([className, color]) => ({ name: className, color })),
+    legendGroup(`Actual ${name}`, Object.entries(classColors).map(([className, color]) => ({ name: className, color }))),
     { name: healthAvgName(), color: desiredMarkColor() },
     { name: desiredName, color: chartColor('--chart-cyan') },
     ...(hasBand ? [{ name: bandName, color: chartColor('--chart-good', 0.25) }] : []),

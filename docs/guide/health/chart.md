@@ -43,7 +43,8 @@ The Chart page plots every logged day against the plan: body mass, pace, calorie
 ## Actions
 
 - **Range:** pick 1w, 1m, 3m, 6m, 1y or All; All starts at the first logged Physique day.
-- **Legend switches:** click any legend entry to hide that series or grade; click again to bring it back.
+- **Legend switches:** click any legend entry to hide that series; click again to bring it back.
+  - **One entry per graded series:** its grades (Beat, Met, Near, Short, Missed desired; Within, Over, Under desired; Toward, Away from desired) share one entry with a swatch of all their colours, and hide together.
   - The axes refit to what is still shown, and hidden entries stay hidden across range changes until reload.
 - **📤 Screenshot:** draws every chart first, then shares or downloads `health-chart-<date>.png`.
 

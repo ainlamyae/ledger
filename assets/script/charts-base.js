@@ -349,17 +349,29 @@ function legendHiddenNames(containerId) {
   return chartLegendHidden.get(containerId);
 }
 
-// `rerender` redraws the chart, which reads legendHiddenNames itself.
+// `rerender` redraws the chart, which reads legendHiddenNames itself. An entry with
+// `names` (legendGroup) hides and shows all of them together.
 function renderToggleLegend(containerId, categories, rerender) {
   const hidden = legendHiddenNames(containerId);
+  const namesOf = (c) => c.names || [c.name];
   renderCategoryLegend(containerId, categories, {
-    isHidden: (c) => hidden.has(c.name),
+    isHidden: (c) => namesOf(c).every((n) => hidden.has(n)),
     onToggle: (c) => {
-      if (hidden.has(c.name)) hidden.delete(c.name);
-      else hidden.add(c.name);
+      const show = namesOf(c).every((n) => hidden.has(n));
+      namesOf(c).forEach((n) => (show ? hidden.delete(n) : hidden.add(n)));
       rerender();
     },
   });
+}
+
+// One legend entry for a series coloured by grade: a swatch of every grade's colour.
+function legendGroup(name, items) {
+  const colors = items.map((i) => i.color);
+  return {
+    name,
+    color: colors.length > 1 ? `linear-gradient(to right, ${colors.join(', ')})` : colors[0],
+    names: items.map((i) => i.name),
+  };
 }
 
 // `values` with every point whose class (a legend name) is hidden blanked out.

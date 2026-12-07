@@ -64,7 +64,7 @@ Physique is the daily log: one row per day holding body mass, sleep, food and wo
 - **📅 Make Day:** in 🔁's place on a Pattern; brings them back (Date today). It saves nothing: 💾 then writes the same row as a day.
   - **❌ without saving** leaves the row as it was; to keep both, 📋 Duplicate first.
 - **💾 Save:** writes the day (or the open Pattern); on a day already logged, the first Save merges that row into the form and the second commits.
-- **Bulk 🧮 Calculate:** tick rows and it appears left of 🧬 📍 📝 (the bottom bar on a phone); recalculates those days at once, reusing priced lines, as one undo.
+- **Bulk 🧮 Calculate:** tick rows and it appears left of 🧬 📍 📝 in the bottom bar; recalculates those days at once, reusing priced lines, as one undo.
   - **Same as the form:** same settled result, one AI call for every unknown exercise, and workouts skipped until the Activity catalogue has loaded.
 - **Search:** filters by date, consumption, breakdown or workout.
 

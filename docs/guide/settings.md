@@ -6,7 +6,7 @@ Settings is a section of its own at `/setting/`, opened from the account menu ra
 
 ## At a glance
 
-- **Where:** the sidebar's bottom panel on a wide screen, otherwise the account menu; there's no Settings tab or home card.
+- **Where:** the account menu (your avatar, bottom-left on the bottom bar); there's no Settings tab or home card.
 - **Settings** (`/setting/`): every key on the Setting tab, in five tabs, with CSV exports.
 - **Changes apply live:** a saved setting takes effect without a reload.
 

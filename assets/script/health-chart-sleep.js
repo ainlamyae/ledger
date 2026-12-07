@@ -211,7 +211,7 @@ function renderHealthSleepChart(entries) {
 
   // Both average lines share one colour, so one legend entry.
   renderToggleLegend('health-sleep-legend', shiftedByDate.size === 0 ? [] : [
-    ...desiredGradeLegend(),
+    desiredGradeLegend('Sleep'),
     { name: bedWakeAvgName, color: desiredMarkColor() },
     ...(desiredDeficitKcal !== null ? [{ name: 'Sleep Deprivation Effect', color: sleepDeprivationDotColor(SLEEP_DEPRIVATION_DOT_FULL_RED_KCAL / 2) }] : []),
   ], () => renderHealthSleepChart(entries));

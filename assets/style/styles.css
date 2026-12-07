@@ -66,7 +66,7 @@ textarea {
     /* Their gap from the screen's sides, so the corners show. */
     --bottom-bar-inset: .4rem;
     /* Their gap from the bottom edge. */
-    --bottom-bar-bottom: .3rem;
+    --bottom-bar-bottom: var(--phone-footer-height);
     /* Inside the bar: end margin, button gap and the account circle's size. */
     --bottom-bar-edge: .64rem;
     --bottom-bar-gap: var(--space-s);
@@ -278,47 +278,91 @@ header h1 {
     display: none;
 }
 
+/* The section links as a bottom tab bar, every width. */
 .nav {
+    position: fixed;
+    left: var(--bottom-bar-inset);
+    right: var(--bottom-bar-inset);
+    /* Floats above the home indicator rather than growing to cover it. */
+    bottom: calc(var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
+    z-index: 10;
     display: flex;
-    gap: var(--space-xl);
-    margin-left: var(--space-xl);
-    flex: 1;
+    justify-content: space-between;
     min-width: 0;
+    padding-left: var(--bottom-bar-start);
     overflow-x: auto;
     white-space: nowrap;
     scrollbar-width: none;
+    /* A pill: half circles at both ends, as the action bar that replaces it. */
+    border-radius: 999px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    /* Lifts the bar off the content under it. */
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
 }
 
 .nav::-webkit-scrollbar {
     display: none;
 }
 
-/* The Ledger tab: only in the phone's tab bar, where the logo is gone. */
-.nav .nav-home {
-    display: none;
-}
-
+/* Each tab fills the bar's height; one colour, the current page isn't marked. */
 .nav a {
     position: relative;
-    display: block;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--bottom-bar-height);
+    padding: 0 var(--space-xs);
     color: var(--glass-text);
     text-decoration: none;
-    font-size: var(--text-small);
+    font-size: var(--text-body);
     font-weight: 600;
-    padding: var(--space-s) var(--space-xs);
+    line-height: 1.2;
 }
 
-.nav a:hover,
-.nav a.active {
-    color: var(--color-primary);
+/* A faded divider before each visible tab after the first. */
+.nav a:not([hidden]) ~ a:not([hidden])::after {
+    content: '';
+    position: absolute;
+    top: 20%;
+    bottom: 20%;
+    left: 0;
+    width: 1px;
+    background: var(--color-text-muted);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 35%, black 65%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 35%, black 65%, transparent);
 }
 
+/* Lighter glass than the rest. */
+.nav {
+    --glass-bg: color-mix(in srgb, var(--color-surface) 40%, transparent);
+    --glass-blur: blur(12px) saturate(180%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .nav {
+        --glass-bg: var(--color-surface);
+        --glass-blur: none;
+    }
+}
+
+/* The avatar, bottom left over the tab bar or the action bar that replaces it. */
 .header-actions {
-    flex-shrink: 0;
+    position: fixed;
+    left: calc(var(--bottom-bar-inset) + var(--bottom-bar-edge));
+    bottom: calc(var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
+    z-index: 21;
     display: flex;
     align-items: center;
-    gap: var(--space-s);
-    margin-left: auto;
+    justify-content: center;
+    width: var(--bottom-bar-circle);
+    /* The bar's row plus its top border, so the avatar centres on it. */
+    height: calc(var(--bottom-bar-height) + 1px);
+    margin: 0;
 }
 
 /* A muted third line in the account menu's info block. */
@@ -353,10 +397,11 @@ header .btn:hover {
     border-radius: 50%;
 }
 
+/* The same circle as the bar's round ❌, so the row's two ends match. */
 .account-avatar {
     display: block;
-    width: 28px;
-    height: 28px;
+    width: var(--bottom-bar-circle);
+    height: var(--bottom-bar-circle);
     border-radius: 50%;
 }
 
@@ -366,11 +411,11 @@ header .btn:hover {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 28px;
-    height: 28px;
+    width: var(--bottom-bar-circle);
+    height: var(--bottom-bar-circle);
     padding: 0;
     border-radius: 50%;
-    font-size: var(--text-small);
+    font-size: var(--text-title);
     line-height: 1.2;
 }
 
@@ -380,7 +425,7 @@ header .btn:hover {
     justify-content: center;
     background: var(--color-nav-hover);
     color: #fff;
-    font-size: var(--text-small);
+    font-size: var(--text-title);
     font-weight: 600;
 }
 
@@ -401,9 +446,15 @@ header .btn:hover {
     z-index: 20;
 }
 
-/* More solid than other glass, so its list reads over the page. */
+/* More solid than other glass; opens up from the bottom-left avatar. */
 .account-menu-dropdown {
     background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    top: auto;
+    bottom: calc(100% + 1.25rem);
+    right: auto;
+    left: 0;
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
 }
 
 .account-menu-info {
@@ -512,7 +563,7 @@ header .btn:hover {
     min-height: 34px;
 }
 
-/* The name and email beside the picture: wide screens only (below). */
+/* The picture only; name and email are in its menu. */
 .account-btn-text {
     display: none;
 }
@@ -548,9 +599,13 @@ header .btn:hover {
 
 /* Mid-action (withButtonBusy, ui-helpers.js): no second click on a slow save. */
 .btn[aria-busy="true"] {
-    opacity: .5;
     cursor: progress;
     pointer-events: none;
+}
+
+/* Word buttons dim; emoji buttons keep full colour, their growth shows the wait. */
+.btn[aria-busy="true"]:not(.btn-icon):not(.row-action-btn) {
+    opacity: .5;
 }
 
 /* Word buttons only: blue saves, gray opens, red destroys. */
@@ -658,6 +713,11 @@ header .btn:hover {
 .toast.toast-error {
     color: var(--color-danger);
     border-color: var(--color-danger);
+}
+
+/* Above the bottom tab/action bar, not over it. */
+.toast {
+    bottom: calc(var(--bottom-bar-bottom) + var(--bottom-bar-height) + var(--space-m) + env(safe-area-inset-bottom, 0px));
 }
 
 /* htmlTooltip (charts-base.js): Chart.js's default tooltip look, over the page. */
@@ -2607,9 +2667,8 @@ html.home-hub .page-tiles,
         display: none;
     }
 
-    /* The bars sit just above the copyright strip; paired fields sit further apart. */
+    /* Paired fields sit further apart. */
     :root {
-        --bottom-bar-bottom: var(--phone-footer-height);
         --field-pair-gap: var(--space-l);
     }
 
@@ -2635,105 +2694,12 @@ html.home-hub .page-tiles,
         padding: var(--space-l) var(--space-l) calc(var(--space-l) + var(--bottom-bar-height) + var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Bottom left, over the tab bar or the page's action bar that replaces it. */
-    .header-actions {
-        position: fixed;
-        left: calc(var(--bottom-bar-inset) + var(--bottom-bar-edge));
-        bottom: calc(var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
-        z-index: 21;
-        justify-content: center;
-        width: var(--bottom-bar-circle);
-        /* The bottom bar's row plus its top border, so the avatar centres on it. */
-        height: calc(var(--bottom-bar-height) + 1px);
-        margin: 0;
-    }
-
-    /* The same circle as the bar's round ❌, so the row's two ends match. */
-    .account-avatar,
-    #signin-btn {
-        width: var(--bottom-bar-circle);
-        height: var(--bottom-bar-circle);
-    }
-
-    .account-avatar-fallback,
-    #signin-btn {
-        font-size: var(--text-title);
-    }
-
-    .account-menu-dropdown {
-        top: auto;
-        bottom: calc(100% + 1.25rem);
-        right: auto;
-        left: 0;
-        max-height: calc(100dvh - 6rem);
-        overflow-y: auto;
-    }
-
     .btn {
         font-size: var(--text-small);
     }
 
     header .btn {
         font-size: var(--text-body);
-    }
-
-    /* The section links as a bottom tab bar, in thumb reach. */
-    .nav {
-        position: fixed;
-        left: var(--bottom-bar-inset);
-        right: var(--bottom-bar-inset);
-        /* Floats above the home indicator rather than growing to cover it. */
-        bottom: calc(var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
-        z-index: 10;
-        margin-left: 0;
-        padding-left: var(--bottom-bar-start);
-        gap: 0;
-        justify-content: space-between;
-        /* A pill: half circles at both ends, as the action bar that replaces it. */
-        border-radius: 999px;
-        background: var(--glass-bg);
-        -webkit-backdrop-filter: var(--glass-blur);
-        backdrop-filter: var(--glass-blur);
-        border: 1px solid var(--glass-border);
-        /* Lifts the bar off the content under it. */
-        box-shadow: var(--glass-highlight), var(--glass-shadow);
-    }
-
-    .nav .nav-home {
-        display: flex;
-    }
-
-    /* One colour for every tab; the current page isn't marked. */
-    .nav a:hover,
-    .nav a.active {
-        color: var(--glass-text);
-    }
-
-    /* Each tab fills the bar's height. */
-    .nav a {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        min-height: var(--bottom-bar-height);
-        padding: 0 var(--space-xs);
-        font-size: var(--text-body);
-        font-weight: 600;
-        line-height: 1.2;
-    }
-
-    /* A faded divider before each visible tab after the first. */
-    .nav a:not([hidden]) ~ a:not([hidden])::after {
-        content: '';
-        position: absolute;
-        top: 20%;
-        bottom: 20%;
-        left: 0;
-        width: 1px;
-        background: var(--color-text-muted);
-        -webkit-mask-image: linear-gradient(to bottom, transparent, black 35%, black 65%, transparent);
-        mask-image: linear-gradient(to bottom, transparent, black 35%, black 65%, transparent);
     }
 
     .gate {
@@ -3343,8 +3309,7 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         bottom: var(--phone-footer-height);
         left: 0;
         width: 13rem;
-        /* The bottom panel (.header-actions) sits over its foot, on the same glass. */
-        padding: 3.5rem 0 var(--side-nav-footer, 4.5rem);
+        padding: 3.5rem 0 var(--space-s);
         overflow: hidden;
         background: var(--glass-bg);
         -webkit-backdrop-filter: var(--glass-blur);
@@ -3416,10 +3381,6 @@ html.section-pages .panel.page-active .panel-toggle-icon {
     /* No top bar: Ledger tops the sidebar, the avatar sits at its foot. */
     header {
         display: contents;
-    }
-
-    #main-nav {
-        display: none;
     }
 
     header h1 {
@@ -3499,102 +3460,20 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         display: block;
     }
 
-    /* The sidebar's bottom panel: the show/hide switches, then the account row. */
-    .header-actions {
-        position: fixed;
-        left: 0;
-        /* Just above the copyright strip. */
-        bottom: var(--phone-footer-height);
-        z-index: 6;
-        width: 13rem;
-        box-sizing: border-box;
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--space-xs);
-        padding: var(--space-s);
-        margin: 0;
-        border-top: 1px solid var(--color-border);
+    /* The page clears the tab bar. */
+    .container {
+        padding-bottom: calc(var(--space-xxl) + var(--bottom-bar-height));
     }
 
-    #signin-btn {
-        margin: var(--space-xs) var(--space-s);
+    /* The bottom bars and avatar start right of an open sidebar. */
+    html:not([data-side-nav="closed"]) body.with-side-nav .nav,
+    html:not([data-side-nav="closed"])[data-action-bar] body.with-side-nav .action-bar,
+    html:not([data-side-nav="closed"])[data-action-bar] body.with-side-nav .app-form .modal-actions.action-bar {
+        left: calc(13rem + var(--bottom-bar-inset));
     }
 
-    /* The Google picture, name and email as one row that opens the menu above it. */
-    .account-avatar-btn {
-        display: flex;
-        align-items: center;
-        gap: var(--space-s);
-        width: 100%;
-        padding: var(--space-xs) var(--space-s);
-        border-radius: var(--radius-md);
-        color: var(--color-text);
-        font: inherit;
-        text-align: left;
-    }
-
-    .account-avatar-btn:hover,
-    .account-avatar-btn[aria-expanded="true"] {
-        background: var(--color-border);
-    }
-
-    .account-avatar {
-        flex-shrink: 0;
-        width: 32px;
-        height: 32px;
-    }
-
-    .account-btn-text {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-    }
-
-    .account-btn-text > span {
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        word-break: normal;
-    }
-
-    .account-btn-text > span:empty {
-        display: none;
-    }
-
-    /* Sidebar hidden: only the picture stays; switches move into its menu. */
-    html[data-side-nav="closed"] .header-actions {
-        width: auto;
-        border-top: 0;
-    }
-
-    html[data-side-nav="closed"] .account-avatar-btn {
-        width: auto;
-        padding: var(--space-xs);
-    }
-
-    html[data-side-nav="closed"] .account-btn-text {
-        display: none;
-    }
-
-    html[data-side-nav="closed"] .account-menu-dropdown {
-        width: auto;
-        min-width: 240px;
-    }
-
-    header .btn {
-        color: var(--color-text);
-        border-color: var(--color-border);
-    }
-
-    .account-menu-dropdown {
-        width: 100%;
-        box-sizing: border-box;
-        top: auto;
-        bottom: calc(100% + var(--space-s));
-        right: auto;
-        left: 0;
-        max-height: calc(100vh - 5rem);
-        overflow-y: auto;
+    html:not([data-side-nav="closed"]) body.with-side-nav .header-actions {
+        left: calc(13rem + var(--bottom-bar-inset) + var(--bottom-bar-edge));
     }
 }
 
@@ -3663,6 +3542,11 @@ html.section-pages[data-form-page] body.modal-open {
         width: min(calc(1000px - 2 * var(--form-page-gutter)), calc(100% - 2 * var(--form-page-gutter)));
         margin-left: auto;
     }
+
+    /* Clear of the tab bar. */
+    html.section-pages[data-form-page] .modal.form-page {
+        margin-bottom: calc(var(--form-page-gutter) + var(--bottom-bar-height));
+    }
 }
 
 /* Tablet and phone: a 1rem gutter, clear of the bottom bar. */
@@ -3679,12 +3563,12 @@ html.section-pages[data-form-page] body.modal-open {
     }
 }
 
-/* A block's header buttons (groupHeaderActions); their ❌ shows in the phone's bar only. */
+/* A block's header buttons (groupHeaderActions); their ❌ shows in the bottom bar only. */
 .panel-header-actions {
     flex-shrink: 0;
 }
 
-/* A page's ❌: in its header on a wide screen, in the bottom bar on a phone. */
+/* A page's ❌: in the bottom action bar. */
 .panel-header-actions .header-action-close {
     float: none;
 }
@@ -3707,108 +3591,104 @@ html.section-pages .panel.page-active:hover {
 }
 
 /* --- One bottom bar at a time (page-nav.js) -------------------------------------
-   On a phone a page's .action-bar replaces the tab bar; ❌ stays in view. */
+   A page's .action-bar replaces the tab bar at every width; ❌ stays in view. */
 .panel-actions .page-action-close {
     float: none;
     margin-left: auto;
 }
 
-@media (max-width: 1179px) {
-    .panel-header-actions .header-action-close,
-    html[data-action-bar] .nav {
-        display: none;
-    }
-
-    /* Shown again in the phone's action bar (hidden on the page above). */
-    html[data-action-bar] .panel-actions[data-page-actions].action-bar .page-action-close {
-        display: inline-flex;
-    }
-
-    html[data-action-bar] .action-bar,
-    html[data-action-bar] .app-form .modal-actions.action-bar {
-        position: fixed;
-        left: var(--bottom-bar-inset);
-        right: var(--bottom-bar-inset);
-        bottom: calc(var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
-        z-index: 20;
-        display: flex;
-        flex-wrap: nowrap;
-        align-items: center;
-        gap: var(--bottom-bar-gap);
-        overflow-x: auto;
-        margin: 0;
-        /* The tab bar's height. */
-        box-sizing: border-box;
-        height: calc(var(--bottom-bar-height) + 1px);
-        /* Room at the left for the account avatar. */
-        padding: 0 var(--bottom-bar-edge) 0 var(--bottom-bar-start);
-        background: var(--glass-bg);
-        -webkit-backdrop-filter: var(--glass-blur);
-        backdrop-filter: var(--glass-blur);
-        border: 1px solid var(--glass-border);
-        border-radius: 999px;
-        box-shadow: var(--glass-highlight), var(--glass-shadow);
-        scrollbar-width: none;
-    }
-
-    html[data-action-bar] .action-bar::-webkit-scrollbar {
-        display: none;
-    }
-
-    html[data-action-bar] .action-bar > *,
-    html[data-action-bar] .action-bar > .panel-actions > * {
-        flex: 0 0 auto;
-    }
-
-    /* Shown again in the phone's action bar (hidden in the header above). */
-    html[data-action-bar] .action-bar .header-action-close {
-        display: inline-flex;
-    }
-
-    /* Finger-sized 42px; a long label wraps to two lines rather than widening. */
-    html[data-action-bar] .action-bar .btn {
-        height: 42px;
-        max-width: 6.5rem;
-        margin: 0;
-        font-size: var(--text-small);
-        line-height: 1.2;
-        white-space: normal;
-    }
-
-    html[data-action-bar] .action-bar .btn-icon,
-    html[data-action-bar] .action-bar .modal-close {
-        width: 42px;
-        font-size: var(--text-display);
-    }
-
-    /* A selection bar's count. */
-    html[data-action-bar] .action-bar > span,
-    html[data-action-bar] .action-bar > .panel-actions > span {
-        color: var(--glass-text);
-        font-size: var(--text-small);
-        white-space: nowrap;
-    }
-
-    /* ❌ round, pinned at the bar's right end. */
-    html[data-action-bar] .action-bar > .modal-close {
-        position: sticky;
-        right: 0;
-        margin-left: auto;
-        width: 42px;
-        border-radius: 50%;
-    }
-
-    /* The bottom bars: lighter glass than the rest. */
-    .nav,
-    html[data-action-bar] .action-bar,
-    html[data-action-bar] .app-form .modal-actions.action-bar {
-        --glass-bg: color-mix(in srgb, var(--color-surface) 40%, transparent);
-        --glass-blur: blur(12px) saturate(180%);
-    }
+.panel-header-actions .header-action-close,
+html[data-action-bar] .nav {
+    display: none;
 }
 
-@media (max-width: 1179px) and (prefers-reduced-transparency: reduce) {
-    .nav,
+/* Shown again in the bottom action bar (hidden on the page above). */
+html[data-action-bar] .panel-actions[data-page-actions].action-bar .page-action-close {
+    display: inline-flex;
+}
+
+html[data-action-bar] .action-bar,
+html[data-action-bar] .app-form .modal-actions.action-bar {
+    position: fixed;
+    left: var(--bottom-bar-inset);
+    right: var(--bottom-bar-inset);
+    bottom: calc(var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--bottom-bar-gap);
+    overflow-x: auto;
+    margin: 0;
+    /* The tab bar's height. */
+    box-sizing: border-box;
+    height: calc(var(--bottom-bar-height) + 1px);
+    /* Room at the left for the account avatar. */
+    padding: 0 var(--bottom-bar-edge) 0 var(--bottom-bar-start);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+    scrollbar-width: none;
+}
+
+html[data-action-bar] .action-bar::-webkit-scrollbar {
+    display: none;
+}
+
+html[data-action-bar] .action-bar > *,
+html[data-action-bar] .action-bar > .panel-actions > * {
+    flex: 0 0 auto;
+}
+
+/* Shown again in the bottom action bar (hidden in the header above). */
+html[data-action-bar] .action-bar .header-action-close {
+    display: inline-flex;
+}
+
+/* Finger-sized 42px; a long label wraps to two lines rather than widening. */
+html[data-action-bar] .action-bar .btn {
+    height: 42px;
+    max-width: 6.5rem;
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.2;
+    white-space: normal;
+}
+
+html[data-action-bar] .action-bar .btn-icon,
+html[data-action-bar] .action-bar .modal-close {
+    width: 42px;
+    font-size: var(--text-display);
+}
+
+/* A selection bar's count. */
+html[data-action-bar] .action-bar > span,
+html[data-action-bar] .action-bar > .panel-actions > span {
+    color: var(--glass-text);
+    font-size: var(--text-small);
+    white-space: nowrap;
+}
+
+/* ❌ round, pinned at the bar's right end. */
+html[data-action-bar] .action-bar > .modal-close {
+    position: sticky;
+    right: 0;
+    margin-left: auto;
+    width: 42px;
+    border-radius: 50%;
+}
+
+/* The bottom bars: lighter glass than the rest. */
+html[data-action-bar] .action-bar,
+html[data-action-bar] .app-form .modal-actions.action-bar {
+    --glass-bg: color-mix(in srgb, var(--color-surface) 40%, transparent);
+    --glass-blur: blur(12px) saturate(180%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
     html[data-action-bar] .action-bar,
     html[data-action-bar] .app-form .modal-actions.action-bar {
         --glass-bg: var(--color-surface);

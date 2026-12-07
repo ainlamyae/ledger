@@ -160,7 +160,7 @@ The Track section logs everything outside health and money: LeetCode practice, w
 - **🔍 Search:** name, tags, phone or email.
 - **Row buttons:** ✏️ edit, 🗑️ delete.
 - **Export all:** 📱 Export for Google/Phone and 📧 Export for Outlook download a CSV.
-- **Select rows** to show these left of the header's buttons (the bottom bar on a phone); untick to clear:
+- **Select rows** to show these left of the page's buttons in the bottom bar; untick to clear:
 
 | Button | Does |
 |---|---|

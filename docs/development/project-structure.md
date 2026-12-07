@@ -42,7 +42,7 @@ Every folder and file in the repository, one line each.
 | `ui-helpers.js` | Shared table, modal, row-button, busy-button and `safeHref` helpers |
 | `ai.js` | Chat client for Groq or OpenRouter, including photo scans |
 | `ledger-widgets.js` | Time, Date, Azan and Weather widgets |
-| `charts-base.js` | Chart theme, axes, legends, `htmlTooltip`, lazy `upsertChart`, 📤 export |
+| `charts-base.js` | Chart theme, axes, legends (`legendGroup`: one entry per graded series), `htmlTooltip`, lazy `upsertChart`, 📤 export |
 | `csv.js` | CSV import and export, and the filter engine |
 | `gate.js` | Signed-out view, file gate and sign-in state changes |
 | `version.js` | `APP_VERSION`, written by `scripts/version.cjs` |

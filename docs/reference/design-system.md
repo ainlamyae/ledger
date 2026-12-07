@@ -47,7 +47,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 - **Page:** `--color-bg` under two fixed soft washes (`--bg-wash-1` blue, `--bg-wash-2` violet); it never moves.
 - **Cards:** `--color-surface`, rounded `--radius-md` (8px), `--shadow-card`; every field sits in a titled card.
-- **Glass:** the floating layer only: header, sidebar, phone tab bar, action bars, account menu and wide-screen dialogs.
+- **Glass:** the floating layer only: header, sidebar, tab bar, action bars, account menu and wide-screen dialogs.
 - **Glass tokens:** `--glass-bg`, `--glass-bg-strong`, `--glass-blur`, `--glass-border`, `--glass-highlight`.
 - **Phone bars:** lighter glass (40% surface, 12px blur); every glass turns solid without blur support or with reduced transparency.
 - **Page tiles:** liquid-glass capsules over a 15% wash of `--tile-tint`; lift on hover, shrink while pressed.
@@ -149,7 +149,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 - **Square emoji:** emoji buttons are square and always white, whatever role class they carry.
 - **Alignment:** field text left-aligned, button text centred; the account menu is the one left-aligned list.
-- **Busy:** a slow action shows its emoji then `…` and blocks re-clicks until it settles.
+- **Busy:** a slow action blocks re-clicks until it settles; a word button dims and shows `…`, an emoji button keeps full colour and only its emoji grows and pulses (the square stays put), then bounces back.
 - **Names:** the word shows on hover, to screen readers and in the breadcrumb (`… / Add`).
 
 | Role | Class | Colour | Examples |
@@ -179,11 +179,12 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | 🔁 | Make Pattern (day → Pattern) | 📅 | Make Day (Pattern → day) |
 
 - **Selection bars:** 🔗 Merge, ✏️ Edit, 🗑️ Delete, 📱 and 📧 exports, ❌ Clear selection.
-  - **Placement:** the count and buttons lead the header's own (the bottom bar on a phone); the header's ❌ still closes, so untick rows to clear.
+  - **Placement:** the count and buttons lead the page's own in the bottom bar; ❌ still closes, so untick rows to clear.
 
 ## Charts
 
 - **Legends are switches:** each entry hides its series; a hidden entry stays dimmed and struck through so it can come back.
+  - **Graded series:** one entry named after the series, its swatch a gradient of every grade colour (`legendGroup`, charts-base.js), never one entry per grade.
 - **Axes refit:** hiding an entry refits the axes to what's left.
 - **Health legends:** entries in words (`Healthy Body Mass`), under each dated chart; hidden names last until reload.
 - **Grades:** Beat desired, Desired met, Near desired, Short of desired, Missed desired; bands use Within/Over/Under desired.
@@ -200,8 +201,9 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 | Width | Change |
 |---|---|
-| ≥ 1180px | Sidebar navigation |
-| ≤ 1179px | Bottom tab bar, no top bar, account button bottom-left; wider field gaps |
+| All | Bottom tab bar (a page's action bar replaces it), account button bottom-left |
+| ≥ 1180px | Sidebar navigation beside the tab bar |
+| ≤ 1179px | No sidebar; wider field gaps |
 | ≤ 949px | Finance cards go two-up |
 | ≥ 821px | A card's table fills the card |
 | ≤ 820px | Phone layout: stacked cards, dropped columns (e.g. Muscle Group) |

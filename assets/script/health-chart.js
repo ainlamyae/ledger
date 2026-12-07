@@ -548,8 +548,9 @@ function desiredGradeBlended(r, weekR = null) {
   return grade && { ...grade, color: desiredGradeBlend(r, weekR) };
 }
 
-function desiredGradeLegend() {
-  return DESIRED_GRADES.map((g) => ({ name: g.name, color: chartColor(g.color) }));
+// One legend entry for the series `name` the grades colour.
+function desiredGradeLegend(name) {
+  return legendGroup(name, DESIRED_GRADES.map((g) => ({ name: g.name, color: chartColor(g.color) })));
 }
 
 // r for a day's intake: the share of the desired balance D it leaves, against the

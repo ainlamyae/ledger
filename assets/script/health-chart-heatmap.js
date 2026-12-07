@@ -71,8 +71,10 @@ function renderHealthHeatmap(entries) {
   scroll.scrollLeft = scroll.scrollWidth;
 
   // Calorie Balance's swatches; clicking one empties its days.
-  renderToggleLegend('health-heatmap-legend', !hasData ? [] : desired ? desiredGradeLegend() : [
-    { name: 'Toward desired', color: chartColor('--chart-good') },
-    { name: 'Away from desired', color: chartColor('--chart-bad') },
+  renderToggleLegend('health-heatmap-legend', !hasData ? [] : [
+    desired ? desiredGradeLegend('Calorie Balance') : legendGroup('Calorie Balance', [
+      { name: 'Toward desired', color: chartColor('--chart-good') },
+      { name: 'Away from desired', color: chartColor('--chart-bad') },
+    ]),
   ], () => renderHealthHeatmap(entries));
 }

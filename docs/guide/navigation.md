@@ -8,7 +8,7 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 
 - **Hubs and pages:** `/health/`, `/finance/` and `/track/` are hubs of glance cards and tiles; each tile opens one page. `/setting/` has no hub: it is the Settings page itself.
 - **Breadcrumb:** the only heading, starting at **Ledger** (`Ledger / Health / Physique / Log`); every step is a link.
-- **Wide screens (≥1180px):** a left sidebar lists every section and page; **Tablet and phone:** a bottom tab bar.
+- **Every width:** a bottom tab bar; **wide screens (≥1180px)** also get a left sidebar listing every section and page.
 - **Forms are pages:** Log, Add, Edit and views replace the page under their own address; ❌ closes them.
 - **Every view has an address:** reload, Back, Forward or a shared link land on the same page, form or row.
 
@@ -35,11 +35,10 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 ### Sidebar and tab bar
 
 - **Sidebar (wide screens):** **Ledger** at the top, then each section with the same entries, names and order as its tile card, quick actions included; the current one is white on blue.
-  - **Bottom panel:** your account row, which opens the account menu.
   - **Hide it:** the button beside **Ledger**, or Ctrl+. (⌘. on a Mac); the choice is kept in this browser.
-- **Tab bar (≤1179px):** Ledger · Health · Finance · Track, pinned to the bottom; your avatar (or 🔑 sign-in) sits bottom-left.
-- **Action bar:** a page's buttons in one place and order, ❌ last; top of the page on a laptop, the bottom bar on a phone.
-  - On a phone it replaces the tab bar while a page or form is open, and scrolls sideways when long.
+- **Tab bar:** Ledger · Health · Finance · Track, pinned to the bottom at every width (right of an open sidebar); your avatar (or 🔑 sign-in) sits bottom-left and opens the account menu.
+- **Action bar:** a page's buttons in one place and order, ❌ last, in the bottom bar at every width.
+  - It replaces the tab bar while a page or form is open, and scrolls sideways when long.
 - **Footer:** `© ALI — Ledger v…` in a slim strip at the bottom; the version changes with each release.
 
 ### Account menu
@@ -78,7 +77,7 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 - **Stacked forms:** a form opened from another (a day's 🧬 view from its Edit) shows on top; closing returns to the first.
 - **Slow actions:** the button shows `…` and ignores clicks until done (saves, deletes, AI and USDA calls).
 - **Deletes:** many show an Undo toast (↩️); yes/no questions use the browser's confirm box.
-- **Messages:** results, progress and errors appear as a toast at the bottom; errors are red and stay longer.
+- **Messages:** results, progress and errors appear as a toast just above the bottom bar, never over it; errors are red and stay longer.
 
 ### Exports and printing
 

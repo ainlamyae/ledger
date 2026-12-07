@@ -227,7 +227,7 @@ function renderHealthActivityChart(entries) {
 
   renderToggleLegend('health-activity-legend', !hasData ? [] : [
     ...descriptions.map((d, i) => ({ name: shortActivityLabel(d), color: descriptionColors[i] })),
-    ...desiredGradeLegend(),
+    desiredGradeLegend('Actual Burn'),
     { name: burnAvgName, color: desiredMarkColor() },
     { name: desiredBurnName, color: chartColor('--chart-cyan') },
   ], () => renderHealthActivityChart(entries));

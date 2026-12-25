@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 3.54.3 | fix(nutrition): retry USDA requests that fail at random |
+| (this commit) | 3.54.4 | fix(physique): keep button emoji visible and soften the shortfall warning |
+| `6c8baab` | 3.54.3 | fix(nutrition): retry USDA requests that fail at random |
 | `61f2b80` | 3.54.2 | fix(health): forecast arrival from the rolling average and hold kg/week as a straight line |
 | `feb26fa` | 3.54.1 | fix(auth): stop the silent sign-in renewal looping |
 | `1b8dad6` | **3.54.0** | feat(micronutrients): list nutrients short of their target first |

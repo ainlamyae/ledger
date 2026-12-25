@@ -87,7 +87,7 @@ Physique is the daily log: one row per day holding body mass, sleep, food and wo
 - **Duration:** active time only; rest and transitions are left out.
 - **Patterns:** save Date, Body Mass, Bed, Wake, Workout, Duration and AEE blank, and never show in charts or Insight.
 - **Stored figures:** a changed profile or BMR setting rewrites every day's figures in one request.
-- **Warning:** saving a day short of its desired deficit glows the page edge red and shakes the form.
+- **Short of desire:** saving today while Δm′ is short says by how many grams in the Saved toast, and briefly tints its Summary row.
 - **Confetti:** saving today's body mass closer to the healthy body mass than the last reading drops confetti.
 - **Formulas:** see [Health formulas](../../reference/health-formulas.md).
 

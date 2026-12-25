@@ -10,7 +10,7 @@
 //   5. Forms          opening is down, closing up
 //   6. Toast
 //   7. Pages          hub, page and view (router.js): down, up or sideways
-//   8. Feedback       busy icons, panel entry, confetti, warning
+//   8. Feedback       busy icons, panel entry, confetti, row highlight
 //
 // Two motions only: down/up a level (by the breadcrumb) and sideways on the
 // same level. Only content moves; the background, bars and breadcrumb stay still.
@@ -153,8 +153,8 @@ html.section-pages .panel.page-active:hover {
   72% { transform: scale(1.15); } 100% { transform: scale(1); }
 }
 
-/* Confetti and the warning pulse, over everything; clicks pass through */
-.confetti-canvas, .warning-pulse {
+/* Confetti, over everything; clicks pass through */
+.confetti-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -162,24 +162,10 @@ html.section-pages .panel.page-active:hover {
   pointer-events: none;
   z-index: 120;
 }
-.warning-pulse {
-  box-shadow: inset 0 0 0 0 var(--color-danger);
-  animation: warning-pulse .8s ease-in-out 3;
-}
-.warning-shake { animation: warning-shake .5s ease-in-out; }
-@keyframes warning-shake {
-  0%, 100% { transform: translateX(0); }
-  15%, 55% { transform: translateX(-10px); }
-  35%, 75% { transform: translateX(10px); }
-  90% { transform: translateX(-4px); }
-}
-@keyframes warning-pulse {
-  0%, 100% { box-shadow: inset 0 0 0 0 transparent; background: transparent; }
-  50% {
-    box-shadow: inset 0 0 80px 16px color-mix(in srgb, var(--color-danger) 70%, transparent);
-    background: color-mix(in srgb, var(--color-danger) 12%, transparent);
-  }
-}
+
+/* A table row pointed out: a soft tint that fades (highlightRow) */
+.row-highlight > td { animation: row-highlight 1.8s ease-out; }
+@keyframes row-highlight { 0%, 30% { background-color: rgba(255, 149, 0, .3); } }
 
 /* Page loads, by html[data-move] (set below): down, up or sideways (--move-side
    1 to the right, -1 to the left). The HELD parts are named out and stay still. */
@@ -773,7 +759,8 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
       backdropFilter: 'none', webkitBackdropFilter: 'none',
     });
     document.body.appendChild(copy);
-    btn.style.color = 'transparent';
+    // Not `color`: .btn fades that, leaving the button blank once the copy goes.
+    btn.style.webkitTextFillColor = 'transparent';
     iconFloats.set(btn, copy);
     return copy;
   }
@@ -786,7 +773,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
       copy.remove();
       iconFloats.delete(btn);
     }
-    btn.style.removeProperty('color');
+    btn.style.removeProperty('-webkit-text-fill-color');
   }
 
   // Staggered fade/slide-in, the index-th block after the first.
@@ -853,17 +840,9 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     requestAnimationFrame(frame);
   }
 
-  // Confetti's opposite: three red pulses round the screen's edge and a
-  // wrong-password shake of the open form (else the page). Shown under reduced motion too.
-  function warn() {
-    const target = document.querySelector('.modal:not([hidden]) .modal-card') || document.getElementById('dashboard');
-    if (target) playClass(target, 'warning-shake');
-    document.querySelector('.warning-pulse')?.remove();
-    const overlay = document.createElement('div');
-    overlay.className = 'warning-pulse';
-    overlay.setAttribute('aria-hidden', 'true');
-    overlay.addEventListener('animationend', () => overlay.remove());
-    document.body.appendChild(overlay);
+  // Tints a table row for a moment, so the eye finds it.
+  function highlightRow(row) {
+    if (row) playClass(row, 'row-highlight');
   }
 
   // ── Start ─────────────────────────────────────────────────────────────────
@@ -895,6 +874,6 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     iconSettle,
     enterPanel,
     confetti,
-    warn,
+    highlightRow,
   });
 })();

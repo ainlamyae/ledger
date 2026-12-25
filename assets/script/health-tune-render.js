@@ -87,8 +87,8 @@ function renderFormulaDaysField(proj) {
 function formulaEtaNote(proj) {
   if (proj?.status === 'reached') return 'already there';
   if (proj?.status !== 'unreachable') return '';
-  // A proportional journey has no plateau, so it gives its own reason.
-  return proj.journey === 'pct'
+  // A proportional or straight-line journey has no plateau, so it gives its own reason.
+  return proj.journey === 'pct' || proj.journey === 'kg'
     ? `never — ${proj.reason}`
     : `never — plateaus at ${Math.round(proj.equilibriumKg * 10) / 10} kg`;
 }
@@ -449,13 +449,23 @@ function formulaJourneyIsProportional() {
   return currentSolveFor() === 'FIXED_PCT' || currentPinMode() === 'pct';
 }
 
-// The forecast in that journey. A % ≤ 0 never arrives proportionally, so it falls back
-// to the constant-Eᵢₙ form, which reports a hold or gain.
-function formulaProjection(args, weeklyPct) {
+// Whether t is measured along a straight line: Fat loss with the deficit pinned, so the
+// weekly kg holds and the intake follows the mass, matching the saved plan's forecast.
+function formulaJourneyIsFixedKg() {
+  return !formulaJourneyIsProportional() && currentPinMode() === 'deficit'
+    && checkedRadioValue('formula-goal-mode') === 'fat-loss';
+}
+
+// The forecast in that journey. A % or kg ≤ 0 (or a gain) never arrives along those, so it
+// falls back to the constant-Eᵢₙ form, which reports a hold or gain.
+function formulaProjection(args, weeklyPct, weeklyKg = null) {
   if (formulaJourneyIsProportional() && weeklyPct !== null && weeklyPct > 0) {
     return projectHealthyDaysAtFixedPct({
       bodyMassKg: args.bodyMassKg, healthyKg: args.healthyKg, weeklyPct,
     });
+  }
+  if (formulaJourneyIsFixedKg() && weeklyKg !== null && weeklyKg > 0 && args.healthyKg < args.bodyMassKg) {
+    return projectHealthyDaysAtFixedKg({ bodyMassKg: args.bodyMassKg, healthyKg: args.healthyKg, weeklyKg });
   }
   return projectHealthyDays(args);
 }
@@ -465,6 +475,9 @@ function formulaDaysRow(proj, { bodyMassKg, healthyKg, weeklyPct, bRounded, eqRo
   if (proj.status !== 'ok') return [];
   if (proj.journey === 'pct') {
     return [['t', `7 × ln(${bodyMassKg} / ${healthyKg}) / −ln(1 − ${weeklyPct}/100)  =  ${Math.round(proj.days)} days`]];
+  }
+  if (proj.journey === 'kg') {
+    return [['t', `7 × (${bodyMassKg} − ${healthyKg}) / ${proj.weeklyKg}  =  ${Math.round(proj.days)} days`]];
   }
   return [['t', `(7700 / ${bRounded}) × ln[(${bodyMassKg} − ${eqRounded}) / (${healthyKg} − ${eqRounded})]  =  ${Math.round(proj.days)} days`]];
 }
@@ -730,10 +743,10 @@ function renderCorrectionFields(plan) {
   setComputedField(bmrEl, String(Math.round(adaptedBmr)));
   rows.push(['BMR_adp', `${Math.round(bmr)} × (1 − ${lostPct}/100)  =  ${Math.round(adaptedBmr)} kcal/day — ${atCap ? `at the ${pctCap}% ceiling` : `by day ${Math.round(days)}`}`]);
 
-  // A proportional journey has no plateau, so no overshoot.
-  if (journey === 'pct') {
+  // A proportional or straight-line journey has no plateau, so no overshoot.
+  if (journey === 'pct' || journey === 'kg') {
     setComputedField(plateauEl, '—');
-    rows.push(['m∞_adp', 'no plateau on a proportional journey, so no overshoot to report']);
+    rows.push(['m∞_adp', `no plateau on a ${journey === 'pct' ? 'proportional' : 'held kg/week'} journey, so no overshoot to report`]);
     return rows;
   }
 
@@ -828,15 +841,13 @@ function renderFormulaPreviewOnLeanChoice() {
     // BMR under the chosen basis, as calorieDesiredDetail uses, so every mode's t agrees.
     basisBmr: withFormulaOverrides(preview, () => applyBmrBasis(bmr)),
     coefficientsAt: (tau) => withFormulaOverrides(preview, () => maintenanceAffineCoefficients({ ...profile, tau })),
-    // "Arrived" allows for the glycogen swing, as the forecast chart does.
-    arrivalKg: (healthyKg) => arrivalHealthyKg(healthyKg, bodyMassKg, heightCm, sex, healthyKg < bodyMassKg),
     // t along whichever journey formulaProjection picks.
-    projectForward: (intakeKcal, healthyKg, tau, weeklyPct) => withFormulaOverrides(
-      preview, () => formulaProjection(projectionArgs(intakeKcal, healthyKg, tau), weeklyPct),
+    projectForward: (intakeKcal, healthyKg, tau, weeklyPct, weeklyKg) => withFormulaOverrides(
+      preview, () => formulaProjection(projectionArgs(intakeKcal, healthyKg, tau), weeklyPct, weeklyKg),
     ),
-    // A, B and m∞ describe the constant-intake plateau, which a proportional journey lacks; then t.
+    // A, B and m∞ describe the constant-intake plateau, which a proportional or held-kg journey lacks; then t.
     journeyRows: (proj, plan, tau, healthyKg, weeklyPct) => [
-      ...(proj.journey === 'pct' ? [] : plateauRows(plan, tau)),
+      ...(proj.journey === 'pct' || proj.journey === 'kg' ? [] : plateauRows(plan, tau)),
       ...formulaDaysRow(proj, { bodyMassKg, healthyKg, weeklyPct, ...roundedPlateau(plan.coefficients, plan.intakeKcal) }),
     ],
     // D built forward from a known Δm, and TEI from it.
@@ -876,12 +887,12 @@ const TUNE_MODE_SOLVERS = {
 function solveTuneIntake(c) {
   const { preview, bodyMassKg } = c;
   const tau = preview.ACTIVITY_DESIRED_MIN;
-  const forecastHealthyKg = c.arrivalKg(preview.BODY_MASS_HEALTHY_KG);
+  const forecastHealthyKg = preview.BODY_MASS_HEALTHY_KG;
   const detail = withFormulaOverrides(preview, () => calorieDesiredDetail(bodyMassKg));
   if (detail === null) return null;
   const weeklyPct = weeklyLossPctInPlay(detail.weeklyFatLossKg, bodyMassKg);
   const coefficients = c.coefficientsAt(tau);
-  const proj = c.projectForward(detail.kcal, forecastHealthyKg, tau, weeklyPct);
+  const proj = c.projectForward(detail.kcal, forecastHealthyKg, tau, weeklyPct, detail.weeklyFatLossKg);
   setComputedField('formula-ein', String(Math.round(detail.kcal)));
   renderFormulaDaysField(proj);
 
@@ -946,12 +957,12 @@ function solveTuneActivity(c) {
   // With t typed, Eᵢₙ is what the solved τ implies.
   const intakeKcal = fromEin ? einKcal : (basisBmr + activityKcal - deficit) / divisor;
 
-  // Forward (Eᵢₙ known): t follows the journey and arrival rule. Typed t: stay in the
+  // Forward (Eᵢₙ known): t follows the journey. Typed t: stay in the
   // constant-Eᵢₙ model and the typed m_g that τ was fitted to.
   const weeklyPct = weeklyLossPctInPlay(deltaM, bodyMassKg);
-  const forecastHealthyKg = fromEin ? c.arrivalKg(healthyKg) : healthyKg;
+  const forecastHealthyKg = healthyKg;
   const proj = fromEin
-    ? c.projectForward(intakeKcal, forecastHealthyKg, tau, weeklyPct)
+    ? c.projectForward(intakeKcal, forecastHealthyKg, tau, weeklyPct, deltaM)
     : withFormulaOverrides(preview, () => projectHealthyDays(c.projectionArgs(intakeKcal, forecastHealthyKg, tau)));
   if (fromEin) {
     renderFormulaDaysField(proj);
@@ -1036,8 +1047,8 @@ function solveTuneWeeklyLoss(c) {
   if (fromEin) {
     // t is projected at the % the solved Δm implies (its box is a render behind).
     const weeklyPct = weeklyFatLossPct(deltaMSolved, bodyMassKg);
-    const forecastHealthyKg = c.arrivalKg(healthyKg);
-    const proj = c.projectForward(intakeKcal, forecastHealthyKg, tau, weeklyPct);
+    const forecastHealthyKg = healthyKg;
+    const proj = c.projectForward(intakeKcal, forecastHealthyKg, tau, weeklyPct, deltaMSolved);
     renderFormulaDaysField(proj);
     return {
       rows: [

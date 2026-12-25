@@ -1086,15 +1086,52 @@ function projectHealthyDaysAtFixedPct({ bodyMassKg, healthyKg, weeklyPct }) {
   return { ...base, decayPerKg, days, etaIso: isoFromDate(daysAfter(new Date(), Math.round(days))), status: 'ok' };
 }
 
+// The pinned-deficit trajectory: Fat loss's intake is worked out again at every reading so
+// the weekly kg holds, so m̄ falls in a straight line, t = 7 × (m − m_g) / Δm. No plateau.
+function projectHealthyDaysAtFixedKg({ bodyMassKg, healthyKg, weeklyKg }) {
+  const base = { decayPerKg: 0, equilibriumKg: 0, journey: 'kg', weeklyKg };
+  if (Math.abs(bodyMassKg - healthyKg) < BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
+    return { ...base, status: 'reached' };
+  }
+
+  const days = (7 * (bodyMassKg - healthyKg)) / weeklyKg;
+  if (!Number.isFinite(days) || days <= 0) {
+    return {
+      ...base,
+      status: 'unreachable',
+      reason: weeklyKg > 0
+        ? 'the healthy body mass is not below your current body mass'
+        : 'a rate of 0 kg/week or less never moves the mass',
+    };
+  }
+
+  return { ...base, days, etaIso: isoFromDate(daysAfter(new Date(), Math.round(days))), status: 'ok' };
+}
+
+// Fat loss's weekly kg when it's what the plan holds (no intake or % pin), else null.
+function heldWeeklyFatLossKg() {
+  if (bodyMassGoal() !== 'fat-loss' || activeCalorieDesiredPin() !== null || activeWeeklyFatLossPct() !== null) return null;
+  const kg = getSetting('WEEKLY_FAT_LOSS_KG', null);
+  return kg !== null && kg > 0 ? kg : null;
+}
+
 // The desired trajectory for whichever journey the pins describe — the single entry point
 // for the chart and the Health Plan prompt. A/B are merged in either way. Only pct > 0
-// takes the proportional form; a hold or bulk needs the constant-Eᵢₙ one.
+// takes the proportional form and a held kg/week the straight line; a pinned intake, a
+// hold or a bulk needs the constant-Eᵢₙ one.
 function healthyJourneyProjection({ intakeKcal, bodyMassKg, heightCm, age, sex, met, tau, kappa, healthyKg }) {
   const pct = activeWeeklyFatLossPct();
   if (pct !== null && pct > 0) {
     return {
       ...maintenanceAffineCoefficients({ heightCm, age, sex, met, tau, kappa, bodyMassKg }),
       ...projectHealthyDaysAtFixedPct({ bodyMassKg, healthyKg, weeklyPct: pct }),
+    };
+  }
+  const weeklyKg = heldWeeklyFatLossKg();
+  if (weeklyKg !== null && healthyKg < bodyMassKg) {
+    return {
+      ...maintenanceAffineCoefficients({ heightCm, age, sex, met, tau, kappa, bodyMassKg }),
+      ...projectHealthyDaysAtFixedKg({ bodyMassKg, healthyKg, weeklyKg }),
     };
   }
   return projectHealthyDays({ intakeKcal, bodyMassKg, heightCm, age, sex, met, tau, kappa, healthyKg });
@@ -1160,10 +1197,9 @@ function calcProjection(entries) {
   const planMass = planBodyMassKg(entries) ?? lastBodyMass;
 
   const isDownward = bodyMassHealthyIsDownward(entries);
-  const arrivalHealthy = arrivalHealthyKg(
-    bodyMassHealthy, planMass, getSetting('HEIGHT_CM', null), getSettingString('SEX', null), isDownward,
-  );
-  // Past the arrival point is arrived too, not a plateau short of it.
+  // Arriving is m̄ reaching the desired mass: m̄ already smooths out water days.
+  const arrivalHealthy = bodyMassHealthy;
+  // Past it is arrived too, not a plateau short of it.
   if (isDownward ? planMass <= arrivalHealthy : planMass >= arrivalHealthy) return { status: 'reached' };
 
   // The DESIRED plan wins whenever there's a profile — the same projection Tune prints, so
@@ -1182,9 +1218,11 @@ function calcProjection(entries) {
     // Same rounding as Tune, so the ETA can't land a day off.
     const daysToHealthy = Math.round(healthyProjection.days);
 
-    // m(t) = m∞ + (m − m∞)·e^(−decay·t/ρ).
-    const bodyMassAtDay = (d) => healthyProjection.equilibriumKg
-      + (planMass - healthyProjection.equilibriumKg) * Math.exp(-(healthyProjection.decayPerKg * d) / GENERIC_KCAL_PER_KG_FAT);
+    // A held kg/week falls in a straight line; else m(t) = m∞ + (m − m∞)·e^(−decay·t/ρ).
+    const bodyMassAtDay = healthyProjection.journey === 'kg'
+      ? (d) => planMass - (healthyProjection.weeklyKg * d) / 7
+      : (d) => healthyProjection.equilibriumKg
+        + (planMass - healthyProjection.equilibriumKg) * Math.exp(-(healthyProjection.decayPerKg * d) / GENERIC_KCAL_PER_KG_FAT);
 
     return {
       status: 'ok',

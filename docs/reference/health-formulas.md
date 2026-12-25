@@ -253,7 +253,6 @@ Every formula the Health section computes, with its constants, defaults and sour
 | Muscle | m_musc = s × LBM(m̄) |
 | Glycogen | m_gly = g_musc × m_musc + g_liver |
 | Swing | ΔM_gly = m_gly × (1 + r) / 1000 kg |
-| Arrival mass | m_des − ΔM_gly cutting, m_des + ΔM_gly bulking |
 
 - **Saved swing:** `GLYCOGEN_SWING_KG` is saved once from the latest reading and used everywhere after.
 - **Swing zone:** a yellow band ΔM_gly deep under the Calorie-Implied Trajectory; a trend below it shades red (real loss).
@@ -264,6 +263,9 @@ Every formula the Health section computes, with its constants, defaults and sour
 - **Sleep:** enters only through s in D; nightly sleep doesn't move the curve.
 - **Same numbers as Tune:** the chart and Tune call one projection, so day counts can't differ.
 
+- **Arrival:** m̄ reaching m_des itself; m̄ already smooths out water and glycogen days.
+- **Journey:** a pinned intake runs the constant-intake curve; a held Δm (the deficit pinned) the straight line; a pinned Δm% the proportional curve.
+
 | Figure | Constant-intake journey |
 |---|---|
 | E_in | desired intake at m̄ |
@@ -273,7 +275,7 @@ Every formula the Health section computes, with its constants, defaults and sour
 | B (Katch) | (21.6·c_m + MET·τ·κ/ε) / (1 − f) |
 | m∞ | (E_in − A) / B |
 | m(t) | m∞ + (m̄ − m∞)·e^(−B·t/ρ) |
-| t | (ρ / B) · ln[(m̄ − m∞) / (m_arrival − m∞)] |
+| t | (ρ / B) · ln[(m̄ − m∞) / (m_des − m∞)] |
 
 - **Katch coefficients:** c_m, c_h, c_0 are LBM's per-kg, per-cm and constant terms; on Navy, c_m = 1 − BF%/100 and c_h = c_0 = 0.
 - **Basis:** `bmr_adp` scales the BMR parts of A and B by (1 − λt); `bmr_cal` and `bmr_avg` scale them by a fixed ratio.
@@ -283,9 +285,16 @@ Every formula the Health section computes, with its constants, defaults and sour
 |---|---|
 | k | −ln(1 − Δm%/100) / 7 per day |
 | m(t) | m̄ · (1 − Δm%/100)^(t/7) |
-| t | 7 · ln(m̄ / m_arrival) / −ln(1 − Δm%/100) |
+| t | 7 · ln(m̄ / m_des) / −ln(1 − Δm%/100) |
 
 - **No plateau:** m∞ = 0, so any positive rate arrives.
+
+| Figure | Held-kg journey (deficit pinned, Δm > 0) |
+|---|---|
+| m(t) | m̄ − Δm · t/7 |
+| t | 7 · (m̄ − m_des) / Δm |
+
+- **No plateau:** E_in is recalculated at every reading, so the weekly kg holds all the way.
 
 | Status | Meaning |
 |---|---|

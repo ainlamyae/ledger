@@ -77,16 +77,19 @@ function renderHealthProjectionChart(entries) {
   const trendMap = computeBodyMassTrend(bodyMassByDate);
   // m̄ as the Status card reads it: today's stored m_avg, else worked out.
   const mBar = storedMassAsOf(todayIso)?.m_avg ?? planBodyMassKg(entries);
-  // The reading, then m̄ in brackets.
-  const showCallout = () => showMasked(meterCallout, Number.isFinite(mBar) ? `${lastBodyMass} (${round1(mBar)}) kg` : `${lastBodyMass} kg`);
+  // m̄, then the day's reading in brackets.
+  const showCallout = () => showMasked(meterCallout, Number.isFinite(mBar) ? `${round1(mBar)} (${lastBodyMass}) kg` : `${lastBodyMass} kg`);
   const clampPct = (v) => Math.max(0, Math.min(100, v));
   const totalDelta = startBodyMass - bodyMassHealthy;
   const isBalance = proj.status === 'balance';
   const isLeanGain = proj.status === 'lean-gain';
   const band = isBalance ? maintenanceBand(lastBodyMass) : null;
 
+  // Lost and left by m̄, the mass the ETA counts down, not the day's reading.
+  const currentKg = Number.isFinite(mBar) ? mBar : lastBodyMass;
+
   if (!isLeanGain && Math.abs(totalDelta) >= BODY_MASS_AT_HEALTHY_TOLERANCE_KG) {
-    showMasked(meterDone, `${round1(Math.abs(startBodyMass - lastBodyMass))} kg`);
+    showMasked(meterDone, `${round1(Math.abs(startBodyMass - currentKg))} kg`);
     meterDoneLabel.textContent = totalDelta > 0 ? 'lost' : 'gained';
   }
 
@@ -143,7 +146,7 @@ function renderHealthProjectionChart(entries) {
     showCallout();
     meterCallout.classList.toggle('danger', isWrongDirection);
 
-    showMasked(meterRemaining, `${round1(Math.abs(lastBodyMass - bodyMassHealthy))} kg`);
+    showMasked(meterRemaining, `${round1(Math.abs(currentKg - bodyMassHealthy))} kg`);
     meterRemaining.classList.toggle('danger', isWrongDirection);
 
     // ± the glycogen/water swing: within it of healthy isn't a real miss.

@@ -19,7 +19,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 
 | Row | Meaning | Example |
 |---|---|---|
-| m | Today's body mass, m̄ (L_p-day average) in brackets, against the healthy body mass ± the glycogen + water swing | `80 (80.6) / 70 ± 1.9 kg` |
+| m | m̄ (L_p-day average), today's body mass in brackets, against the healthy body mass ± the glycogen + water swing | `80.6 (80) / 70 ± 1.9 kg` |
 | BMI | BMI of m̄ against the BMI of the healthy body mass | `27.9 / 24.2 kg/m²` |
 | Δm | Measured change: the slope of the smoothed body-mass trend, against the desired weekly fat loss ÷ 7 | `-108 / -101 g/day` |
 | TEI | Total Energy Intake against the desired intake | `706 / 1335 kcal` |
@@ -38,7 +38,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
 - **Physical Activity:** **Cardio**, **NEAT** and **Strength**, each as `N min (-N kcal)`; informational only, so never coloured.
 - **Sleep:** **Window** (bed–wake, `01:16-08:58`) and **Duration** against the desired sleep.
 - **Progress:** two bars from the first body-mass reading.
-  - **Body-mass bar:** kg lost (or gained) and kg left, marked every 2 kg; the bubble shows today's reading with m̄ in brackets (`79.1 (80) kg`).
+  - **Body-mass bar:** kg lost (or gained) and kg left, both from m̄ (the rolling average), marked every 2 kg; the bubble shows m̄ with today's reading in brackets (`80 (79.1) kg`).
   - **Time bar:** days elapsed and days ahead, marked every 4 weeks, ending at the projected arrival date.
   - **Fill colour:** blends from red through amber to green as the goal nears; a wrong-direction bar stays red.
   - **Note:** a line appears under the bars only when there is no forecast: reached, no change, wrong direction or levelling off.
@@ -64,7 +64,7 @@ The Today cards show the day's energy budget, macros, activity, sleep and progre
   - **Pro, DF and Fat:** red under the floor, green in the band, still green over the ceiling.
   - **Crb:** muted under the floor, green in the band, red over the ceiling.
 - **BMR:** read from today's stored Physique row (or the latest earlier one); a BMR not yet known falls back to the plain equation.
-- **ETA:** "arrival" means past the healthy body mass by the glycogen swing, so one water-heavy day can't flip it.
+- **ETA:** "arrival" means the rolling average m̄ reaching the healthy body mass; m̄ already smooths out water-heavy days.
 - **Formulas:** see [Health formulas](../../reference/health-formulas.md).
 
 ## Data

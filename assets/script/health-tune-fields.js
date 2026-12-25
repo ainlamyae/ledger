@@ -251,12 +251,15 @@ Thermic effect of food — a share of the very intake being solved for
     TEF   =  f × TEI
 Desired daily intake — TEF folded in by solving, not by adding
     TEI   =  BMR  +  AEE  +  TEF  −  D    =    (BMR  +  AEE  −  D) / (1 − f)
-Exponential decay toward m∞, not linear loss
+Exponential decay toward m∞ when TEI is pinned, not linear loss
     m(t)  =  m∞  +  (m − m∞) × e^(−B×t/ρ)
     t     =  (ρ / B) × ln[ (m − m∞) / (m_des − m∞) ]
 Proportional journey instead, when Δm% is what's held — no plateau, so no m∞
     m(t)  =  m × (1 − Δm%/100)^(t/7)
     t     =  7 × ln(m / m_des) / −ln(1 − Δm%/100)
+Straight line instead, when the deficit (Δm in kg) is what's held — TEI follows m, so no m∞
+    m(t)  =  m − Δm × t/7
+    t     =  7 × (m − m_des) / Δm
 Skeletal muscle mass — the fraction of LBM that actually stores glycogen
     m_musc =  s × LBM
 Glycogen store, from muscle mass

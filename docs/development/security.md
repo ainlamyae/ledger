@@ -22,6 +22,7 @@ What Ledger can reach, what leaves the browser, and how the pages guard against 
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `USDA_FDC_API_KEY` | Yes | Stored in the user's `Setting` tab, never committed |
 | `TWELVE_DATA_API_KEY`, `ALPHA_VANTAGE_API_KEY`, `FINNHUB_API_KEY` | Yes | Same; sent as a query parameter, as those services require |
 
+- **Redirect renewal:** the token comes back in the URL fragment, which never reaches a server; `auth.js` removes it from the address and history at once and accepts it only with the random `state` this tab sent, so a crafted link can't plant another account's token. Its scopes are the same as the popup's.
 - **Masking:** Settings masks any key ending `_API_KEY`, `_TOKEN` or `_SECRET`; a per-row reveal resets on reload.
 - **Privacy mode:** hides amounts on screen only; it changes nothing stored or sent.
 

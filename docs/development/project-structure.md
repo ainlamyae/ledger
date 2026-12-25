@@ -35,7 +35,7 @@ Every folder and file in the repository, one line each.
 | `theme-boot.js` | Before first paint on every page: theme and sidebar state |
 | `page-boot.js` | Before first paint in `index.html`: Widgets/Bulbs visibility, hub/page classes, old service worker removal |
 | `config.js` | `CONFIG`: Client ID, template id, Picker key, tab names |
-| `auth.js` | Google sign-in and out, token storage, quiet expiry, `ensureAccessToken` |
+| `auth.js` | Google sign-in and out, token storage, silent redirect renewal, quiet expiry, `ensureAccessToken` |
 | `drive.js` | Template copy link, Picker, chosen spreadsheet id, file name |
 | `sheets.js` | Sheets API wrapper: batched reads, 401 renew, 429 backoff, cell helpers, tab creation |
 | `cache.js` | Numeric-expression evaluator and **Clear cache** |

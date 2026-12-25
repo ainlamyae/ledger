@@ -71,6 +71,10 @@ The `Setting` tab holds every personal preference; the full list is in [Settings
 |---|---|---|
 | `ledger_token` | `auth.js` | `{ token, expiresAt }`, shared by every open tab |
 | `ledger_consented` | `auth.js` | `'1'` once consent is given; cleared on sign-out |
+| `ledger_account_hint` | `auth.js` | The signed-in email, sent as `login_hint` on renewal; cleared on sign-out |
+| `ledger_silent_renew_block` | `auth.js` | `{ at, signInRequired }` after a failed silent renewal; cleared by any sign-in |
+| `ledger_auth_redirect` | `auth.js` | `sessionStorage`: `{ state, returnTo, silent, startedAt }` for the redirect in flight |
+| `ledger_silent_renew_at` | `auth.js` | `sessionStorage`: when this tab last tried a silent renewal (loop guard) |
 | `ledger_spreadsheet_id` | `drive.js` | The chosen spreadsheet's Drive id; cleared on sign-out |
 | `ledger_theme` | `app.js` | `'dark'` when dark mode is on |
 | `ledger_side_nav` | `page-nav.js` | `'closed'` when the wide-screen sidebar is collapsed |

@@ -19,7 +19,7 @@ How Ledger is put together: a static site that talks to Google's APIs straight f
 | Frontend | HTML5, CSS3, vanilla JavaScript (ES6+); no framework, no bundler |
 | Charts | [Chart.js](https://www.chartjs.org/), [chartjs-chart-geo](https://github.com/sgratzl/chartjs-chart-geo) with [world-atlas](https://github.com/topojson/world-atlas) for the world map |
 | Chart export | [html2canvas-pro](https://github.com/yorickshan/html2canvas-pro), loaded on the first 📤 |
-| Sign-in | [Google Identity Services](https://developers.google.com/identity), OAuth 2.0 token client |
+| Sign-in | [Google Identity Services](https://developers.google.com/identity) OAuth 2.0 token client (popup); OAuth 2.0 browser redirect for renewal and phone sign-in |
 | File choice | [Google Picker API](https://developers.google.com/drive/picker) |
 | Data | Google Sheets API v4; Google Drive API v3 for the file name |
 | Widgets | `navigator.geolocation`, `Intl`, [Open-Meteo](https://open-meteo.com/), [BigDataCloud](https://www.bigdatacloud.com/) |
@@ -79,7 +79,11 @@ flowchart TD
     Scripts --> Route["routeDashboard: panel toggles, page nav, router"]
     Route --> Boot["bootDashboard: gate, menus, widgets, shortcuts"]
     Boot --> Auth{"Stored token<br/>still valid?"}
-    Auth -- no --> Out["Signed-out view with 🔑<br/>no window opens on load"]
+    Auth -- no --> Renew{"Signed in here before<br/>and nothing open?"}
+    Renew -- yes --> Silent["Silent redirect renewal<br/>(prompt=none, same window)"]
+    Silent -- "token" --> File
+    Silent -- "Google needs sign-in" --> Out
+    Renew -- no --> Out["Signed-out view with 🔑<br/>no popup opens on load"]
     Out -- "🔑 click" --> Consent["Google sign-in"] --> File
     Auth -- yes --> File{"Spreadsheet<br/>chosen?"}
     File -- no --> Gate["File gate:<br/>Get the Template / Select my Ledger"] --> Load
@@ -96,14 +100,19 @@ flowchart TD
 
 ## Sign-in
 
-- **On load:** a stored, unexpired token is used; otherwise the page shows signed-out with the 🔑 icon and opens no Google window.
-- **Expiry:** tokens last about an hour; at expiry the app goes signed-out quietly, with no background renewal.
+- **On load:** a stored token with over 5 minutes left is used; otherwise, for someone who has signed in on this browser before, the page renews silently (below) before loading anything; failing that it shows signed-out with the 🔑 icon.
+- **Expiry:** tokens last about an hour and there is no refresh token (that needs a server-held secret); at expiry the page renews silently if it can, else goes signed-out quietly.
+- **Silent redirect renewal:** the page itself goes to Google's authorize endpoint with `prompt=none` and the account's email as `login_hint`, and Google sends it straight back to the app root with a new token in the URL fragment. It runs in the page's own window, so it uses the Google session that window keeps, which usually lasts weeks to months; nothing is shown and no tap is needed.
+- **When it runs:** on load, at expiry, and on returning to the app with under 5 minutes left; only on a visible page with no form or dialog open, online, after a sign-in here before.
+- **Coming back:** `auth.js` reads the fragment as it loads, removes it from the address and history, checks its `state` against the one this tab sent (kept in `sessionStorage`), stores the token and returns to the page the user was on.
+- **When Google says no:** `login_required` and similar stop silent attempts until the next successful sign-in; other errors wait 10 minutes; one tab never tries twice within a minute, so it cannot loop.
+- **🔑 on phones and home-screen apps:** signs in by the same redirect (Google's normal screens, consent only the first time) instead of GIS's popup, which there opens a separate browser that often has no Google session and can't hand the token back. On a computer, and on a phone with a form open, the popup stays, so no typing is lost.
 - **Across tabs:** signing in on one tab signs in the others through the `storage` event.
 - **Before a write:** a capture-phase listener (`setupAuthGatedActions`, `app.js`) awaits a token before any button that opens a form or edits the sheet.
 - **Token check:** `ensureAccessToken()` returns a token with over 2 minutes left at once; otherwise it opens sign-in, but only inside a user click.
 - **Read-only buttons:** marked `data-no-auth` (e.g. LeetCode's 🎥📄🔗) skip the gate.
 - **At save:** a 401 renews the token once and re-sends the same request, so a long-open form still saves.
-- **Sign-out:** revokes the token and clears the token, consent flag, chosen spreadsheet and stock cache.
+- **Sign-out:** revokes the token and clears the token, consent flag, account hint, renewal state, chosen spreadsheet and stock cache.
 
 ## What each page loads
 

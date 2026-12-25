@@ -26,8 +26,10 @@ Nutrition is your ingredient catalogue: the foods Physique's Calculate prices Co
 | DF, Fat, Carb | Dietary fiber, fat, carbohydrate (g): your typed figure, else from the micronutrient panel |
 | TEF | Thermic effect of food (kcal): typed, else estimated from the macros |
 | % | Protein %: its share of your desired protein, for Protein Source Rotation |
+| Eaten | Total grams over every logged day through today; `×N` for servings of a food whose Amount has no weight |
 
-- **Default order:** ingredients in today's Consumption first (tinted green), then protein high to low, then Name A–Z.
+- **Temporary rows:** tinted orange and listed first: foods on a saved Physique day or Pattern that USDA or the AI priced and Nutrition doesn't have. Hover the name for the source and days.
+- **Default order:** temporary rows, then ingredients in today's Consumption first (tinted green), then protein high to low, then Name A–Z.
 - **Protein Source Rotation:** a copy of the Chart page's card, on the same range, below the table.
 - **Add/Edit form:** Group, Name, Protein % and Amount, then one row per value: tick, name, box, unit.
   - **Fixed rows:** Calories, Protein, Dietary Fiber, Fat, Carbohydrates, TEF.
@@ -48,8 +50,14 @@ Nutrition is your ingredient catalogue: the foods Physique's Calculate prices Co
   - **🧲 Complete:** lists USDA's top 10 matches (generic, survey and branded) closest first; the one you click fills the unticked rows.
   - **📏 Norm:** capitalizes Name and rescales Amount and every value to 100 g.
   - **🔄 Update** (Edit only): saves, then rewrites every Physique day that used the old name, renaming and repricing those lines.
+  - **🔀 Swap** (Edit only, saved and temporary rows): search and click another ingredient, saved or temporary (marked `not saved`, and still orange after the swap), then confirm; each logged line becomes the amount of it with the same calories, in Consumption, Breakdown and the day totals, with ↩️ Undo.
+    - The swapped ingredient keeps its Nutrition row; one on no Physique day has nothing to swap.
   - **📝 Log:** adds this ingredient to today's Consumption.
   - **💾 Save:** saves this row only.
+- **Temporary rows** (every change covers all the days that logged the food):
+  - **✏️ then 💾:** adds it to Nutrition; its logged lines take the saved name and figures and read ✅.
+  - **✏️ then 🔀 Swap:** as above; the temporary row goes once no day logs it.
+  - **🗑️:** removes the food from those days' Consumption and Breakdown, after a confirmation, with ↩️ Undo.
 
 ## Rules & calculations
 
@@ -58,6 +66,7 @@ Nutrition is your ingredient catalogue: the foods Physique's Calculate prices Co
 - **Grams first:** `1x (325g)` is turned around to `325g (1x)` when saved.
 - **Complete needs grams:** without a gram figure in Amount it stops with "Amount has no gram figure to scale from".
 - **TEF:** a blank TEF uses protein, carbohydrate and fat at their Atwater kcal/g times each macro's TEF share (set in Settings).
+- **Swap amount:** logged kcal ÷ the ingredient's kcal × its Amount, to 0.1 g (or 0.01 of a count); a 0 kcal line can't be swapped.
 - **Protein %:** shares are scaled so the tracked ingredients add to 100 %.
 - **Update reprices** only lines whose unit can be rescaled by grams or count; for others (cup, tbsp) only the name changes.
 - **Formulas:** see [Health formulas](../../reference/health-formulas.md).
@@ -67,7 +76,7 @@ Nutrition is your ingredient catalogue: the foods Physique's Calculate prices Co
 - **Nutrition tab:** Group, Name, Amount, Calories, Protein, Fiber, Fat, Carbohydrate, TEF, Percent, Micronutrients.
   - **Micronutrients:** JSON of the six fixed values then every micronutrient, each `{amount, unit, locked}`.
   - **Matched by header name;** a missing column is added after the last used one, never over yours.
-- **Physique tab:** Consumption and Breakdown, for Log and Update.
+- **Physique tab:** Consumption, Breakdown and day totals, for Log, Update and temporary rows.
 - **Columns in full:** see [Data model](../../reference/data-model.md).
 
 ## Code
@@ -75,6 +84,7 @@ Nutrition is your ingredient catalogue: the foods Physique's Calculate prices Co
 | File | Role |
 |---|---|
 | `assets/script/health-nutrition.js` | Table, form, Complete, Scan, Norm, Update, Log |
+| `assets/script/health-nutrition-temporary.js` | Temporary rows: Save, Delete; Swap for every row |
 | `assets/script/health-nutrition-usda.js` | USDA FoodData Central lookups |
 | `assets/script/health-chart-protein-rotation.js` | Protein Source Rotation card |
 

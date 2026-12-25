@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 3.53.3 | fix(physique): keep button emoji visible and soften the shortfall warning |
+| (this commit) | **3.54.0** | feat(nutrition): list unsaved logged foods, swap by calories and show Eaten |
+| `8c8b964` | 3.53.3 | fix(physique): keep button emoji visible and soften the shortfall warning |
 | `4ac4bb6` | 3.53.2 | fix(nutrition): retry USDA requests that fail at random |
 | `767ba04` | 3.53.1 | fix(health): forecast arrival from the rolling average and hold kg/week as a straight line |
 | `a4113f7` | **3.53.0** | feat(micronutrients): list nutrients short of their target first |

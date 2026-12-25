@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.52.0** | feat(physique): open Consumption by default on future days |
+| (this commit) | 3.52.1 | fix(physique): show the Consumption Breakdown's total grams as a whole number |
+| `7575230` | **3.52.0** | feat(physique): open Consumption by default on future days |
 | `1a8e721` | 3.51.2 | fix(physique): name the Summary's BMR row by its type |
 | `2bc326b` | 3.51.1 | fix(motion): always restore an emoji button after its busy animation |
 | `c652f71` | **3.51.0** | feat(auth): renew expired sessions silently with a same-window OAuth redirect |

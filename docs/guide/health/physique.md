@@ -29,7 +29,7 @@ Physique is the daily log: one row per day holding body mass, sleep, food and wo
 | AEE | Activity Energy Expenditure (kcal) |
 
 - **Today's row:** tinted green.
-- **Log form:** three dropdowns (open by default only on today's form); a Pattern shows only Consumption.
+- **Log form:** three dropdowns, all open on today's form; Consumption is also open on a future day and on a Pattern, which shows only Consumption; past days start collapsed.
   - **Day:** Date, Body Mass, Bed, Wake; the sleep duration updates live as you type.
   - **Consumption:** one food per line, with ingredient names suggested from Nutrition as you type.
   - **Workout:** one exercise per line, with names suggested from the Activity tab, keeping the amount (`36x row` → `36x Seated Row machine`).

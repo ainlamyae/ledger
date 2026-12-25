@@ -1465,11 +1465,15 @@ function openPhysiqueForm(entry, duplicate = false) {
   if (duplicate) physiqueField('date').value = localIso();
   syncPhysiquePatternMode();
 
-  // Day, Consumption and Workout start collapsed on any day but today; a Pattern opens Consumption too.
-  const isToday = physiqueField('date').value === localIso();
+  // Day and Workout start open only on today. Consumption also opens on a future day
+  // (meals planned ahead) and on a Pattern; past days start collapsed. ISO dates
+  // compare as text.
+  const date = physiqueField('date').value;
+  const today = localIso();
+  const isToday = date === today;
   const isPattern = physiquePatternMode;
   document.getElementById('physique-day-details').open = isToday;
-  document.getElementById('physique-consumption-details').open = isToday || isPattern;
+  document.getElementById('physique-consumption-details').open = isPattern || date >= today;
   document.getElementById('physique-workout-details').open = isToday;
 
   // Saved breakdown with macros and TEF freshened; activity table repriced at the Body Mass above.

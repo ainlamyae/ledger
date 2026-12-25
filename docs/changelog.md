@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 3.53.1 | fix(health): forecast arrival from the rolling average and hold kg/week as a straight line |
+| (this commit) | 3.53.2 | fix(nutrition): retry USDA requests that fail at random |
+| `767ba04` | 3.53.1 | fix(health): forecast arrival from the rolling average and hold kg/week as a straight line |
 | `a4113f7` | **3.53.0** | feat(micronutrients): list nutrients short of their target first |
 | `8c60dd9` | 3.52.1 | fix(physique): show the Consumption Breakdown's total grams as a whole number |
 | `7575230` | **3.52.0** | feat(physique): open Consumption by default on future days |

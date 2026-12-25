@@ -2,6 +2,19 @@ const USDA_FDC_SEARCH_API = 'https://api.nal.usda.gov/fdc/v1/foods/search';
 // A candidate further than this factor from the reference kcal/100g is the wrong food.
 const USDA_KCAL_PLAUSIBLE_RATIO = 2.5;
 
+// USDA's server randomly answers a valid search with 400 (or 5xx), so those are
+// retried; a bad key (403) or the rate limit (429) isn't.
+const USDA_MAX_TRIES = 4;
+const USDA_RETRY_DELAY_MS = 400;
+
+async function fetchUsda(url) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url);
+    if ((res.status !== 400 && res.status < 500) || attempt === USDA_MAX_TRIES) return res;
+    await new Promise((resolve) => setTimeout(resolve, USDA_RETRY_DELAY_MS * attempt));
+  }
+}
+
 // The top few candidates, not foods[0]: USDA's ranking can put a different food first
 // ("soybeans" ranks "Oil, soybean" above the bean), so the caller picks among them.
 // `nutrients` is every other figure in the search response, for Complete's full
@@ -18,7 +31,7 @@ async function usdaLookupKcalCandidates(query, { pageSize = 5, dataType = 'Found
     dataType,
   });
 
-  const res = await fetch(`${USDA_FDC_SEARCH_API}?${params}`);
+  const res = await fetchUsda(`${USDA_FDC_SEARCH_API}?${params}`);
   if (!res.ok) throw new Error(`USDA FoodData Central error ${res.status}`);
 
   const data = await res.json();

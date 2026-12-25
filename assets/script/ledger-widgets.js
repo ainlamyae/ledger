@@ -154,7 +154,7 @@ const CLOCK_TICK_MS = 1000;
 const FORECAST_DAYS = 3;
 
 // null when unset, unreadable or not JSON.
-function readStoredJson(key) {
+function readWidgetJson(key) {
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : null;
@@ -164,7 +164,7 @@ function readStoredJson(key) {
 }
 
 function getManualLocation() {
-  return readStoredJson(MANUAL_LOCATION_KEY);
+  return readWidgetJson(MANUAL_LOCATION_KEY);
 }
 
 function setManualLocation(location) {
@@ -176,7 +176,7 @@ function clearManualLocation() {
 }
 
 function getSecondClockManual() {
-  return readStoredJson(SECOND_CLOCK_MANUAL_KEY);
+  return readWidgetJson(SECOND_CLOCK_MANUAL_KEY);
 }
 
 function setSecondClockManual(city) {
@@ -184,7 +184,7 @@ function setSecondClockManual(city) {
 }
 
 function getDetectedLocation() {
-  return readStoredJson(DETECTED_LOCATION_KEY);
+  return readWidgetJson(DETECTED_LOCATION_KEY);
 }
 
 async function getUserLocation() {

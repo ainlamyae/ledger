@@ -761,9 +761,10 @@ function renderCalcBreakdown(breakdown, totalCalories, totalProtein, form = 'phy
 
   // Whole grams, floored as the Derived table shows them.
   const totalCell = (value) => makeCell(value === undefined ? '—' : String(Math.floor(value)));
-  // Grams and counts can't add, so each sums on its own: "850g + ×3".
+  // Grams and counts can't add, so each sums on its own: "850g + ×2.5". Grams in
+  // whole units; counts keep a decimal, since half an egg still matters.
   const totalAmount = [
-    totalGrams ? `${roundPlaces(totalGrams, 1)}g` : '',
+    totalGrams ? `${Math.round(totalGrams)}g` : '',
     totalCount ? `×${roundPlaces(totalCount, 1)}` : '',
   ].filter(Boolean).join(' + ');
   // TEF's total is rounded once from the day's raw digestion cost (physiqueField),

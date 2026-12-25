@@ -137,6 +137,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | Row tint | Meaning |
 |---|---|
 | Green (`rgba(52, 199, 89, .13)`) | Today's row, or logged today |
+| Orange (`rgba(255, 149, 0, .13)`) | Logged food not saved to Nutrition |
 | Indigo (`rgba(99, 102, 241, .07)`) | Work Time day off, weekend or holiday |
 
 ## Buttons

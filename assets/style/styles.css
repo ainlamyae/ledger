@@ -2473,6 +2473,11 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     background: rgba(52, 199, 89, .13);
 }
 
+/* Logged but not saved to Nutrition. */
+.nutrition-row-temporary > td {
+    background: rgba(255, 149, 0, .13);
+}
+
 /* Columns sized to their content; headers never wrap. */
 .workout-table-strength {
     width: auto;

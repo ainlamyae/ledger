@@ -139,7 +139,7 @@ Scripts load in this order; [Project structure](project-structure.md) has one li
 | Head (before paint) | `motion.js`, `theme-boot.js`, `page-boot.js` |
 | External | Google sign-in and Picker (async), Chart.js and chartjs-chart-geo (deferred) |
 | Core | `config.js`, `auth.js`, `drive.js`, `sheets.js`, `cache.js`, `ui-helpers.js`, `ai.js` |
-| Nutrition services | `health-nutrition-usda.js`, `health-nutrient-desired.js`, `health-nutrition.js`, `health-physique-estimator.js` |
+| Nutrition services | `health-nutrition-usda.js`, `health-nutrient-desired.js`, `health-nutrition.js`, `health-nutrition-temporary.js`, `health-physique-estimator.js` |
 | Widgets and chart base | `ledger-widgets.js`, `charts-base.js`, `health-math.js` |
 | Charts | `health-chart.js` and `health-chart-*.js`, `finance-chart.js`, `track-work-time-chart.js`, `track-travel-chart.js` |
 | Stock data | `finance-market-data.js`, `finance-market-math.js`, `finance-portfolio-math.js`, `finance-market-chart.js` |

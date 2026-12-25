@@ -56,6 +56,7 @@ Every folder and file in the repository, one line each.
 | File | Role |
 |---|---|
 | `health-math.js` | Pure formulas: BMR, TEF, desired intake, macro bands, trend, projection |
+| `health-nutrition-temporary.js` | Logged foods not in Nutrition: list, save, swap, delete |
 | `health-nutrition-usda.js` | USDA FoodData Central client with full nutrient panels |
 | `health-nutrient-desired.js` | Ideal/day micronutrient amounts and gap thresholds |
 | `health-nutrition.js` | Nutrition block: table, Group, USDA lookup, merge, Pull Micronutrients |

@@ -87,7 +87,7 @@ let allNutritionEntries = [];
 // Tells "still loading" apart from an empty catalogue.
 let nutritionDataLoaded = false;
 let nutritionListenersAttached = false;
-// Default: used today first, then protein high to low, then name A–Z.
+// Default: temporary rows, then used today, then protein high to low, then name A–Z.
 let nSort = { key: 'today', dir: 1 };
 let nCurrentPage = 1;
 let nutritionSheetId = null;
@@ -125,9 +125,10 @@ async function initNutrition(forceRefresh = false) {
     document.getElementById('add-nutrition-btn').addEventListener('click', () => openNutritionForm(null));
     // health/nutrition/<name>/ opens that ingredient's Edit.
     registerRecordRoute('nutrition', (slug, sub) => {
-      const n = allNutritionEntries.find((e) => routeSlug(e.name) === slug);
+      const n = [...allNutritionEntries, ...temporaryNutritionEntries()].find((e) => routeSlug(e.name) === slug);
       if (!n || sub) return null;
-      openNutritionForm(n);
+      if (n.temporary) openTemporaryNutritionForm(n);
+      else openNutritionForm(n);
       return n.name;
     });
     document.getElementById('nutrition-cancel-btn').addEventListener('click', closeNutritionForm);
@@ -139,6 +140,7 @@ async function initNutrition(forceRefresh = false) {
     document.getElementById('nutrition-normalize-btn').addEventListener('click', normalizeIngredientForm);
     document.getElementById('nutrition-log-btn').addEventListener('click', logNutritionFromForm);
     onAsyncClick('nutrition-update-btn', updateNutritionEntryAndPropagate);
+    setupNutritionSwap();
 
     document.getElementById('nutrition-search').addEventListener('input', () => showNutritionPage(1));
 
@@ -152,6 +154,7 @@ async function initNutrition(forceRefresh = false) {
 function setupNutritionBulkActions() {
   document.getElementById('nutrition-select-all').addEventListener('change', (e) => {
     nutritionPageItems(getFilteredNutritionEntries())
+      .filter((n) => !n.temporary)
       .forEach((n) => (e.target.checked ? selectedNutritionRows.add(n.row) : selectedNutritionRows.delete(n.row)));
     renderNutritionList();
   });
@@ -341,10 +344,42 @@ function nutritionMacroCell(value, isTyped, typedTooltip = NUTRITION_TYPED_TOOLT
   return makeCell(String(value), isTyped ? typedTooltip : estimateTooltip);
 }
 
+// Rebuilt when either tab was re-read or the day changed.
+let nutritionEatenCache = { physique: null, nutrition: null, today: null, totals: new Map() };
+
+// Every logged day's total through today, by Nutrition row, else by folded name.
+// Patterns and future days aren't eaten yet.
+function nutritionEatenTotals() {
+  const today = localIso();
+  const cache = nutritionEatenCache;
+  if (cache.physique === allPhysiqueEntries && cache.nutrition === allNutritionEntries && cache.today === today) return cache.totals;
+
+  const totals = new Map();
+  const breakdowns = allPhysiqueEntries.filter((p) => p.date && p.date <= today).map((p) => parsePhysiqueBreakdown(p.breakdown));
+  aggregateFoodIntake(null, null, breakdowns).forEach(({ name, grams, count }) => {
+    const key = findNutritionEntry(name)?.row ?? foldTrailingS(name.toLowerCase());
+    const total = totals.get(key) || { grams: 0, count: 0 };
+    totals.set(key, { grams: total.grams + grams, count: total.count + count });
+  });
+  nutritionEatenCache = { physique: allPhysiqueEntries, nutrition: allNutritionEntries, today, totals };
+  return totals;
+}
+
+function nutritionEatenOf(n) {
+  return nutritionEatenTotals().get(n.row ?? foldTrailingS(n.name.toLowerCase())) || { grams: 0, count: 0 };
+}
+
+// Whole grams; "×N" for servings of a food whose Amount has no weight.
+function nutritionEatenCell(n) {
+  const { grams, count } = nutritionEatenOf(n);
+  const text = [grams > 0 ? Math.round(grams).toLocaleString('en-US') : '', count > 0 ? `×${roundPlaces(count, 1)}` : ''].filter(Boolean).join(' + ');
+  return makeCell(text || '—', count > 0 ? 'Add a gram figure to Amount, e.g. "50g (1x)", to count these servings in grams' : undefined);
+}
+
 function getFilteredNutritionEntries() {
   const search = document.getElementById('nutrition-search').value.trim().toLowerCase();
   // Group too, so "dairy" pulls up the whole group.
-  const filtered = allNutritionEntries.filter((n) => !search
+  const filtered = [...allNutritionEntries, ...temporaryNutritionEntries()].filter((n) => !search
     || n.name.toLowerCase().includes(search)
     || n.group.toLowerCase().includes(search));
 
@@ -352,9 +387,14 @@ function getFilteredNutritionEntries() {
   const usedToday = key === 'today' ? todaysUsedNutritionRows() : null;
   return [...filtered].sort((a, b) => {
     if (key === 'today') {
-      return (usedToday.has(b.row) - usedToday.has(a.row))
+      return (Boolean(b.temporary) - Boolean(a.temporary))
+        || (usedToday.has(b.row) - usedToday.has(a.row))
         || ((b.protein ?? 0) - (a.protein ?? 0))
         || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+    }
+    if (key === 'eaten') {
+      const [x, y] = [nutritionEatenOf(a), nutritionEatenOf(b)];
+      return ((x.grams - y.grams) || (x.count - y.count)) * dir;
     }
     if (key === 'calories' || key === 'protein' || key === 'proteinPercent') return ((a[key] ?? 0) - (b[key] ?? 0)) * dir;
     if (NUTRITION_MACRO_KEYS.includes(key)) {
@@ -467,6 +507,7 @@ function renderNutritionList() {
   pageItems.forEach((n) => {
     const tr = document.createElement('tr');
     tr.classList.toggle('nutrition-row-logged', usedToday.has(n.row));
+    tr.classList.toggle('nutrition-row-temporary', Boolean(n.temporary));
 
     const checkboxCell = document.createElement('td');
     const checkbox = document.createElement('input');
@@ -479,7 +520,8 @@ function renderNutritionList() {
       updateNutritionSelectAllCheckbox(pageItems);
       updateNutritionBulkActionsUI();
     });
-    checkboxCell.appendChild(checkbox);
+    // The bulk actions need a sheet row.
+    if (!n.temporary) checkboxCell.appendChild(checkbox);
 
     const isUsable = parseGramsFromAmount(n.amount) !== null || parseCountFromAmount(n.amount) !== null;
     const unusable = n.amount && !isUsable;
@@ -493,7 +535,7 @@ function renderNutritionList() {
     tr.append(
       checkboxCell,
       makeCell(n.group || '—'),
-      makeCell(n.name),
+      makeCell(n.name, n.temporary ? temporaryNutritionTooltip(n) : undefined),
       amountCell,
       makeCell(n.calories !== null ? String(n.calories) : '—'),
       makeCell(n.protein !== null ? String(n.protein) : '—'),
@@ -502,15 +544,17 @@ function renderNutritionList() {
       nutritionMacroCell(macros.carb, macros.typed.carb),
       nutritionMacroCell(macros.tef, macros.typed.tef, NUTRITION_TYPED_TOOLTIP, NUTRITION_TEF_ESTIMATE_TOOLTIP),
       makeCell(n.proteinPercent !== null ? `${n.proteinPercent}%` : '—', 'Tracked by the Protein Source Rotation chart when set — the % of your desired protein this ingredient should cover'),
+      nutritionEatenCell(n),
     );
 
     const actionsCell = document.createElement('td');
     actionsCell.append(
       makeRowActionButton({ emoji: '✏️', title: 'Edit', onClick: () => {
         routeRecordEdit('nutrition', { slug: routeSlug(n.name), label: n.name });
-        openNutritionForm(n);
+        if (n.temporary) openTemporaryNutritionForm(n);
+        else openNutritionForm(n);
       } }),
-      makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => deleteNutritionEntry(n) }),
+      makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => (n.temporary ? deleteTemporaryNutrition(n) : deleteNutritionEntry(n)) }),
     );
     tr.appendChild(actionsCell);
     tbody.appendChild(tr);
@@ -523,9 +567,10 @@ function renderNutritionList() {
 
 function updateNutritionSelectAllCheckbox(pageItems) {
   const selectAll = document.getElementById('nutrition-select-all');
-  const selectedOnPage = pageItems.filter((n) => selectedNutritionRows.has(n.row)).length;
-  selectAll.checked = pageItems.length > 0 && selectedOnPage === pageItems.length;
-  selectAll.indeterminate = selectedOnPage > 0 && selectedOnPage < pageItems.length;
+  const selectable = pageItems.filter((n) => !n.temporary);
+  const selectedOnPage = selectable.filter((n) => selectedNutritionRows.has(n.row)).length;
+  selectAll.checked = selectable.length > 0 && selectedOnPage === selectable.length;
+  selectAll.indeterminate = selectedOnPage > 0 && selectedOnPage < selectable.length;
 }
 
 function updateNutritionBulkActionsUI() {
@@ -601,6 +646,7 @@ function openNutritionForm(entry, onSaved = null) {
 
   // Update needs a saved row: a synthetic entry with no row (Physique's ✏️) is an Add.
   document.getElementById('nutrition-update-btn').hidden = !(entry && entry.row);
+  resetNutritionSwap(entry);
   document.getElementById('nutrition-group').value = entry ? entry.group : '';
   renderNutritionGroupOptions();
   document.getElementById('nutrition-name').value = entry ? entry.name : '';
@@ -1227,7 +1273,7 @@ async function submitNutritionForm(event) {
     const onSaved = nutritionFormSaveCallback;
     nutritionFormSaveCallback = null;
     await refreshNutrition(true);
-    if (onSaved) onSaved({ name, amount, calories, protein, fiber, fat, carb, tef });
+    if (onSaved) await onSaved({ name, amount, calories, protein, fiber, fat, carb, tef });
     const saved = allNutritionEntries.find((n) => n.row === editingRow)
       || allNutritionEntries.filter((n) => n.name === name).at(-1);
     if (saved) {

@@ -509,6 +509,7 @@
                                 <th class="sortable" data-sort="carb" title="Carbohydrate (g) — your own typed figure if you've saved one, else read from its pulled 🧬 Micronutrients panel">Carb</th>
                                 <th class="sortable" data-sort="tef" title="Estimated Thermic Effect of Food (kcal) — your own typed figure if you've saved one, else Protein (typed) plus Carb/Fat at the Atwater/TEF-share rates set in Settings">TEF</th>
                                 <th class="sortable" data-sort="proteinPercent" title="Protein % — tracked by the Protein Source Rotation chart when set — the % of your desired protein this ingredient should cover">%</th>
+                                <th class="sortable" data-sort="eaten" title="Total eaten so far (g) — every logged Physique day through today">Eaten</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -3113,6 +3114,12 @@
                 <ul id="nutrition-usda-choices" class="autocomplete-suggestions" hidden></ul>
             </div>
             <p class="hint" id="nutrition-usda-source" hidden></p>
+            <div class="autocomplete-anchor" id="nutrition-swap" hidden>
+                <label>Swap with
+                    <input type="text" id="nutrition-swap-name" placeholder="🔍 Search your ingredients, then click one" autocomplete="off">
+                </label>
+                <ul id="nutrition-swap-choices" class="autocomplete-suggestions" hidden></ul>
+            </div>
 
             <!-- Tune's rows; a ticked row is kept as typed. -->
             <div class="formula-inputs" id="nutrition-fields">
@@ -3164,6 +3171,7 @@
                 <button type="button" id="nutrition-pull-micros-single-btn" class="btn btn-icon" title="List the typed Name's top 10 USDA FoodData Central matches (branded foods too) and fill Calories, Protein and the full Micronutrients panel from the one you pick, scaled to Amount — Amount itself must already carry a real gram figure, and is never touched" aria-label="Complete">🧲</button>
                 <button type="button" id="nutrition-normalize-btn" class="btn btn-icon" title="Capitalize each word of Name, then rescale Amount to 100g and multiply Calories, Protein, Fiber, Fat, Carb, TEF and any pulled Micronutrients by the same factor — the gram rescale needs Amount to already carry a real gram figure" aria-label="Norm">📏</button>
                 <button type="button" id="nutrition-update-btn" class="btn btn-icon" hidden title="Save these changes, then find every Physique day whose Consumption mentions this ingredient's OLD name and rewrite those lines (renaming them if the name changed) plus their Breakdown entries and day totals to match — for any line whose unit can't be locally rescaled (e.g. cup, tbsp), only the name is updated" aria-label="Update">🔄</button>
+                <button type="button" id="nutrition-swap-btn" class="btn btn-icon" hidden title="Swap for another ingredient, saved or not: every Physique day that logged this gets the amount with the same calories" aria-label="Swap">🔀</button>
                 <button type="button" id="nutrition-log-btn" class="btn btn-icon" title="Log this ingredient as today's Consumption" aria-label="Log">📝</button>
                 <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                 <button type="button" id="nutrition-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
@@ -3391,6 +3399,7 @@
 <script src="assets/script/health-nutrition-usda.js"></script>
 <script src="assets/script/health-nutrient-desired.js"></script>
 <script src="assets/script/health-nutrition.js"></script>
+<script src="assets/script/health-nutrition-temporary.js"></script>
 <script src="assets/script/health-physique-estimator.js"></script>
 <script src="assets/script/ledger-widgets.js"></script>
 <script src="assets/script/charts-base.js"></script>

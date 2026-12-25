@@ -147,12 +147,15 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
   show('physique-mass-delta', showsMassDelta ? mass.m_d : null);
   show('physique-mass-bmi', mass.BMI);
 
-  // Only the Tune's picked BMR row shows; negative, as an expenditure.
+  // Only the Tune's picked BMR row shows, named by its own key with its definition
+  // on hover, as the Status card's BMR row is; negative, as an expenditure.
   const shownBmrKey = selectedBmrKey(bmr);
   BMR_JSON_ORDER.forEach((key) => {
     const id = `physique-bmr-${key.replace('BMR_', '')}`;
     show(id, bmr[key] !== undefined ? -bmr[key] : null);
-    document.getElementById(id).parentElement.hidden = key !== shownBmrKey;
+    const row = document.getElementById(id).parentElement;
+    row.hidden = key !== shownBmrKey;
+    row.title = BMR_DEFINITIONS[key] ?? '';
   });
 
   // M = BMR + AEE, signed as expenditure.

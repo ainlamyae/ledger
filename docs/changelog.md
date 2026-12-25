@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 3.52.1 | fix(motion): always restore an emoji button after its busy animation |
+| (this commit) | 3.52.2 | fix(physique): name the Summary's BMR row by its type |
+| `39e3acd` | 3.52.1 | fix(motion): always restore an emoji button after its busy animation |
 | `0c73825` | **3.52.0** | feat(auth): renew expired sessions silently with a same-window OAuth redirect |
 | `aedae01` | **3.51.0** | feat(nav): put the tab bar, page action bar and avatar at the bottom on every width, and give each graded chart series one legend entry |
 | `5fa47cd` | 3.50.1 | fix: size Recurring columns to their text, drop the dialog blur, and list Micronutrients without a target below the ruled ones |

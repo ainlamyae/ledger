@@ -7,7 +7,7 @@ How to publish Ledger on GitHub Pages and keep the OAuth client and Content-Secu
 ## At a glance
 
 - **Host:** GitHub Pages, straight from the `main` branch; no build or CI step.
-- **OAuth:** the published origin must be an authorized JavaScript origin on the OAuth client.
+- **OAuth:** the published origin must be an authorized JavaScript origin, and the app root an authorized redirect URI, on the OAuth client.
 - **Row addresses:** GitHub Pages serves `404.html` for paths with no file, which opens the right row.
 - **CSP lives in the HTML:** Pages can't send headers, so every page carries the policy in a `<meta>`.
 
@@ -17,7 +17,7 @@ How to publish Ledger on GitHub Pages and keep the OAuth client and Content-Secu
 2. Open **Settings → Pages**.
 3. Set **Source** to **Deploy from a branch**, branch `main`, folder `/ (root)`, and save.
 4. The site appears at `https://<user>.github.io/<repo>/`.
-5. In Google Cloud, add `https://<user>.github.io` to the OAuth client's **Authorized JavaScript origins** and to the Picker API key's allowed referrers.
+5. In Google Cloud, add `https://<user>.github.io` to the OAuth client's **Authorized JavaScript origins** and to the Picker API key's allowed referrers, and `https://<user>.github.io/<repo>/` (trailing slash included) to its **Authorized redirect URIs**.
 
 ## Hosts
 

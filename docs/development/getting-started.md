@@ -19,6 +19,7 @@ How to set up your own copy of Ledger once: the template sheet, Google Cloud cre
 2. **Create the Google Cloud credentials:**
    - enable the **Google Sheets API**, **Google Drive API** and **Google Picker API**;
    - create an **OAuth 2.0 Client ID** (Web application) and add your origins, e.g. `https://<user>.github.io` and `http://localhost:8000`;
+   - on the same client add the app root, with its trailing slash, to **Authorized redirect URIs**, e.g. `https://<user>.github.io/<repo>/` and `http://localhost:8000/` (silent renewal and phone sign-in return there);
    - create an **API key** restricted to the Picker API and the same origins.
 3. **Fill in `assets/script/config.js`:** `CLIENT_ID`, `TEMPLATE_SPREADSHEET_ID` and `PICKER_API_KEY` (see [Configuration](configuration.md)).
 4. **Run it locally:** `python scripts/serve.py 8000`, then open `http://localhost:8000`.

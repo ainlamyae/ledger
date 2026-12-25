@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.50.0** | feat(nav): put the tab bar, page action bar and avatar at the bottom on every width, and give each graded chart series one legend entry |
+| (this commit) | **3.51.0** | feat(auth): renew expired sessions silently with a same-window OAuth redirect |
+| `f981617` | **3.50.0** | feat(nav): put the tab bar, page action bar and avatar at the bottom on every width, and give each graded chart series one legend entry |
 | `fdef113` | 3.49.1 | fix: size Recurring columns to their text, drop the dialog blur, and list Micronutrients without a target below the ruled ones |
 | `a583809` | **3.49.0** | feat(finance): add Recurring with alerts, restock dates and 🔁 tracking |
 | `cf7a723` | **3.48.0** | feat(micronutrients): show each row's unit once in a last column |

@@ -1336,7 +1336,7 @@ function updatePhysiqueBulkActionsUI() {
 function physiqueNutrientRow(nutrients, i, withPerDay) {
   const n = nutrients[i];
   const tr = document.createElement('tr');
-  if (n.severity === 'severe' || n.severity === 'mild') tr.classList.add('nutrient-gap');
+  if (nutrientIsGap(n)) tr.classList.add('nutrient-gap');
   if (nutrientSectionEnd(nutrients, i)) tr.classList.add('nutrient-facts-end');
   tr.append(nutrientNameCell(n), ...nutrientAmountCells(n, withPerDay));
   return tr;

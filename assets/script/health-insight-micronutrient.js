@@ -49,20 +49,32 @@ function nutrientFamilyRank(name) {
   return 2;
 }
 
-// The last Nutrition Facts line, when other nutrients follow it (both tables draw a rule there).
+// Short of its daily desired value: drawn red, and listed above every other row.
+function nutrientIsGap(n) {
+  return n.severity === 'severe' || n.severity === 'mild';
+}
+
+// The last red row, when other nutrients follow it.
+function endsGapRows(nutrients, i) {
+  return nutrientIsGap(nutrients[i]) && i + 1 < nutrients.length && !nutrientIsGap(nutrients[i + 1]);
+}
+
+// The last Nutrition Facts line, when other nutrients follow it (both tables draw a
+// rule there). Red rows sit above as their own block, so they take no part.
 function endsNutritionFactsLines(nutrients, i) {
-  return nutrients[i].factsLine && i + 1 < nutrients.length && !nutrients[i + 1].factsLine;
+  return !nutrientIsGap(nutrients[i]) && nutrients[i].factsLine && i + 1 < nutrients.length && !nutrients[i + 1].factsLine;
 }
 
 // The last nutrient with a desired amount, when a reference-only one follows it.
 function endsDesiredNutrients(nutrients, i) {
   const next = nutrients[i + 1];
-  return !!next && !next.factsLine && next.ideal === null && !nutrients[i].factsLine && nutrients[i].ideal !== null;
+  return !!next && !nutrientIsGap(nutrients[i]) && !next.factsLine && next.ideal === null
+    && !nutrients[i].factsLine && nutrients[i].ideal !== null;
 }
 
-// One row's class for either rule; both draw the same line.
+// One row's class for any rule; all draw the same line.
 function nutrientSectionEnd(nutrients, i) {
-  return endsNutritionFactsLines(nutrients, i) || endsDesiredNutrients(nutrients, i);
+  return endsGapRows(nutrients, i) || endsNutritionFactsLines(nutrients, i) || endsDesiredNutrients(nutrients, i);
 }
 
 // Days in [from, to] with a Calculate breakdown: the per-day divisor, so a
@@ -216,9 +228,12 @@ function aggregateMicronutrientIntake(from, to, breakdowns = null) {
     })
     // Zero with no (or a zero) desired amount says nothing; zero against a real one is a gap.
     .filter((n) => n.total !== 0 || (n.ideal !== null && n.ideal !== 0))
-    // Facts lines with a desired amount in label order; then the others with one; then the rest:
-    // supplemented first, then by family. Alphabetical within each.
+    // Red rows (short of their desired amount) first; then facts lines with a desired
+    // amount in label order; then the others with one; then the rest: supplemented
+    // first, then by family. Within each, the same order, alphabetical last.
     .sort((a, b) => {
+      const aGap = nutrientIsGap(a);
+      if (aGap !== nutrientIsGap(b)) return aGap ? -1 : 1;
       const aRank = a.factsLine ? factsRanks.get(a.name).rank : Infinity;
       const bRank = b.factsLine ? factsRanks.get(b.name).rank : Infinity;
       if (aRank !== bRank) return aRank - bRank;
@@ -425,7 +440,7 @@ function renderMicronutrientInsightPreview(data) {
 
   data.nutrients.forEach((n, i) => {
     const tr = document.createElement('tr');
-    if (n.severity === 'severe' || n.severity === 'mild') tr.classList.add('nutrient-gap');
+    if (nutrientIsGap(n)) tr.classList.add('nutrient-gap');
     if (nutrientSectionEnd(data.nutrients, i)) tr.classList.add('nutrient-facts-end');
     tr.append(nutrientNameCell(n), ...nutrientAmountCells(n, true));
     tbody.appendChild(tr);

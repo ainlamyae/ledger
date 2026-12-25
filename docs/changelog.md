@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 3.53.1 | fix(physique): show the Consumption Breakdown's total grams as a whole number |
+| (this commit) | **3.54.0** | feat(micronutrients): list nutrients short of their target first |
+| `cedff8e` | 3.53.1 | fix(physique): show the Consumption Breakdown's total grams as a whole number |
 | `dcbe847` | **3.53.0** | feat(physique): open Consumption by default on future days |
 | `9568c54` | 3.52.2 | fix(physique): name the Summary's BMR row by its type |
 | `39e3acd` | 3.52.1 | fix(motion): always restore an emoji button after its busy animation |

@@ -102,7 +102,7 @@ function updatePhysiqueSleepDuration() {
 }
 
 // The form's live energy table (setStatusEnergyTile's figures) off the typed fields.
-// Blank where an input is missing. Returns D and its desire, for the save's warning.
+// Blank where an input is missing. Returns the grams Δm′ is short of its desire, for the save's note.
 function updatePhysiqueSleepDeprivation(sleepHours) {
   const el = document.getElementById('physique-sleep-deprivation');
   if (!el) return null;
@@ -274,7 +274,9 @@ function updatePhysiqueSleepDeprivation(sleepHours) {
     // The row's last cell: ✅ for green, ❌ otherwise (Carb under its band too).
     cell.parentElement.lastElementChild.textContent = tone === 'income' ? '✅' : tone ? '❌' : '';
   });
-  return { balance, balanceDesired };
+  const short = known(deltaMassPrimeG) && known(desiredGPerDay)
+    && rateDir(desiredGPerDay) * (deltaMassPrimeG - desiredGPerDay) < 0;
+  return { shortG: short ? Math.abs(deltaMassPrimeG - desiredGPerDay) : 0 };
 }
 
 // The activity categories physiqueAsHealthEntries emits, which every activity consumer filters on.
@@ -1101,11 +1103,12 @@ function todaysPhysiqueDay() {
   return savedPhysiqueDay(localIso()) ?? null;
 }
 
-// Red pulse when the saved day's D (Balance) is above its desire, i.e. short of the desired deficit.
-function warnBalanceShortOfDesire(derived) {
-  if (!derived) return;
-  const { balance, balanceDesired } = derived;
-  if (balance !== null && balanceDesired !== null && balance > balanceDesired) Motion.warn();
+// Saving today while Δm′ is short of its desire: says by how much and tints its row.
+function noteMassDeltaShort(date, derived) {
+  if (date !== localIso() || !derived?.shortG) return;
+  const grams = privacyMode ? maskDigits(String(derived.shortG)) : derived.shortG;
+  showToast(`Saved. Δm′ is ${grams} g short of today's desire.`);
+  Motion.highlightRow(document.getElementById('physique-mass-delta-prime').parentElement);
 }
 
 // Confetti when today's saved body mass is closer to the healthy mass than the last earlier reading.
@@ -1626,7 +1629,7 @@ async function submitPhysiqueForm(event) {
       stayOnSavedForm('physique-modal', physiqueRouteStep(saved));
     }
     showFormSaved('physique-form-error');
-    if (!isPattern) warnBalanceShortOfDesire(updatePhysiqueSleepDuration());
+    if (!isPattern) noteMassDeltaShort(date, updatePhysiqueSleepDuration());
     // Only a new or changed reading celebrates, so re-saving the same day doesn't.
     if (massChanged) celebrateBodyMassProgress(date, day.bodyMass);
   } catch (err) {

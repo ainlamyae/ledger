@@ -185,16 +185,16 @@ function setStatusEnergyTile(entries, caloriesToday, activityKcalToday, tefKcalT
   const isCut = bodyMassHealthyIsDownward(entries);
   const band = isBalanceGoal() ? maintenanceBand(planMassKg) : null;
 
-  // m (raw, for comparison), m̄ in brackets (what every plan figure reads), then the
+  // m̄ first (what every plan figure reads), today's m in brackets for comparison, then the
   // healthy mass ± the glycogen/water swing, within which a reading is water, not a miss.
   const healthyMassKg = getSetting('BODY_MASS_HEALTHY_KG', BODY_MASS_HEALTHY_KG_DEFAULT);
   const mBar = stored?.m_avg ?? planMassKg;
   const swingKg = glycogenSwingKg(bodyMassKg, heightCm, getSettingString('SEX', null));
   const swingText = swingKg === null ? '' : ` ± ${Math.round(swingKg * 10) / 10}`;
-  const averageText = mBar !== null ? ` (${mBar})` : '';
+  const massText = mBar !== null && bodyMassKg !== null ? `${mBar} (${bodyMassKg})` : (mBar ?? bodyMassKg);
   setStatusValue(
     'today-status-m-value',
-    bodyMassKg !== null ? `${bodyMassKg}${averageText} / ${healthyMassKg}${swingText} kg` : '—',
+    massText !== null ? `${massText} / ${healthyMassKg}${swingText} kg` : '—',
     massVerdict(bodyMassKg, isCut, band),
   );
 
@@ -492,14 +492,6 @@ function computeGlycogenSwingKg(bodyMassKg, heightCm, sex) {
   if (muscleKg <= 0) return null;
   const glycogenG = GLYCOGEN_G_PER_KG_MUSCLE_DEFAULT * muscleKg + GLYCOGEN_LIVER_G_DEFAULT;
   return (glycogenG * (1 + GLYCOGEN_WATER_RATIO_DEFAULT)) / 1000;
-}
-
-// The mass that counts as "arrived": the healthy mass pushed past by the glycogen swing in
-// the direction of travel, so a water day can't land on the wrong side. Shared by
-// calcProjection and Tune; the raw healthy mass when the swing can't be estimated.
-function arrivalHealthyKg(healthyKg, bodyMassKg, heightCm, sex, isDownward) {
-  const swingKg = glycogenSwingKg(bodyMassKg, heightCm, sex);
-  return swingKg === null ? healthyKg : healthyKg + (isDownward ? -swingKg : swingKg);
 }
 
 // Step candidates for macro gram axes; same max-gridlines guard as the kg axis.

@@ -57,7 +57,7 @@ function gatherPlanSnapshot() {
     getSetting(ADAPT_PCT_PER_WEEK_KEY, ADAPT_PCT_PER_WEEK_DEFAULT),
     getSetting(ADAPT_PCT_CAP_KEY, ADAPT_PCT_CAP_DEFAULT),
   );
-  const adaptedPlateau = projection.journey === 'pct'
+  const adaptedPlateau = projection.journey === 'pct' || projection.journey === 'kg'
     ? null
     : Math.round(adaptedPlateauKg(detail.kcal, coefficients, adaptFraction) * 10) / 10;
 
@@ -150,6 +150,7 @@ function planSubstitutedLines(p) {
   const byF = p.tefPercent > 0 ? `, all / (1 − ${p.tefPercent}/100)` : '';
   const hM = Math.round((p.heightCm / 100) * 100) / 100;
   const proportional = p.projection.journey === 'pct';
+  const straightLine = p.projection.journey === 'kg';
 
   // In Tune's order.
   const lines = [];
@@ -185,13 +186,15 @@ function planSubstitutedLines(p) {
     : `B: 10 + ${p.met} × ${p.tau} × ${p.kappa} / 200${byF} = ${p.b} kcal/day per kg`);
 
   // m_inf only exists on the constant-intake journey.
-  if (!proportional) lines.push(`m_inf: (${p.intakeKcal} − ${p.a}) / ${p.b} = ${p.equilibriumKg} kg`);
+  if (!proportional && !straightLine) lines.push(`m_inf: (${p.intakeKcal} − ${p.a}) / ${p.b} = ${p.equilibriumKg} kg`);
 
   if (p.projection.status === 'ok' && proportional) {
     lines.push(`t: 7 × ln(${p.bodyMassKg} / ${p.healthyKg}) / −ln(1 − ${p.pinnedPct}/100) = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso} (no plateau: a constant share of a falling mass always reaches the healthy body mass)`);
+  } else if (p.projection.status === 'ok' && straightLine) {
+    lines.push(`t: 7 × (${p.bodyMassKg} − ${p.healthyKg}) / ${p.projection.weeklyKg} = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso} (no plateau: the intake is recalculated at every reading, so the weekly kg holds all the way)`);
   } else if (p.projection.status === 'ok') {
     lines.push(`t: (7700 / ${p.b}) × ln[(${p.bodyMassKg} − ${p.equilibriumKg}) / (${p.healthyKg} − ${p.equilibriumKg})] = ${Math.round(p.projection.days)} days, arriving ${p.projection.etaIso}`);
-  } else if (p.projection.status === 'unreachable' && proportional) {
+  } else if (p.projection.status === 'unreachable' && (proportional || straightLine)) {
     lines.push(`t: never — ${p.projection.reason}`);
   } else if (p.projection.status === 'unreachable') {
     lines.push(`t: never — at this intake the body mass levels off at ${p.equilibriumKg} kg, short of the ${p.healthyKg} kg healthy body mass`);

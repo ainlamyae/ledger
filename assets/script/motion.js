@@ -732,14 +732,28 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     target.classList.add('icon-busy');
   }
 
+  // The settle keyframes run .4s; past this the copy goes even if no animation event
+  // came (a copy that stopped rendering, a skipped event), so the real emoji can't
+  // stay hidden.
+  const SETTLE_FALLBACK_MS = 700;
+
   function iconSettle(btn) {
     const target = iconFloats.get(btn) || btn;
     target.classList.remove('icon-busy');
     playClass(target, 'icon-settle');
     if (target === btn) return;
-    const drop = () => dropIconFloat(btn);
-    target.addEventListener('animationend', drop, { once: true });
-    target.addEventListener('animationcancel', drop, { once: true });
+    // Only this copy's own end: a late event or timer from an earlier press must not
+    // drop the copy of a newer one still running.
+    const drop = () => {
+      if (iconFloats.get(btn) === target) dropIconFloat(btn);
+    };
+    // The settle's own end, not the busy pulse it replaces (cancelled at once).
+    const onSettleEnd = (event) => {
+      if (event.animationName === 'icon-busy-settle') drop();
+    };
+    target.addEventListener('animationend', onSettleEnd);
+    target.addEventListener('animationcancel', onSettleEnd);
+    setTimeout(drop, SETTLE_FALLBACK_MS);
   }
 
   function floatOverBar(btn) {
@@ -764,11 +778,14 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     return copy;
   }
 
+  // Always gives the button its emoji back, copy or not, so the next press also
+  // repairs one left hidden.
   function dropIconFloat(btn) {
     const copy = iconFloats.get(btn);
-    if (!copy) return;
-    copy.remove();
-    iconFloats.delete(btn);
+    if (copy) {
+      copy.remove();
+      iconFloats.delete(btn);
+    }
     btn.style.removeProperty('color');
   }
 

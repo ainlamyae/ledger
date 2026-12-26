@@ -24,10 +24,10 @@ The Track section logs everything outside health and money: LeetCode practice, w
   - **Time:** days since the first solve and days ahead at your recent pace, with the finish date.
 - **Daily Progress:** a heatmap of 7 day rows (Monday first) by weeks, from the first solve to today.
   - **Shade:** by that day's video minutes; hover reads `2026-08-23: 11 solves · 245 min`.
-- **Roadmap:** NeetCode's roadmap graph, one node per category with `9/13` and a progress bar.
-  - **Summary line:** `Solved 45/250 · Easy 27/60 · Medium 17/155 · Hard 1/35`.
+- **Roadmap:** NeetCode's roadmap graph, one node per category with `9/13 (1:53/2:45)` (problems solved, then video time watched, in hours:minutes) and a progress bar.
+  - **Summary line:** `Solved 45/250 (8:10/57:58) · Easy …`, then Medium and Hard, in the nodes' format.
   - **Rims:** green when a category is finished, blue on the one that's open.
-- **Category cards:** one table per category (`5/22 solved`), one open at a time, all closed on load.
+- **Category cards:** one table per category (`9/13 (1:53/2:45)`, as its roadmap node), one open at a time, all closed on load.
   - **Columns:** ✅ once solved, else its count among the unsolved (1, 2, …), Solved (first date, `×2` when solved again), Problem, Difficulty, Duration, then the row's buttons.
 - **Cheat Sheet:** every Python construct the 250 solutions use, by topic from basic to advanced.
 - **Badge:** a number on the tile, the solves today still owes to match the last 7 days' average.

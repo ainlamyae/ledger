@@ -180,12 +180,8 @@ function leetcodeSolves() {
 
 function renderLeetcode() {
   const solves = leetcodeSolves();
-  const solved = NEETCODE_250.filter((p) => solves.has(p.slug));
-  const byDifficulty = ['Easy', 'Medium', 'Hard'].map((d) => {
-    const all = NEETCODE_250.filter((p) => p.difficulty === d).length;
-    return `${d} ${solved.filter((p) => p.difficulty === d).length}/${all}`;
-  });
-  document.getElementById('leetcode-summary').textContent = `Solved ${solved.length}/${NEETCODE_250.length} · ${byDifficulty.join(' · ')}`;
+  const byDifficulty = ['Easy', 'Medium', 'Hard'].map((d) => `${d} ${leetcodeCount(NEETCODE_250.filter((p) => p.difficulty === d), solves)}`);
+  document.getElementById('leetcode-summary').textContent = `Solved ${leetcodeCount(NEETCODE_250, solves)} · ${byDifficulty.join(' · ')}`;
 
   renderLeetcodeProgress(solves);
   renderLeetcodeHeatmap();
@@ -223,6 +219,18 @@ function setLeetcodeMeter(meter, pct, markStep) {
   if (markStep !== undefined) meter.querySelector('.body-mass-progress-meter-track').style.setProperty('--mark-step', `${markStep}`);
 }
 
+// A solve's logged minutes, else its video's.
+const leetcodeMinutes = (p, solves) => solves.get(p.slug)?.at(-1).minutes || p.minutes;
+const sumLeetcodeMinutes = (problems, solves) => problems.reduce((sum, p) => sum + leetcodeMinutes(p, solves), 0);
+const formatLeetcodeHours = (m) => `${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+
+// "solved/total (time watched/total time)", on the summary line, roadmap nodes and category cards.
+function leetcodeCount(problems, solves) {
+  const solved = problems.filter((p) => solves.has(p.slug));
+  const [watched, total] = [solved, problems].map((list) => formatLeetcodeHours(sumLeetcodeMinutes(list, solves)));
+  return `${solved.length}/${problems.length} (${watched}/${total})`;
+}
+
 // Health's Progress meter over the NeetCode 250, then video minutes, then time:
 // days since the first solve against days to go at last week's pace.
 function renderLeetcodeProgress(solves) {
@@ -233,14 +241,11 @@ function renderLeetcodeProgress(solves) {
   document.getElementById('leetcode-progress-meter-done').textContent = String(done);
   document.getElementById('leetcode-progress-meter-remaining').textContent = String(total - done);
 
-  // A solve's logged minutes, else its video's.
-  const minutesOf = (p) => solves.get(p.slug)?.at(-1).minutes || p.minutes;
-  const allMinutes = NEETCODE_250.reduce((sum, p) => sum + minutesOf(p), 0);
-  const doneMinutes = NEETCODE_250.filter((p) => solves.has(p.slug)).reduce((sum, p) => sum + minutesOf(p), 0);
+  const allMinutes = sumLeetcodeMinutes(NEETCODE_250, solves);
+  const doneMinutes = sumLeetcodeMinutes(NEETCODE_250.filter((p) => solves.has(p.slug)), solves);
   setLeetcodeMeter(document.getElementById('leetcode-minutes-meter'), allMinutes ? (doneMinutes / allMinutes) * 100 : 0, (LEETCODE_MARK_EVERY.minutes / allMinutes) * 100);
-  const hours = (m) => `${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, '0')}`;
-  document.getElementById('leetcode-minutes-meter-done').textContent = hours(doneMinutes);
-  document.getElementById('leetcode-minutes-meter-remaining').textContent = hours(allMinutes - doneMinutes);
+  document.getElementById('leetcode-minutes-meter-done').textContent = formatLeetcodeHours(doneMinutes);
+  document.getElementById('leetcode-minutes-meter-remaining').textContent = formatLeetcodeHours(allMinutes - doneMinutes);
 
   const time = document.getElementById('leetcode-time-meter');
   const elapsedEl = document.getElementById('leetcode-time-meter-elapsed');
@@ -333,7 +338,7 @@ function renderLeetcodeHeatmap() {
 }
 
 // NeetCode's roadmap at its own positions (y squeezed to fit), a node per
-// category with its count and progress bar; a click opens its card below.
+// category with its count, video time and progress bar; a click opens its card below.
 const ROADMAP_NODE = { w: 210, wLong: 254, h: 66, ySquash: 0.55 };
 // The viewBox padding, node corner radius and progress bar's inset, offset and height.
 const ROADMAP_LAYOUT = { pad: 10, rx: 12, barInset: 32, barY: 21, barH: 5 };
@@ -374,7 +379,8 @@ function renderLeetcodeRoadmap(solves) {
     const w = roadmapNodeWidth(name);
     const problems = NEETCODE_BY_CATEGORY.get(name);
     const done = problems.filter((p) => solves.has(p.slug)).length;
-    const label = `${name}: ${done}/${problems.length} solved`;
+    const count = leetcodeCount(problems, solves);
+    const label = `${name}: ${count}`;
     const node = make('g', {
       tabindex: '0', role: 'button', 'aria-label': label,
       class: [done === problems.length ? 'done' : '', openLeetcodeCategory === name ? 'open' : ''].join(' ').trim(),
@@ -382,7 +388,7 @@ function renderLeetcodeRoadmap(solves) {
     make('title', {}, node).textContent = label;
     make('rect', { class: 'roadmap-box', x: x - w / 2, y: y - h / 2, width: w, height: h, rx }, node);
     make('text', { x, y: y - 6 }, node).textContent = name;
-    make('text', { class: 'roadmap-count', x, y: y + 14 }, node).textContent = `${done}/${problems.length}`;
+    make('text', { class: 'roadmap-count', x, y: y + 14 }, node).textContent = count;
     const barW = w - barInset;
     const bar = { x: x - barW / 2, y: y + barY, height: barH, rx: barH / 2 };
     make('rect', { class: 'roadmap-track', x: bar.x, y: bar.y, width: barW, height: bar.height, rx: bar.rx }, node);
@@ -418,7 +424,7 @@ function buildLeetcodeCategory(category, problems, solves) {
   name.textContent = category;
   const meta = document.createElement('span');
   meta.className = 'app-card-meta';
-  meta.textContent = `${problems.filter((p) => solves.has(p.slug)).length}/${problems.length} solved`;
+  meta.textContent = leetcodeCount(problems, solves);
   title.append(name, meta);
   header.append(icon, title);
 

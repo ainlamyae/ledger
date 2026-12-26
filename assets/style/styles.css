@@ -1365,12 +1365,7 @@ th.sortable:hover {
     padding-bottom: 0;
 }
 
-/* A LeetCode category's table starts at the card's edge, not under its title. */
-.leetcode-category .app-card-body {
-    padding-left: var(--space-m);
-}
-
-/* LeetCode's roadmap (track-leetcode.js): green rim done, blue rim open. */
+/* LeetCode's roadmap (track-leetcode.js): green rim done, blue rim filtered to. */
 .leetcode-roadmap {
     display: block;
     width: 100%;

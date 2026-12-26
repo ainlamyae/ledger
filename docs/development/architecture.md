@@ -63,6 +63,7 @@ flowchart TD
 - **Sections come from the nav:** the first path segment is matched against `index.html`'s `<nav>` links, so a new group needs a nav link, a `<section>` and stubs.
 - **Hidden, not removed:** the other groups stay in the DOM, so every renderer finds its elements.
 - **Routing:** `router.js` reads the rest of the path from `ledgerSectionPage.route`, opens that block or form, and keeps the address in step.
+- **Filters:** `router.js` keeps a page's filter as its address's `#hash` (`routeHash`, `setRouteHash`); forms and views carry none. Only LeetCode uses it.
 - **Row addresses:** `/health/nutrition/<name>/`, `/health/physique/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
 - **Slugs:** lowercase with hyphens ("Chicken Breast" → `chicken-breast`), set by `data-route` on panels and buttons.
 - **Stacked forms:** each form is a history step, so Back closes the innermost one.
@@ -100,7 +101,7 @@ flowchart TD
 - **Expiry:** tokens last about an hour and there is no refresh token (that needs a server-held secret); at expiry the page renews silently if it can, else goes signed-out quietly.
 - **Silent redirect renewal:** the page itself goes to Google's authorize endpoint with `prompt=none` and the account's email as `login_hint`, and Google sends it straight back to the app root with a new token in the URL fragment. It runs in the page's own window, so it uses the Google session that window keeps, which usually lasts weeks to months; nothing is shown and no tap is needed.
 - **When it runs:** on load, at expiry, and on returning to the app with under 5 minutes left; only on a visible page with no form or dialog open, online, after a sign-in here before.
-- **Coming back:** `auth.js` reads the fragment as it loads, removes it from the address and history, checks its `state` against the one this tab sent (kept in `sessionStorage`), stores the token and returns to the page the user was on.
+- **Coming back:** `auth.js` reads the fragment as it loads, removes it from the address and history, checks its `state` against the one this tab sent (kept in `sessionStorage`), stores the token and returns to the page the user was on, its filter included.
 - **When Google says no:** `login_required` and similar stop silent attempts until the next successful sign-in; other errors wait 10 minutes; one tab never tries twice within a minute, so it cannot loop.
 - **🔑 on phones and home-screen apps:** signs in by the same redirect (Google's normal screens, consent only the first time) instead of GIS's popup, which there opens a separate browser that often has no Google session and can't hand the token back. On a computer, and on a phone with a form open, the popup stays, so no typing is lost.
 - **Across tabs:** signing in on one tab signs in the others through the `storage` event.

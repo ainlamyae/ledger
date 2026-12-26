@@ -45,7 +45,7 @@ Every folder and file in the repository, one line each.
 | `gate.js` | Signed-out view, file gate and sign-in state changes |
 | `version.js` | `APP_VERSION`, written by `scripts/version.cjs` |
 | `app.js` | Boot, `loadDashboard`, summary cards, settings, menus, dark and privacy mode, shortcuts |
-| `router.js` | Block, button and row addresses, history steps |
+| `router.js` | Block, button and row addresses, filters in the `#hash`, history steps |
 | `page-nav.js` | Hub tiles, breadcrumb and wide-screen sidebar |
 | `section-page.js` | Section stubs only: rebuilds `index.html` and shows one group |
 
@@ -120,7 +120,7 @@ Every folder and file in the repository, one line each.
 | `track-travel.js` | Travel block |
 | `track-travel-chart.js` | Travel charts and the world map |
 | `track-application.js` | Applications cards |
-| `track-leetcode.js` | LeetCode block: solves, progress, heatmap, roadmap, Cheat Sheet |
+| `track-leetcode.js` | LeetCode block: solves, progress, heatmap, roadmap, Problems table and filter, Cheat Sheet |
 | `track-leetcode-roadmap.js` | NeetCode 250 list, videos and roadmap graph (data only) |
 | `track-leetcode-cheatsheet.js` | Cheat Sheet Python constructs (data only) |
 | `track-contact.js` | Contacts block |

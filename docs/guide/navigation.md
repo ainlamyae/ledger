@@ -96,6 +96,7 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 | Bulk Edit | `/finance/transaction/bulk-edit/` |
 
 - **Row names:** a row uses its label or date; repeats get `-2`, `-3`… in sheet order.
+- **Filters in the address:** LeetCode's Problems filter follows a `#` (`/track/leetcode/#type=trees`), so a reload keeps it; changing it adds no Back step.
 - **Reloading a form address** opens straight onto that form once data loads; signed out, it waits for sign-in.
 - **Running locally:** row addresses need `scripts/serve.py` (see [Getting started](../development/getting-started.md)).
 - **Full list:** [Site map](../reference/site-map.md).

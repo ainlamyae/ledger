@@ -23,12 +23,12 @@ The Track section logs everything outside health and money: LeetCode practice, w
   - **Video time:** hours watched of all 250 problems' videos (a solve's Duration, else its video's), and hours to watch.
   - **Time:** days since the first solve and days ahead at your recent pace, with the finish date.
 - **Daily Progress:** a heatmap of 7 day rows (Monday first) by weeks, from the first solve to today.
-  - **Shade:** by that day's video minutes; hover reads `2026-08-23: 11 solves · 245 min`.
+  - **Shade:** by that day's video minutes; hover reads `26-08-23: 11 solves · 4:05`.
 - **Roadmap:** NeetCode's roadmap graph, one node per category with `9/13 (1:53/2:45)` (problems solved, then video time watched, in hours:minutes) and a progress bar.
   - **Summary line:** `Solved 45/250 (8:10/57:58) · Easy …`, then Medium and Hard, in the nodes' format.
-  - **Rims:** green when a category is finished, blue on the one that's open.
-- **Category cards:** one table per category (`9/13 (1:53/2:45)`, as its roadmap node), one open at a time, all closed on load.
-  - **Columns:** ✅ once solved, else its count among the unsolved (1, 2, …), Solved (first date, `×2` when solved again), Problem, Difficulty, Duration, then the row's buttons.
+  - **Rims:** green when a category is finished, blue on the one Problems is filtered to.
+- **Problems:** all 250 in one table, with the filtered rows' count above it (`9/13 (1:53/2:45)`, as a roadmap node).
+  - **Columns:** ✅ once solved, else its count among the unsolved (1, 2, …), Solved (first date, `×2` when solved again), Problem, Type (its roadmap category), Difficulty, Duration (`0:07`), then the row's buttons.
 - **Cheat Sheet:** every Python construct the 250 solutions use, by topic from basic to advanced.
 - **Badge:** a number on the tile, the solves today still owes to match the last 7 days' average.
 
@@ -38,7 +38,8 @@ The Track section logs everything outside health and money: LeetCode practice, w
   - **A row's 📝** opens the form prefilled from that problem.
 - **Row buttons:** 🎥 YouTube video, 📄 NeetCode page, 🔗 LeetCode problem; these work signed out.
   - **✏️ / 🗑️** on a solved row edit or delete its latest solve.
-- **Roadmap node:** click to open that category's card.
+- **Problems filter:** by type, difficulty and solved or unsolved; the address keeps it (`/track/leetcode/#type=trees&difficulty=easy&status=solved`), so a reload or shared link shows the same rows.
+- **Roadmap node:** click to filter Problems to that category.
 - **🖨️ Print Cheat Sheet:** prints only the cheat sheet, fitted to one Letter page.
 
 ### Rules & calculations

@@ -209,7 +209,7 @@ function randomState() {
 // screens, consent only the first time. Returns false if it couldn't leave.
 function redirectForToken({ silent }) {
   const state = randomState();
-  const pending = { state, returnTo: location.href.split('#')[0], silent, startedAt: Date.now() };
+  const pending = { state, returnTo: location.href, silent, startedAt: Date.now() };
   // Without the record the answer can't be checked, so it would be thrown away.
   if (!writeStoredJson(sessionStorage, REDIRECT_PENDING_KEY, pending)) return false;
 
@@ -275,7 +275,7 @@ function consumeRedirectResponse() {
   } catch {
     // Unreadable: stay on the app root.
   }
-  if (target && target.origin === location.origin && target.href !== location.href) {
+  if (target && target.origin === location.origin && target.href.split('#')[0] !== location.href.split('#')[0]) {
     leavingPage = true;
     location.replace(target.href);
   }

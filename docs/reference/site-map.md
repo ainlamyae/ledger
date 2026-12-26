@@ -100,6 +100,7 @@ Every address in Ledger, with the breadcrumb step that names it.
 |---|---|---|---|
 | Track | Section | `/track/` | Menu |
 | LeetCode | Page | `/track/leetcode/` | Tile |
+| LeetCode, filtered | Page | `/track/leetcode/#type=<type>&difficulty=<difficulty>&status=<status>` | Problems filter or roadmap node; each part optional |
 | Log | Form | `/track/leetcode/log/` | 📝 |
 | `<date>-<problem>` | Row | `/track/leetcode/<row>/` | Row ✏️ |
 | Work Time | Page | `/track/work-time/` | Tile |

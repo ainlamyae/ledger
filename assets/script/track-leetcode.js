@@ -40,7 +40,6 @@ let leetcodeSheetId = null;
 let editingLeetcodeRow = null;
 let leetcodeListenersAttached = false;
 let editLeetcodeLog = null;
-let openLeetcodeCategory = null; // one at a time; all closed on load
 
 const leetcodeField = (key) => document.getElementById(`leetcode-${key}`);
 
@@ -73,6 +72,7 @@ async function initLeetcode() {
       option.value = p.name;
       options.appendChild(option);
     });
+    setupLeetcodeFilters();
     renderLeetcodeCheatsheet();
   }
   await refreshLeetcode();
@@ -186,13 +186,7 @@ function renderLeetcode() {
   renderLeetcodeProgress(solves);
   renderLeetcodeHeatmap();
   checkLeetcodeBadge();
-  renderLeetcodeRoadmap(solves);
-
-  const container = document.getElementById('leetcode-list');
-  container.innerHTML = '';
-  NEETCODE_BY_CATEGORY.forEach((problems, category) => {
-    container.appendChild(buildLeetcodeCategory(category, problems, solves));
-  });
+  renderLeetcodeFiltered();
 }
 
 // A red badge of the solves today still owes: the last 7 days' average (rounded up)
@@ -224,7 +218,7 @@ const leetcodeMinutes = (p, solves) => solves.get(p.slug)?.at(-1).minutes || p.m
 const sumLeetcodeMinutes = (problems, solves) => problems.reduce((sum, p) => sum + leetcodeMinutes(p, solves), 0);
 const formatLeetcodeHours = (m) => `${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, '0')}`;
 
-// "solved/total (time watched/total time)", on the summary line, roadmap nodes and category cards.
+// "solved/total (time watched/total time)", on the summary line, roadmap nodes and Problems card.
 function leetcodeCount(problems, solves) {
   const solved = problems.filter((p) => solves.has(p.slug));
   const [watched, total] = [solved, problems].map((list) => formatLeetcodeHours(sumLeetcodeMinutes(list, solves)));
@@ -321,7 +315,7 @@ function renderLeetcodeHeatmap() {
       if (pct >= 50) cell.style.color = '#fff';
       cell.textContent = String(count);
     }
-    cell.title = `${shortYearDate(iso)}: ${count} solve${count === 1 ? '' : 's'} · ${minutes} min`;
+    cell.title = `${shortYearDate(iso)}: ${count} solve${count === 1 ? '' : 's'} · ${formatLeetcodeHours(minutes)}`;
     grid.appendChild(cell);
     // A month's name over the first week it starts in.
     if (d.getDate() <= 7 && d.getDay() === 1) {
@@ -338,13 +332,14 @@ function renderLeetcodeHeatmap() {
 }
 
 // NeetCode's roadmap at its own positions (y squeezed to fit), a node per
-// category with its count, video time and progress bar; a click opens its card below.
+// category with its count, video time and progress bar; a click filters Problems to it.
 const ROADMAP_NODE = { w: 210, wLong: 254, h: 66, ySquash: 0.55 };
 // The viewBox padding, node corner radius and progress bar's inset, offset and height.
 const ROADMAP_LAYOUT = { pad: 10, rx: 12, barInset: 32, barY: 21, barH: 5 };
 const roadmapNodeWidth = (name) => (name.length > 21 ? ROADMAP_NODE.wLong : ROADMAP_NODE.w);
 
 function renderLeetcodeRoadmap(solves) {
+  const { type } = leetcodeFilter();
   const svg = document.getElementById('leetcode-roadmap');
   const ns = 'http://www.w3.org/2000/svg';
   const make = (tag, attrs, parent) => {
@@ -383,7 +378,7 @@ function renderLeetcodeRoadmap(solves) {
     const label = `${name}: ${count}`;
     const node = make('g', {
       tabindex: '0', role: 'button', 'aria-label': label,
-      class: [done === problems.length ? 'done' : '', openLeetcodeCategory === name ? 'open' : ''].join(' ').trim(),
+      class: [done === problems.length ? 'done' : '', type === name ? 'open' : ''].join(' ').trim(),
     }, svg);
     make('title', {}, node).textContent = label;
     make('rect', { class: 'roadmap-box', x: x - w / 2, y: y - h / 2, width: w, height: h, rx }, node);
@@ -394,66 +389,63 @@ function renderLeetcodeRoadmap(solves) {
     make('rect', { class: 'roadmap-track', x: bar.x, y: bar.y, width: barW, height: bar.height, rx: bar.rx }, node);
     if (done) make('rect', { class: 'roadmap-fill', x: bar.x, y: bar.y, width: (barW * done) / problems.length, height: bar.height, rx: bar.rx }, node);
     const open = () => {
-      openLeetcodeCategory = name;
-      renderLeetcode();
-      document.querySelector(`#leetcode-list .app-card[data-category="${CSS.escape(name)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setLeetcodeFilter({ type: name });
+      leetcodeField('problems-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     node.addEventListener('click', open);
     onLeetcodeActivate(node, open);
   });
 }
 
-// The Application card, one per category, holding its problems' table.
-function buildLeetcodeCategory(category, problems, solves) {
-  const card = document.createElement('div');
-  card.className = 'app-card leetcode-category';
-  card.dataset.category = category;
-  if (openLeetcodeCategory !== category) card.classList.add('collapsed');
+// The Problems filter, kept in the address: #type=trees&difficulty=easy&status=solved.
+const LEETCODE_FILTERS = {
+  type: { all: 'All Types', options: [...NEETCODE_BY_CATEGORY.keys()] },
+  difficulty: { all: 'All Difficulties', options: ['Easy', 'Medium', 'Hard'] },
+  status: { all: 'Solved & Unsolved', options: ['Solved', 'Unsolved'] },
+};
 
-  const header = document.createElement('div');
-  header.className = 'app-card-header';
-  header.setAttribute('role', 'button');
-  header.setAttribute('tabindex', '0');
-  header.setAttribute('aria-expanded', String(!card.classList.contains('collapsed')));
-  const icon = document.createElement('span');
-  icon.className = 'panel-toggle-icon app-card-toggle-icon';
-  icon.textContent = '▾';
-  const title = document.createElement('div');
-  title.className = 'app-card-title';
-  const name = document.createElement('strong');
-  name.textContent = category;
-  const meta = document.createElement('span');
-  meta.className = 'app-card-meta';
-  meta.textContent = leetcodeCount(problems, solves);
-  title.append(name, meta);
-  header.append(icon, title);
+// Key -> chosen option, '' for all or an unknown value.
+function leetcodeFilter() {
+  const params = new URLSearchParams(routeHash('leetcode').slice(1));
+  return Object.fromEntries(Object.entries(LEETCODE_FILTERS)
+    .map(([key, { options }]) => [key, options.find((o) => routeSlug(o) === params.get(key)) || '']));
+}
 
-  // Opening one closes the others.
-  const toggle = () => {
-    const expanded = card.classList.contains('collapsed');
-    card.parentElement.querySelectorAll('.app-card').forEach((other) => {
-      other.classList.add('collapsed');
-      other.querySelector('.app-card-header').setAttribute('aria-expanded', 'false');
-    });
-    card.classList.toggle('collapsed', !expanded);
-    header.setAttribute('aria-expanded', String(expanded));
-    openLeetcodeCategory = expanded ? category : null;
-    renderLeetcodeRoadmap(leetcodeSolves());
-  };
-  header.addEventListener('click', () => {
-    if (window.getSelection().toString()) return;
-    toggle();
+function setLeetcodeFilter(changes) {
+  const params = new URLSearchParams();
+  Object.entries({ ...leetcodeFilter(), ...changes }).forEach(([key, value]) => { if (value) params.set(key, routeSlug(value)); });
+  setRouteHash('leetcode', params.toString());
+  renderLeetcodeFiltered();
+}
+
+function setupLeetcodeFilters() {
+  Object.entries(LEETCODE_FILTERS).forEach(([key, { all, options }]) => {
+    const select = leetcodeField(`${key}-filter`);
+    appendOption(select, '', all);
+    options.forEach((o) => appendOption(select, o, o));
+    select.addEventListener('change', () => setLeetcodeFilter({ [key]: select.value }));
   });
-  onLeetcodeActivate(header, toggle);
+  registerPageShow('leetcode', renderLeetcodeFiltered);
+}
 
-  const body = document.createElement('div');
-  body.className = 'app-card-body';
-  const scroller = document.createElement('div');
-  scroller.className = 'table-responsive';
-  const table = document.createElement('table');
-  table.className = 'table-compact';
-  table.innerHTML = '<thead><tr><th></th><th>Solved</th><th>Problem</th><th>Difficulty</th><th>Duration</th><th></th></tr></thead>';
-  const tbody = document.createElement('tbody');
+// What follows the filter: the roadmap's blue rim and the Problems table.
+function renderLeetcodeFiltered() {
+  const solves = leetcodeSolves();
+  renderLeetcodeRoadmap(solves);
+  renderLeetcodeProblems(solves);
+}
+
+function renderLeetcodeProblems(solves) {
+  const filter = leetcodeFilter();
+  Object.entries(filter).forEach(([key, value]) => { leetcodeField(`${key}-filter`).value = value; });
+  const difficulty = (p) => solves.get(p.slug)?.at(-1).difficulty || p.difficulty;
+  const problems = NEETCODE_250.filter((p) => (!filter.type || p.category === filter.type)
+    && (!filter.difficulty || difficulty(p) === filter.difficulty)
+    && (!filter.status || solves.has(p.slug) === (filter.status === 'Solved')));
+  leetcodeField('problems-count').textContent = leetcodeCount(problems, solves);
+
+  const tbody = leetcodeField('problems-body');
+  tbody.innerHTML = '';
   const today = isoFromDate(new Date());
   let left = 0;
   problems.forEach((p) => {
@@ -485,16 +477,11 @@ function buildLeetcodeCategory(category, problems, solves) {
     tr.append(
       // ✅ once solved, else its count among those left (1, 2, …).
       makeCell(logs.length ? '✅' : String(++left)), makeCell(solvedText, logs.map((l) => shortYearDate(l.date)).join(', ') + (notes ? ` — ${notes}` : '')),
-      makeCell(p.name), makeCell(latest?.difficulty || p.difficulty),
-      makeCell(`${latest?.minutes || p.minutes} min`), actions,
+      makeCell(p.name), makeCell(p.category), makeCell(difficulty(p)),
+      makeCell(formatLeetcodeHours(leetcodeMinutes(p, solves))), actions,
     );
     tbody.appendChild(tr);
   });
-  table.appendChild(tbody);
-  scroller.appendChild(table);
-  body.appendChild(scroller);
-  card.append(header, body);
-  return card;
 }
 
 // --- Log form ---------------------------------------------------------------
@@ -561,7 +548,6 @@ async function submitLeetcodeForm() {
       notes: leetcodeField('notes').value.trim(),
     };
     const savedRow = await writeLeetcodeLog(log, editingLeetcodeRow);
-    openLeetcodeCategory = problem.category;
     await refreshLeetcode();
     const saved = allLeetcodeLogs.find((l) => l.row === savedRow);
     if (saved) {

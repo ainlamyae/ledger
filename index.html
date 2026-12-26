@@ -1956,7 +1956,7 @@
                 </div>
             </div>
 
-            <!-- Daily Progress, Roadmap, then the category cards. -->
+            <!-- Daily Progress, Roadmap, then the filtered Problems table. -->
             <div class="donut-grid health-metrics-grid">
                 <div class="card">
                     <h3>Daily Progress</h3>
@@ -1976,7 +1976,21 @@
                     </div>
                 </div>
 
-                <div id="leetcode-list"></div>
+                <div class="card" id="leetcode-problems-card">
+                    <h3>Problems</h3>
+                    <div class="filters">
+                        <select id="leetcode-type-filter" aria-label="Type"></select>
+                        <select id="leetcode-difficulty-filter" aria-label="Difficulty"></select>
+                        <select id="leetcode-status-filter" aria-label="Status"></select>
+                    </div>
+                    <p id="leetcode-problems-count" class="app-card-meta"></p>
+                    <div class="table-responsive">
+                        <table class="table-compact">
+                            <thead><tr><th></th><th>Solved</th><th>Problem</th><th>Type</th><th>Difficulty</th><th>Duration</th><th></th></tr></thead>
+                            <tbody id="leetcode-problems-body"></tbody>
+                        </table>
+                    </div>
+                </div>
 
                 <!-- Python cheatsheet, two columns (track-leetcode-cheatsheet.js). -->
                 <div class="card" id="leetcode-cheatsheet-card">

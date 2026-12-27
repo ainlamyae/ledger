@@ -1117,7 +1117,8 @@ td:has(.btn) {
 #transactions-table tr.tx-receipt-start td,
 .recurring-table tr.recurring-stack-start td,
 #work-time-table tr.work-time-group-start td,
-#leetcode-cheatsheet tr.leetcode-cheatsheet-start th {
+#leetcode-cheatsheet tr.leetcode-cheatsheet-start th,
+#leetcode-problems-body tr.leetcode-category-start td {
     border-top: 1px solid var(--color-border);
 }
 

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **3.56.0** | feat(leetcode): replace category cards with a filterable problems table |
+| (this commit) | **3.57.0** | feat(leetcode): separate categories in the problems table with a line |
+| `823d8d3` | **3.56.0** | feat(leetcode): replace category cards with a filterable problems table |
 | `0f55c94` | **3.55.0** | feat(leetcode): show watched and total video time beside solved counts |
 | `e26bce3` | **3.54.0** | feat(nutrition): list unsaved logged foods, swap by calories and show Eaten |
 | `8c8b964` | 3.53.3 | fix(physique): keep button emoji visible and soften the shortfall warning |

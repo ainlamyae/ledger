@@ -448,11 +448,12 @@ function renderLeetcodeProblems(solves) {
   tbody.innerHTML = '';
   const today = isoFromDate(new Date());
   let left = 0;
-  problems.forEach((p) => {
+  problems.forEach((p, i) => {
     const logs = solves.get(p.slug) || [];
     const latest = logs.at(-1);
     const tr = document.createElement('tr');
     if (latest?.date === today) tr.className = 'today-row';
+    if (i > 0 && p.category !== problems[i - 1].category) tr.classList.add('leetcode-category-start');
     const notes = logs.map((l) => l.notes).filter(Boolean).join(' · ');
     const solvedText = logs.length ? `${shortYearDate(logs[0].date)}${logs.length > 1 ? ` ×${logs.length}` : ''}` : '';
     const actions = document.createElement('td');

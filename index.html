@@ -1094,6 +1094,8 @@
                 <h2>Settings</h2>
                 <button type="button" id="export-transactions-btn" class="btn panel-header-btn" title="Download every transaction as CSV">Export Transactions</button>
                 <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add">➕</button>
+                <button type="button" id="setting-reset-btn" class="btn btn-icon panel-header-btn" data-no-auth="1" title="Reset" aria-label="Reset" hidden>♻️</button>
+                <button type="button" id="setting-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
             </div>
 
             <div class="panel-section card">
@@ -1106,6 +1108,9 @@
                     <button type="button" class="btn" data-route="display" data-route-view aria-pressed="false">Display</button>
                     <button type="button" class="btn" data-route="all" data-route-view aria-pressed="false">All</button>
                 </div>
+                <!-- AI & Keys: a box per setting instead of the table. -->
+                <div id="setting-ai" hidden></div>
+                <p id="setting-ai-status" class="status" hidden></p>
                 <div class="table-responsive">
                     <table id="settings-table" class="table-compact">
                         <thead>

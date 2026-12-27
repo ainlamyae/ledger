@@ -172,7 +172,7 @@ The Finance section tracks money: summary cards, charts, transactions, accounts,
 | Account | Account Name, Institution, Type, Balance, Market Value, Payment Day; D1 is Net Worth |
 | Statement | Monthly income, expenditure and net worth (sheet formulas) |
 | Breakdown | Category, Type, then the four period totals (sheet formulas) |
-| Setting | `TAX_RATE_PCT`, `FINANCIAL_INSIGHT_LAST_RESULT`, `FINANCIAL_INSIGHT_LAST_GENERATED_AT` |
+| Setting | `TAX_RATE_PCT`, `INSIGHT_FINANCE_JSON` |
 
 - **Columns in full:** see the [data model](../../reference/data-model.md).
 

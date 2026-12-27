@@ -29,10 +29,10 @@ function aiProvider() {
 function aiModel(provider, role) {
   const raw = getSettingString(provider.modelsSetting, null);
   const example = `{"text": "<model id>"}`;
-  if (!raw) throw new Error(`Add a ${provider.modelsSetting} setting first, e.g. ${example}.`);
+  if (!raw) throw new Error(`Add your ${provider.name} model in Settings → AI & Keys first.`);
   let models;
   try { models = JSON.parse(raw); } catch { throw new Error(`${provider.modelsSetting} isn't valid JSON, e.g. ${example}.`); }
-  if (!models?.[role]) throw new Error(`${provider.modelsSetting} has no "${role}" model, e.g. ${example}.`);
+  if (!models?.[role]) throw new Error(`${provider.modelsSetting} has no "${role}" model: add it in Settings → AI & Keys.`);
   return models[role];
 }
 
@@ -40,7 +40,7 @@ function aiModel(provider, role) {
 async function aiChat(role, body) {
   const provider = aiProvider();
   const apiKey = getSettingString(provider.keySetting, null);
-  if (!apiKey) throw new Error(`Add a ${provider.keySetting} setting first (Settings panel).`);
+  if (!apiKey) throw new Error(`Add your ${provider.name} API key in Settings → AI & Keys first.`);
   const model = aiModel(provider, role);
 
   const res = await fetch(provider.url, {

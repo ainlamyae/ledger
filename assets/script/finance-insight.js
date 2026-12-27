@@ -230,15 +230,13 @@ async function runFinancialInsightGeneration() {
     controls: [textarea],
     analyzing: 'Analyzing…',
     prompts: () => [FINANCIAL_INSIGHT_SYSTEM_PROMPT, appendInsightQuestion(formatFinancialInsightPrompt(data), textarea.value)],
-    resultKey: 'FINANCIAL_INSIGHT_LAST_RESULT',
-    generatedAtKey: 'FINANCIAL_INSIGHT_LAST_GENERATED_AT',
+    settingKey: INSIGHT_FINANCE_KEY,
   });
 }
 
 function renderSavedFinancialInsight() {
-  renderSavedInsightBody(FINANCIAL_INSIGHT_PAGE,
-    getSettingString('FINANCIAL_INSIGHT_LAST_RESULT', null),
-    getSettingString('FINANCIAL_INSIGHT_LAST_GENERATED_AT', null));
+  const saved = savedInsight(currentSettings);
+  renderSavedInsightBody(FINANCIAL_INSIGHT_PAGE, saved.LAST_RESULT, saved.LAST_GENERATED_AT);
 }
 
 // --- The page: tiles, preview, AI response ---
@@ -280,7 +278,7 @@ function appendInsightHint(container, text) {
 
 // Send to AI. `prompts` runs inside the try, so a formatting error
 // shows like an AI one.
-async function generateInsight(page, { controls, analyzing, prompts, resultKey, generatedAtKey }) {
+async function generateInsight(page, { controls, analyzing, prompts, settingKey }) {
   const body = document.getElementById(page.bodyId);
   const btn = document.getElementById(page.generateBtnId);
   const setControlsDisabled = (disabled) => [btn, ...controls].forEach((c) => { c.disabled = disabled; });
@@ -300,8 +298,7 @@ async function generateInsight(page, { controls, analyzing, prompts, resultKey, 
     const generatedAt = localTimestamp(new Date());
     try {
       await saveSettingValues({
-        [resultKey]: text,
-        [generatedAtKey]: generatedAt,
+        [settingKey]: JSON.stringify({ LAST_GENERATED_AT: generatedAt, LAST_RESULT: text }),
       });
       renderInsightGeneratedAt(page, generatedAt);
       renderInsightAgeBadges();
@@ -335,7 +332,7 @@ function placeInsightAgeBadge(btn, stamp) {
 }
 
 function renderInsightAgeBadges() {
-  placeInsightAgeBadge(document.getElementById('financial-insight-load-btn'), getSettingString('FINANCIAL_INSIGHT_LAST_GENERATED_AT', null));
+  placeInsightAgeBadge(document.getElementById('financial-insight-load-btn'), savedInsight(currentSettings).LAST_GENERATED_AT);
 }
 
 function renderInsightGeneratedAt(page, timestamp) {

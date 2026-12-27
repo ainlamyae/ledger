@@ -765,6 +765,21 @@ kbd {
     gap: var(--space-s);
 }
 
+/* The cards' left edge and width, shared by the page, a form page and the bottom
+   bars. Centred; an open sidebar's room moves them only when they would meet it. */
+body {
+    --page-gutter: var(--space-xxl);
+    --side-nav-room: 0px;
+    --content-left: calc(max(var(--side-nav-room), (100% - 1000px) / 2) + var(--page-gutter));
+    --content-width: calc(min(1000px, 100% - var(--side-nav-room)) - 2 * var(--page-gutter));
+}
+
+@media (max-width: 1179px) {
+    body {
+        --page-gutter: var(--space-l);
+    }
+}
+
 .container {
     flex: 1;
     width: 100%;
@@ -3210,9 +3225,14 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         padding: 0 var(--space-s) var(--space-s);
     }
 
+    /* 13rem and a gap, less the page's own gutter. */
+    html:not([data-side-nav="closed"]) body.with-side-nav {
+        --side-nav-room: 12rem;
+    }
+
     body.with-side-nav .container {
-        margin-left: 14rem;
-        margin-right: auto;
+        width: calc(100% - var(--side-nav-room));
+        margin-left: max(var(--side-nav-room), (100% - 1000px) / 2);
     }
 
     .side-nav a {
@@ -3306,14 +3326,10 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         height: 1.25rem;
     }
 
-    /* Closed: the page centres; the toggle shows the logo until hovered. */
+    /* Closed: the toggle shows the logo until hovered. */
     html[data-side-nav="closed"] .side-nav {
         transform: translateX(-100%);
         visibility: hidden;
-    }
-
-    html[data-side-nav="closed"] body.with-side-nav .container {
-        margin-left: auto;
     }
 
     html[data-side-nav="closed"] header h1 {
@@ -3347,17 +3363,6 @@ html.section-pages .panel.page-active .panel-toggle-icon {
     /* The page clears the tab bar. */
     .container {
         padding-bottom: calc(var(--space-xxl) + var(--bottom-bar-height));
-    }
-
-    /* The bottom bars and avatar start right of an open sidebar. */
-    html:not([data-side-nav="closed"]) body.with-side-nav .nav,
-    html:not([data-side-nav="closed"])[data-action-bar] body.with-side-nav .action-bar,
-    html:not([data-side-nav="closed"])[data-action-bar] body.with-side-nav .app-form .modal-actions.action-bar {
-        left: calc(13rem + var(--bottom-bar-inset));
-    }
-
-    html:not([data-side-nav="closed"]) body.with-side-nav .header-actions {
-        left: calc(13rem + var(--bottom-bar-inset) + var(--bottom-bar-edge));
     }
 }
 
@@ -3417,14 +3422,8 @@ html.section-pages[data-form-page] body.modal-open {
 
 @media (min-width: 1180px) {
     html.section-pages[data-form-page] body.with-side-nav .modal.form-page {
-        width: min(calc(1000px - 2 * var(--form-page-gutter)), calc(100% - 14rem - 2 * var(--form-page-gutter)));
-        margin-left: calc(14rem + var(--form-page-gutter));
-        margin-right: auto;
-    }
-
-    html.section-pages[data-form-page][data-side-nav="closed"] body.with-side-nav .modal.form-page {
-        width: min(calc(1000px - 2 * var(--form-page-gutter)), calc(100% - 2 * var(--form-page-gutter)));
-        margin-left: auto;
+        width: var(--content-width);
+        margin-left: var(--content-left);
     }
 
     /* Clear of the tab bar. */
@@ -3570,6 +3569,21 @@ html[data-action-bar] .action-bar,
 html[data-action-bar] .app-form .modal-actions.action-bar {
     --glass-bg: color-mix(in srgb, var(--color-surface) 40%, transparent);
     --glass-blur: blur(12px) saturate(180%);
+}
+
+/* Wider than a phone: the bars are as wide as the cards. */
+@media (min-width: 821px) {
+    .nav,
+    html[data-action-bar] .action-bar,
+    html[data-action-bar] .app-form .modal-actions.action-bar {
+        left: var(--content-left);
+        right: auto;
+        width: var(--content-width);
+    }
+
+    .header-actions {
+        left: calc(var(--content-left) + var(--bottom-bar-edge));
+    }
 }
 
 @media (prefers-reduced-transparency: reduce) {

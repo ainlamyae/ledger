@@ -1,4 +1,4 @@
-// Addresses <wrapper>/<block>/<button>/ (health/physique/log/), from index.html's
+// Addresses <wrapper>/<block>/<button>/ (finance/transaction/log/), from index.html's
 // data-route slugs; each is a real stub page (scripts/build_routes.py), so a reload
 // lands on the same block or form. A block or view (data-route-view) rewrites the
 // address; a form adds a history step, so Back closes it.
@@ -127,7 +127,7 @@ async function openRecordRoute(panel, slug, sub = null) {
   const steps = recordSteps(slug, slug, sub);
   pendingFormRoute = { panel, steps };
   // The modal observer runs later, so the step can still be filled in: `open` gives
-  // the row's label, or a { slug, label } for an alias (physique's "today").
+  // the row's label, or a { slug, label } for an alias.
   let opened = null;
   for (const open of opens) {
     opened = open(slug, sub);
@@ -180,7 +180,7 @@ function routedHeadingText(panel) {
     .trim();
 }
 
-// "Health — Physique — Log — Ledger": the same trail as the address.
+// "Finance — Transaction — Log — Ledger": the same trail as the address.
 function routeTitle(panel = null, steps = []) {
   const sectionId = routedSectionId(panel);
   const wrapper = document.querySelector(`#${sectionId} .panel-group-title`);
@@ -359,7 +359,6 @@ function holdPendingFormPage() {
   if (!initialFormRoute) return;
   const { panel, button, record, sub } = initialFormRoute;
   const steps = record ? recordSteps(record, record, sub) : [buttonStep(button)];
-  if (sub && !record) steps.push({ slug: sub, label: sub });
   showPendingFormPage(panel, steps);
 }
 
@@ -451,51 +450,10 @@ function routeFromLocation() {
   const [, blockSlug, buttonSlug, subSlug] = parts;
   const panel = solo || (blockSlug ? routedPanel(blockSlug) : null);
   const button = panel && buttonSlug ? panel.querySelector(`button[data-route="${buttonSlug}"]`) : null;
-  // Any other slug under a block is one of its rows, optionally with a view below it;
-  // under a form's button, one of that form's own pages (registerFormSubView).
+  // Any other slug under a block is one of its rows, optionally with a view below it.
   const record = panel && buttonSlug && !button ? decodeURIComponent(buttonSlug) : null;
-  const sub = (record || button) && subSlug ? decodeURIComponent(subSlug) : null;
+  const sub = record && subSlug ? decodeURIComponent(subSlug) : null;
   return { panel, button, record, sub };
-}
-
-// A form's own pages (…/activity/workouts/push-day/): `show(slug)` shows one, or the
-// top level for null, rewriting the address in place like a view.
-const formSubViews = new Map(); // button slug -> { show(subSlug | null), label(subSlug) }
-// The sub page a direct load asked for, taken by the form as it opens (takeInitialFormSub).
-let initialFormSub = null;
-
-function registerFormSubView(buttonSlug, show, label) {
-  formSubViews.set(buttonSlug, { show, label });
-}
-
-function takeInitialFormSub(buttonSlug) {
-  if (!initialFormSub || initialFormSub.button !== buttonSlug) return null;
-  const { sub } = initialFormSub;
-  initialFormSub = null;
-  return sub;
-}
-
-// A form's steps with one of its own pages under it.
-function formSubSteps(button, subSlug, label) {
-  return [{ ...buttonStep(button), view: true }, { slug: subSlug, label }];
-}
-
-// Called by the form once it shows a page of its own (or its top level, for null).
-function setFormSubView(subSlug, label) {
-  const top = routedForms.at(-1);
-  if (!top) return;
-  const base = { slug: top.steps[0].slug, label: top.steps[0].label };
-  const wasSub = top.steps[1]?.slug ?? null;
-  top.steps = subSlug ? [{ ...base, view: true }, { slug: subSlug, label }] : [base];
-  // Into a group is down, back to the list up (not while the form itself opens).
-  const card = top.modal.querySelector('.modal-card');
-  if (wasSub !== subSlug && card && !card.getAnimations().length) {
-    Motion.moveIn(card, !wasSub ? 'down' : !subSlug ? 'up' : 'sideways');
-  }
-  // Keeps the entry's own state (the form's depth), so Back still closes the form.
-  history.replaceState(history.state, '', routeUrl(top.panel, top.steps));
-  document.title = routeTitle(top.panel, top.steps);
-  updateFormCrumb(top.panel, top.steps);
 }
 
 // Called once loadDashboard (app.js) has finished: forms need their data first.
@@ -512,13 +470,7 @@ function routerDataLoaded() {
       if (!routedForms.length && !pendingFormRoute) abandonPendingFormPage();
     });
   } else {
-    // A form page's own page in the address (…/workouts/push-day/): the form opens straight
-    // onto it, and claims the entry the address is already on.
-    const view = sub && formSubViews.get(button.dataset.route);
-    if (view) initialFormSub = { button: button.dataset.route, sub };
     openRoutedForm(panel, button);
-    if (view && pendingFormRoute) pendingFormRoute.steps = formSubSteps(button, sub, view.label(sub) ?? sub);
-    initialFormSub = null;
   }
 }
 
@@ -610,7 +562,7 @@ function initRouter() {
   setRoute(panel);
   if (button) {
     // A view or a form gets a history step over the block's.
-    initialFormRoute = { panel, button, sub };
+    initialFormRoute = { panel, button };
     if (isRouteView(button)) {
       // The view's page now, not the block's tiles until the data loads.
       panel.dataset.insightMode = button.dataset.route;
@@ -618,8 +570,7 @@ function initRouter() {
       pushPageEntry(routeUrl(panel, steps));
       document.title = routeTitle(panel, steps);
     } else {
-      // The address stays on a form's own page (…/workouts/push-day/) while it loads.
-      const steps = sub ? formSubSteps(button, sub, PENDING_LABEL) : [buttonStep(button)];
+      const steps = [buttonStep(button)];
       setRoute(panel, steps, { push: true });
       showPendingFormPage(panel, steps);
     }

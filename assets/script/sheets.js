@@ -246,3 +246,10 @@ async function batchUpdate(requests) {
     resetSheetReads();
   }
 }
+
+// Column letter(s) for a 0-based index (0 -> A, 26 -> AA), for any tab.
+function sheetColumnLetter(i) {
+  let letters = '';
+  for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) letters = String.fromCharCode(65 + ((n - 1) % 26)) + letters;
+  return letters;
+}

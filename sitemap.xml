@@ -6,106 +6,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/health/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/activity/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/activity/add/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/activity/gym/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/activity/workouts/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/chart/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/insight/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/insight/activity/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/insight/food/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/insight/micronutrient/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/insight/pattern/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/insight/plan/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/insight/protein/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/insight/wellness/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/nutrition/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/nutrition/add/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/physique/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/physique/log/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/physique/micronutrients/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/health/tune/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://ainlamyae.github.io/ledger/finance/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -281,7 +181,7 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/setting/health/</loc>
+    <loc>https://ainlamyae.github.io/ledger/setting/general/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

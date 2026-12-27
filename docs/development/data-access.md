@@ -19,20 +19,20 @@ How Ledger reads and writes Google Sheets, stays under Google's quota, and what 
 - **Per page:** each page reads only the tabs it shows (see [Architecture](architecture.md)).
 - **Text cells:** read with `cellText()`, so digits Sheets stored as numbers ("711", "4165550100") still read as text.
 - **Dates and times:** normalised to `YYYY-MM-DD` and `HH:MM`, whatever format the column displays.
-- **Columns by header:** Physique, Nutrition and LeetCode find columns by header name; a missing header is added after the last used column.
+- **Columns by header:** LeetCode finds columns by header name; a missing header is added after the last used column.
 - **No row limits:** open ranges such as `A2:F` and `A1:ZZ`, so tables can grow and wide tabs read past column Z.
 - **Quoted ranges:** built with `sheetRange()` from `CONFIG.SHEETS`, so tab names with spaces work.
 
 ## Writing
 
-- **Text written `RAW`:** names, notes, payees, phone numbers and workout lines are stored exactly as typed (`=1+1`, `00123`, `1/2`, `TRUE`).
+- **Text written `RAW`:** names, notes, payees, and phone numbers are stored exactly as typed (`=1+1`, `00123`, `1/2`, `TRUE`).
 - **Mixed rows:** a row that must be `USER_ENTERED` for a date or formula writes each text cell through `sheetText()` instead.
-- **Own columns only:** Physique, Nutrition, LeetCode and Transaction edits write one cell per changed field, never the whole row.
+- **Own columns only:** LeetCode and Transaction edits write one cell per changed field, never the whole row.
 - **Formulas kept:** a Transaction Amount or Account cell typed as a formula keeps it unless that value is changed.
 - **Appends:** `appendValues` reads the tab and appends after the last row holding data, so a blank row inside a table can't misplace it.
 - **Sheet ids:** looked up on every load, so a spreadsheet switch can't send a delete to the wrong tab; id `0` is valid.
 - **New tabs:** `ensureSheetTab` creates `Watchlist`, `Trade`, `Analysis` or `LeetCode` once, even if two saves race.
-- **One request where possible:** multi-step writes (Breakdown add, Work Time edit, Nutrition headers) go as one `batchUpdate`.
+- **One request where possible:** multi-step writes (Breakdown add, Work Time edit) go as one `batchUpdate`.
 - **Failures are shown:** a failed write always reaches the user as a field error, toast or alert, naming the failed step.
 - **After a write:** only the affected tab is re-read and re-rendered; the page doesn't reload.
 - **Busy buttons:** the clicked button shows `…` (an emoji button grows instead) and ignores clicks until the write settles; Settings saves run one at a time.

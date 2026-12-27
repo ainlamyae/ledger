@@ -60,7 +60,7 @@
 
   // Same-rank sections, left to right: the nav's order, Settings (account menu) last.
   // Listed here because a section page has no nav yet when it's revealed.
-  const SECTION_ORDER = ['health', 'finance', 'track', 'setting'];
+  const SECTION_ORDER = ['finance', 'track', 'setting'];
 
   // ── 2. Stylesheet ─────────────────────────────────────────────────────────
 
@@ -88,8 +88,8 @@ body, .card, .modal-card, .side-nav-toggle, .account-avatar-btn { transition: va
 .nav a { transition: color .2s ${EASE}; }
 .switch { transition: background-color .25s ease; }
 .switch::before { transition: transform .25s ${EASE_BOUNCE}; }
-.body-mass-progress-meter-callout { transition: background .3s ${EASE}; }
-.body-mass-progress-meter-fill { transition: width .3s ${EASE}; }
+.progress-meter-callout { transition: background .3s ${EASE}; }
+.progress-meter-fill { transition: width .3s ${EASE}; }
 .side-nav { transition: transform .2s ease, visibility .2s; }
 
 /* Press: gives under the finger, springs back on release */
@@ -232,7 +232,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   const MOVE_WAIT_MAX_MS = 3000; // longest a building page holds both pages still
   const MOVE_CLEAR_FAILSAFE_MS = SWIPE_IN.duration * SIDEWAYS_MAX_SCALE + 4000;
 
-  // Address parts under the app root: ['health', 'physique'], [] for home.
+  // Address parts under the app root: ['finance', 'account'], [] for home.
   function addressParts(url) {
     const root = new URL('.', document.baseURI).pathname;
     const path = new URL(url, location.href).pathname;

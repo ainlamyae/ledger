@@ -1,5 +1,5 @@
-// Section pages as a hub and pages: /health/ shows its glance cards and one tile per
-// block, /health/physique/ that block alone under a breadcrumb. Moving between them
+// Section pages as a hub and pages: /finance/ shows its glance cards and one tile per
+// block, /finance/account/ that block alone under a breadcrumb. Moving between them
 // rewrites the address (router.js owns history). The home page keeps every section.
 // A wide screen gets a sidebar of every page; a phone the tab bar and tiles.
 
@@ -29,10 +29,6 @@ function setPageLink(el, section, panel) {
   el.dataset.route = panel.dataset.route;
 }
 
-function tileGrid(section) {
-  return document.querySelector(`#${section.id} > .card > .page-tiles`);
-}
-
 // A plain left click; a modified one (new tab, window) is left to the browser.
 function isPlainClick(event) {
   return !(event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0);
@@ -48,27 +44,13 @@ function onPageLinkClick(event, sectionId, panel) {
   else navigateSectionPage(panel);
 }
 
-// Quick-action tiles: on the section page each clicks its header button; from
-// home it goes to the form's address.
-const QUICK_ACTIONS = {
-  health: [
-    { key: 'today', label: 'Today', buttonId: 'today-physique-btn', href: () => `physique/${isoFromDate(new Date())}/` },
-    { key: 'workouts', label: 'Workouts', buttonId: 'activity-instruction-btn', href: () => 'activity/workouts/' },
-    { key: 'micronutrients', label: 'Micronutrients', buttonId: 'physique-micro-range-btn', href: () => 'physique/micronutrients/', kind: 'chart' },
-  ],
-};
-
-// A hub's tile order, by page route or quick action key; unlisted tiles go last.
+// A hub's tile order, by page route; unlisted tiles go last.
 const TILE_ORDER = {
-  health: ['chart', 'micronutrients', 'insight', 'nutrition', 'physique', 'activity', 'tune', 'today', 'workouts'],
   finance: ['chart', 'watchlist', 'insight', 'transaction', 'recurring', 'account', 'portfolio'],
 };
 
-// Tile colour (.page-tile[data-kind]); unlisted stay gray. Quick actions default to form.
+// Tile colour (.page-tile[data-kind]); unlisted stay gray.
 const TILE_KINDS = {
-  'health/chart': 'chart',
-  'health/insight': 'ai',
-  'health/tune': 'form',
   'finance/chart': 'chart',
   'finance/watchlist': 'chart',
   'finance/market': 'ai',
@@ -96,35 +78,20 @@ function createTile(className, label, setup) {
   return tile;
 }
 
-// A section's tiles and sidebar links alike: pages and quick actions, in TILE_ORDER.
+// A section's tiles and sidebar links alike, in TILE_ORDER.
 function sectionEntries(section) {
-  const pages = section.panels
-    .filter((panel) => pageHasTile(section, panel) && !panel.dataset.tileHost)
-    .map((panel) => ({ key: panel.dataset.route, label: routedHeadingText(panel), panel }));
-  const quick = (QUICK_ACTIONS[section.id] || []).map((action) => ({ key: action.key, label: action.label, action }));
   const order = TILE_ORDER[section.id] || [];
   const rank = (e) => (order.includes(e.key) ? order.indexOf(e.key) : order.length);
-  return [...pages, ...quick].sort((a, b) => rank(a) - rank(b));
+  return section.panels
+    .filter((panel) => pageHasTile(section, panel) && !panel.dataset.tileHost)
+    .map((panel) => ({ key: panel.dataset.route, label: routedHeadingText(panel), panel }))
+    .sort((a, b) => rank(a) - rank(b));
 }
 
 // Sets an entry's link attributes and click handling on `el`.
 function setEntryLink(el, section, entry) {
-  if (entry.panel) {
-    setPageLink(el, section, entry.panel);
-    el.addEventListener('click', (event) => onPageLinkClick(event, section.id, entry.panel));
-    return;
-  }
-  // A quick action clicks its header button on its own section page.
-  const source = document.getElementById(entry.action.buttonId);
-  el.dataset.quick = entry.key;
-  if (source?.title) el.title = source.title;
-  el.href = `${section.href}${entry.action.href()}`;
-  el.addEventListener('click', (event) => {
-    if (window.ledgerSectionPage?.section !== section.id || !source) return;
-    if (!isPlainClick(event)) return;
-    event.preventDefault();
-    source.click();
-  });
+  setPageLink(el, section, entry.panel);
+  el.addEventListener('click', (event) => onPageLinkClick(event, section.id, entry.panel));
 }
 
 function buildPageTiles(section) {
@@ -133,8 +100,8 @@ function buildPageTiles(section) {
   grid.className = 'page-tiles';
   grid.setAttribute('aria-label', `${section.label} pages`);
   sectionEntries(section).forEach((entry) => {
-    const tile = createTile(entry.panel ? 'page-tile' : 'page-tile quick-tile', entry.label, (el) => {
-      const kind = entry.panel ? TILE_KINDS[`${section.id}/${entry.key}`] : (entry.action.kind || 'form');
+    const tile = createTile('page-tile', entry.label, (el) => {
+      const kind = TILE_KINDS[`${section.id}/${entry.key}`];
       if (kind) el.dataset.kind = kind;
     });
     setEntryLink(tile, section, entry);
@@ -158,8 +125,6 @@ function buildPageTiles(section) {
   heading.textContent = section.label;
   card.append(heading, grid);
   group.insertBefore(card, section.panels[0] || null);
-  // Cards marked data-under-tiles (Health's Progress) sit right under it.
-  [...group.querySelectorAll(':scope > [data-under-tiles]')].reverse().forEach((el) => card.after(el));
   renderPageBadges();
 }
 
@@ -213,7 +178,7 @@ function renderPageBadges() {
   else crumb.querySelector(':scope > .page-badge')?.remove();
 }
 
-// "Ledger / Health / Physique": every level above the current one links back.
+// "Ledger / Finance / Account": every level above the current one links back.
 function createCrumb(className, id = null) {
   const crumb = document.createElement('nav');
   if (id) crumb.id = id;
@@ -409,7 +374,7 @@ function formCrumbLink(text, href, onClick) {
   return a;
 }
 
-// "Ledger / Health / Physique / Log" over a form page; its links close the form.
+// "Ledger / Finance / Transaction / Log" over a form page; its links close the form.
 function updateFormCrumb(panel, steps) {
   const crumb = document.getElementById('form-crumb');
   const section = navSection(window.ledgerSectionPage?.section);
@@ -424,11 +389,7 @@ function updateFormCrumb(panel, steps) {
   steps.forEach((step, i) => {
     if (i < steps.length - 1 && panel) {
       const href = `${blockHref}${steps.slice(0, i + 1).map((s) => `${s.slug}/`).join('')}`;
-      // A form's own top level (Workouts) goes back to it in place.
-      const onClick = step.view
-        ? () => formSubViews.get(step.slug)?.show(null)
-        : () => openFormStep(panel, step);
-      crumb.append(crumbSeparator(), formCrumbLink(step.label, href, onClick));
+      crumb.append(crumbSeparator(), formCrumbLink(step.label, href, () => openFormStep(panel, step)));
       return;
     }
     const current = document.createElement('span');
@@ -440,7 +401,7 @@ function updateFormCrumb(panel, steps) {
 
 // --- One bottom bar, replacing the phone's tab bar. First match: an open form's
 // actions, an unlifted visible selection bar, page actions, header group.
-const SELECTION_BAR_IDS = ['physique-bulk-actions', 'nutrition-bulk-actions', 'tx-bulk-actions', 'contacts-bulk-actions'];
+const SELECTION_BAR_IDS = ['tx-bulk-actions', 'contacts-bulk-actions'];
 const SELECTION_BAR_SELECTOR = SELECTION_BAR_IDS.map((id) => `#${id}`).join(', ');
 const VISIBLE_SELECTION_BAR_SELECTOR = SELECTION_BAR_IDS.map((id) => `#${id}:not([hidden])`).join(', ');
 const HEADER_ACTIONS_SELECTOR = ':scope > .panel-header > .panel-header-actions';

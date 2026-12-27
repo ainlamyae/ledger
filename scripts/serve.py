@@ -1,6 +1,6 @@
 """Local server: python -m http.server, plus GitHub Pages' 404.html fallback.
 
-A row's Edit address (health/nutrition/<name>/) has no file of its own; Pages
+A row's Edit address (finance/watchlist/<symbol>/) has no file of its own; Pages
 answers it with 404.html, and so does this. Usage: python scripts/serve.py [port]
 """
 import http.server

@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <!-- What may load (docs/development/security.md). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/ https://api.groq.com https://openrouter.ai https://api.twelvedata.com https://www.alphavantage.co https://finnhub.io https://api.nal.usda.gov; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/ https://api.groq.com https://openrouter.ai https://api.twelvedata.com https://www.alphavantage.co https://finnhub.io; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>Ledger</title>
 
-<meta name="description" content="Ledger is a private, serverless personal life dashboard. Track health, finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
+<meta name="description" content="Ledger is a private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
 <meta name="author" content="ALI">
 <link rel="canonical" href="https://ainlamyae.github.io/ledger/">
 <meta name="theme-color" content="#0d2e4f">
@@ -19,14 +19,14 @@
 <meta property="og:url" content="https://ainlamyae.github.io/ledger/">
 <meta property="og:site_name" content="Ledger">
 <meta property="og:title" content="Ledger — Private Personal Life Dashboard">
-<meta property="og:description" content="Private, serverless personal life dashboard. Track health, finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
+<meta property="og:description" content="Private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
 <meta property="og:image" content="https://ainlamyae.github.io/ledger/assets/images/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ledger — Private Personal Life Dashboard">
-<meta name="twitter:description" content="Private, serverless personal life dashboard. Track health, finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
+<meta name="twitter:description" content="Private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
 <meta name="twitter:image" content="https://ainlamyae.github.io/ledger/assets/images/social-preview.png">
 
 <!-- Authorship for search engines; no version here. -->
@@ -36,7 +36,7 @@
     "@type": "WebApplication",
     "name": "Ledger",
     "url": "https://ainlamyae.github.io/ledger/",
-    "description": "Ledger is a private, serverless personal life dashboard. Track health, finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.",
+    "description": "Ledger is a private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Any (web browser)",
     "image": "https://ainlamyae.github.io/ledger/assets/images/social-preview.png",
@@ -68,9 +68,6 @@
         <!-- Home: the phone tab bar's first tab. -->
         <a href="." class="nav-home">
             <span class="nav-label">Ledger</span>
-        </a>
-        <a href="health/" data-section="health">
-            <span class="nav-label">Health</span>
         </a>
         <a href="finance/" data-section="finance">
             <span class="nav-label">Finance</span>
@@ -110,13 +107,13 @@
                     <a href="setting/" class="account-menu-item">Settings</a>
                     <label class="switch-row"><span>Dark mode</span><input type="checkbox" role="switch" id="theme-toggle" class="switch"></label>
                     <label class="switch-row" id="privacy-toggle-row"><span>Amounts</span><input type="checkbox" role="switch" id="privacy-toggle" class="switch"></label>
-                    <label class="switch-row" id="bulbs-toggle-row" title="The home page's Health and Finance glance cards"><span>Bulbs</span><input type="checkbox" role="switch" id="bulbs-toggle" class="switch"></label>
+                    <label class="switch-row" id="bulbs-toggle-row" title="The home page's Finance glance cards"><span>Bulbs</span><input type="checkbox" role="switch" id="bulbs-toggle" class="switch"></label>
                 </div>
 
                 <button id="rename-sheet-btn" class="account-menu-item">Rename Ledger file</button>
                 <button id="switch-sheet-btn" class="account-menu-item">Switch spreadsheet</button>
                 <button id="open-sheet-btn" class="account-menu-item">Open in Google Sheets</button>
-                <button id="notifications-btn" class="account-menu-item" hidden title="Let Chrome show Work Time, Car Service, Weigh and Recurring daily reminders">Enable notifications</button>
+                <button id="notifications-btn" class="account-menu-item" hidden title="Let Chrome show Work Time, Car Service and Recurring daily reminders">Enable notifications</button>
                 <button id="signout-btn" class="account-menu-item account-menu-item-divider">Sign out</button>
             </div>
         </div>
@@ -136,1154 +133,6 @@
 </div>
 
 <div id="dashboard" class="container">
-
-    <section id="health" class="panel-group">
-        <h2 class="panel-group-title"><a href="health/">Health</a></h2>
-
-        <div class="cards today-glance-cards">
-            <div class="card">
-                <h3>Status</h3>
-                <div class="widget-row"><span>m</span><span id="today-status-m-value">—</span></div>
-                <div class="widget-row"><span>BMI</span><span id="today-status-bmi-value">—</span></div>
-                <div class="widget-row widget-row-divider" title="Changed mass: the slope of the smoothed body-mass trend at the latest body-mass reading, the same Δm (Changed Mass) the Body Mass chart shows"><span>Δm</span><span id="today-status-changed-mass-value">—</span></div>
-                <div class="widget-row"><span>TEI</span><span id="today-status-intake-value">—</span></div>
-                <div class="widget-row"><span>TEF</span><span id="today-status-digestion-value">—</span></div>
-                <div class="widget-row"><span>AEE</span><span id="today-status-activity-value">—</span></div>
-                <div class="widget-row widget-row-divider"><span>SD</span><span id="today-status-deprivation-value">—</span></div>
-                <div class="widget-row widget-row-divider" id="today-status-bmr-row"><span id="today-status-bmr-label">BMR</span><span id="today-status-bmr-value">—</span></div>
-                <div class="widget-row widget-row-divider" title="Maintenance: BMR + AEE, the intake that would hold body mass still — today's AEE, then the desired AEE"><span>M</span><span id="today-status-maintenance-value">—</span></div>
-                <div class="widget-row"><span>D</span><span id="today-status-balance-value">—</span></div>
-                <div class="widget-row" title="Calculated change: today's energy balance D as fat mass (D / ρ), against the planned daily loss — not measured on the scale (that is Δm under BMI)"><span>Δm′</span><span id="today-status-deltam-value">—</span></div>
-                <div class="widget-row" title="Time to healthy mass: the plan's forecast days to m_des past the glycogen swing, and the date, as the Progress card shows"><span>ETA</span><span id="today-status-eta-value">—</span></div>
-            </div>
-            <div class="today-glance-stack">
-                <div class="card">
-                    <h3>Intake Macros</h3>
-                    <div class="widget-row"><span>Pro</span><span id="today-protein-value">—</span></div>
-                    <div class="widget-row"><span>DF</span><span id="today-fiber-value">—</span></div>
-                    <div class="widget-row"><span>Fat</span><span id="today-fat-value">—</span></div>
-                    <div class="widget-row"><span>Crb</span><span id="today-carb-value">—</span></div>
-                </div>                <div class="card">
-                    <h3>Physical Activity</h3>
-                    <div class="widget-row"><span>Cardio</span><span id="today-activity-cardio-value">—</span></div>
-                    <div class="widget-row"><span>NEAT</span><span id="today-activity-neat-value">—</span></div>
-                    <div class="widget-row"><span>Strength</span><span id="today-activity-strength-value">—</span></div>
-                </div>
-                <div class="card">
-                    <h3>Sleep</h3>
-                    <div class="widget-row"><span>Window</span><span id="today-sleep-window-value">—</span></div>
-                    <div class="widget-row"><span>Duration</span><span id="today-sleep-duration-value">—</span></div>
-                </div>
-            </div>
-            <div class="card body-mass-progress-meter" id="body-mass-progress-meter">
-                <h3>Progress</h3>
-                <div class="body-mass-progress-meter-track-wrap">
-                    <span class="body-mass-progress-meter-callout" id="body-mass-progress-meter-callout"></span>
-                    <div class="body-mass-progress-meter-track">
-                        <div class="body-mass-progress-meter-fill" id="body-mass-progress-meter-fill"></div>
-                    </div>
-                </div>
-                <div class="body-mass-progress-meter-stats">
-                    <span class="body-mass-progress-meter-stat">
-                        <span id="body-mass-progress-meter-done" class="body-mass-progress-meter-pct">—</span>
-                        <span id="body-mass-progress-meter-done-label" class="body-mass-progress-meter-stat-label">lost</span>
-                    </span>
-                    <span class="body-mass-progress-meter-stat">
-                        <span id="body-mass-progress-meter-remaining" class="body-mass-progress-meter-pct">—</span>
-                        <span id="body-mass-progress-meter-remaining-label" class="body-mass-progress-meter-stat-label">left</span>
-                        <span id="body-mass-progress-meter-healthy" class="body-mass-progress-meter-healthy"></span>
-                    </span>
-                </div>
-
-                <div class="body-mass-progress-meter time-progress-meter" id="time-progress-meter">
-                    <div class="body-mass-progress-meter-track">
-                        <div class="body-mass-progress-meter-fill" id="time-progress-meter-fill"></div>
-                    </div>
-                    <div class="body-mass-progress-meter-stats">
-                        <span class="body-mass-progress-meter-stat">
-                            <span id="time-progress-meter-elapsed" class="body-mass-progress-meter-pct">—</span>
-                            <span id="time-progress-meter-elapsed-label" class="body-mass-progress-meter-stat-label">elapsed</span>
-                        </span>
-                        <span class="body-mass-progress-meter-stat">
-                            <span id="time-progress-meter-remaining" class="body-mass-progress-meter-pct">—</span>
-                            <span id="time-progress-meter-remaining-label" class="body-mass-progress-meter-stat-label">ahead</span>
-                            <span id="time-progress-meter-eta" class="body-mass-progress-meter-healthy"></span>
-                        </span>
-                    </div>
-                </div>
-
-                <p id="body-mass-projection-eta" class="body-mass-eta"></p>
-            </div>
-        </div>
-
-        <!-- Moved under the Health tile by buildPageTiles. -->
-        <div class="card micro-gaps-card" data-under-tiles>
-            <h3>Micronutrient Gaps</h3>
-            <div id="today-micro-gaps" class="micro-gaps-rows"><div class="widget-row"><span>—</span></div></div>
-        </div>
-
-        <div class="panel" data-route="chart">
-            <div class="panel-header">
-                <h2>Chart</h2>
-                <button type="button" data-screenshot="health-chart" class="btn btn-icon panel-header-btn" title="Screenshot the whole page: save to the phone's gallery, or download on a laptop" aria-label="Screenshot">📤</button>
-            </div>
-
-            <!-- Market's range row; governs every chart below. -->
-            <div class="panel-section card">
-                <h3>Range</h3>
-                <div class="pagination panel-range" id="health-range"></div>
-            </div>
-
-            <div class="body-mass-projection-wrap">
-
-                <p id="body-mass-plateau-note" class="body-mass-plateau-note"></p>
-            </div>
-
-            <!-- LeetCode's heatmap, coloured by Calorie Balance. -->
-            <div class="body-mass-projection-wrap card health-heatmap-card">
-                <h3>Daily Progress</h3>
-                <div class="chart-box chart-box-flush health-heatmap-box">
-                    <div class="table-responsive" id="health-heatmap-scroll">
-                        <div class="leetcode-heatmap" id="health-heatmap"></div>
-                        <div class="leetcode-heatmap-months" id="health-heatmap-months"></div>
-                    </div>
-                </div>
-                <div class="donut-legend" id="health-heatmap-legend"></div>
-            </div>
-
-            <div class="body-mass-projection-wrap card">
-                <div class="body-mass-projection-header">
-                    <h3>Body Mass</h3>
-                </div>
-                <div class="chart-box chart-box-flush">
-                    <canvas id="health-body-mass-chart"></canvas>
-                </div>
-                <div class="donut-legend" id="health-body-mass-legend"></div>
-            </div>
-
-            <div class="body-mass-projection-wrap card">
-                <div class="body-mass-projection-header">
-                    <h3>Safe Pace</h3>
-                </div>
-                <div class="chart-box chart-box-flush">
-                    <canvas id="health-safe-pace-chart"></canvas>
-                </div>
-                <div class="donut-legend" id="health-safe-pace-legend"></div>
-            </div>
-
-            <div class="body-mass-projection-wrap card">
-                <div class="body-mass-projection-header">
-                    <h3>Calorie Balance</h3>
-                </div>
-                <div class="chart-box chart-box-flush">
-                    <canvas id="health-energy-balance-chart"></canvas>
-                </div>
-                <div class="donut-legend" id="health-energy-balance-legend"></div>
-            </div>
-
-            <div class="donut-grid health-metrics-grid">
-                <div class="card">
-                    <h3>Caloric Intake</h3>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="health-intake-chart"></canvas>
-                    </div>
-                    <div class="donut-legend" id="health-intake-legend"></div>
-                </div>
-
-                <div class="card">
-                    <h3>Protein Intake</h3>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="health-protein-chart"></canvas>
-                    </div>
-                    <div class="donut-legend" id="health-protein-legend"></div>
-                </div>
-
-                <div class="card">
-                    <h3>Dietary Fiber Intake</h3>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="health-fiber-chart"></canvas>
-                    </div>
-                    <div class="donut-legend" id="health-fiber-legend"></div>
-                </div>
-
-                <div class="card">
-                    <h3>Fat Intake</h3>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="health-fat-chart"></canvas>
-                    </div>
-                    <div class="donut-legend" id="health-fat-legend"></div>
-                </div>
-
-                <div class="card">
-                    <h3>Carbohydrate Intake</h3>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="health-carb-chart"></canvas>
-                    </div>
-                    <div class="donut-legend" id="health-carb-legend"></div>
-                </div>
-
-                <div class="card">
-                    <h3>Physical Activity</h3>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="health-activity-chart"></canvas>
-                    </div>
-                    <div class="donut-legend" id="health-activity-legend"></div>
-                </div>
-
-                <div class="card">
-                    <h3>Sleep</h3>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="health-sleep-chart"></canvas>
-                    </div>
-                    <div class="donut-legend" id="health-sleep-legend"></div>
-                </div>
-            </div>
-
-            <!-- The wrap makes its heading one of the set. -->
-            <div class="body-mass-projection-wrap card">
-                <h3>Protein Source Rotation</h3>
-
-                <div class="protein-rotation-charts">
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="protein-rotation-chart"></canvas>
-                    </div>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="protein-rotation-donut"></canvas>
-                    </div>
-                </div>
-
-                <div class="donut-legend" id="protein-rotation-legend"></div>
-                <div class="donut-legend" id="protein-rotation-ingredient-legend"></div>
-            </div>
-
-            <!-- Done vs. desired per Group, and the rotation donut. -->
-            <div class="body-mass-projection-wrap card">
-                <h3>Activity Rotation</h3>
-
-                <div class="protein-rotation-charts">
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="activity-rotation-chart"></canvas>
-                    </div>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="activity-rotation-donut"></canvas>
-                    </div>
-                </div>
-
-                <div class="donut-legend" id="activity-rotation-legend"></div>
-            </div>
-        </div>
-
-        <div class="panel" data-route="physique">
-            <div class="panel-header">
-                <h2>Physique</h2>
-                <button id="physique-micro-range-btn" data-route="micronutrients" class="btn btn-icon panel-header-btn" title="Real, measured nutrient totals over a range of days, from each day's pulled 🧬 Micronutrients" aria-label="Micronutrients">🧬</button>
-                <button id="today-physique-btn" class="btn btn-icon panel-header-btn" title="Open today's entry, or start one if today isn't logged yet" aria-label="Today">📍</button>
-                <button id="add-physique-btn" data-route="log" class="btn btn-icon panel-header-btn" title="Log a day's body mass, consumption and workout" aria-label="Log">📝</button>
-            </div>
-
-            <div class="panel-section card">
-                <h3>Log</h3>
-                <div class="filters">
-                    <input type="text" id="physique-search" placeholder="🔍 Search" title="Search date, consumption, breakdown, workout" aria-label="Search">
-                </div>
-                <div class="table-responsive">
-                    <table id="physique-table" class="table-compact">
-                        <thead>
-                            <tr>
-                                <th><input type="checkbox" id="physique-select-all" aria-label="Select all days on this page"></th>
-                                <th class="sortable" data-sort="date">Date</th>
-                                <th class="sortable" data-sort="bodyMass" title="Body Mass">m</th>
-                                <th title="Sleep — hours slept, wake time minus bedtime — open Edit to see the two clock times themselves">S</th>
-                                <th title="SD — Sleep Deprivation Effect (kcal) — how much a short night shrank this day's deficit, or grew its surplus. Needs a profile (Settings), a body mass and Calories In to compute">SD</th>
-                                <th class="sortable" data-sort="caloriesIn" title="TEI — Total Energy Intake (Calories In)">TEI</th>
-                                <th class="sortable" data-sort="proteinIn" title="Protein In">Pro</th>
-                                <th class="sortable" data-sort="fiber" title="Dietary Fiber (g) — from Calculate's own breakdown macros where available (🧬 Micronutrients pulled or typed on the Nutrition row)">DF</th>
-                                <th class="sortable" data-sort="fat" title="Fat (g) — from Calculate's own breakdown macros where available (🧬 Micronutrients pulled or typed on the Nutrition row)">Fat</th>
-                                <th class="sortable" data-sort="carbohydrate" title="Carbohydrate (g) — from Calculate's own breakdown macros where available (🧬 Micronutrients pulled or typed on the Nutrition row)">Crb</th>
-                                <th class="sortable" data-sort="tef" title="Estimated Thermic Effect of Food — from the day's own breakdown macros where available (🧬 Micronutrients pulled), otherwise not shown here (charts fall back to a flat % of intake)">TEF</th>
-                                <th class="sortable" data-sort="duration" title="Activity Duration">Dur</th>
-                                <th class="sortable" data-sort="caloriesOut" title="AEE — Activity Energy Expenditure (Calories Out)">AEE</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="physique-body"></tbody>
-                    </table>
-                </div>
-
-                <div class="pagination" id="physique-pagination"></div>
-            </div>
-
-            <div class="panel-actions" id="physique-bulk-actions" hidden>
-                <span id="physique-bulk-summary"></span>
-                <button id="physique-bulk-calc-btn" class="btn btn-icon" title="Calculate the selected days, and tidy their Consumption (combine duplicate lines, sort by calories, capitalize names)" aria-label="Calculate">🧮</button>
-                <button type="button" class="btn modal-close page-action-close" title="Clear selection" aria-label="Clear selection">❌</button>
-            </div>
-        </div>
-
-        <div class="panel" data-route="nutrition">
-            <div class="panel-header">
-                <h2>Nutrition</h2>
-                <button type="button" id="log-nutrition-btn" class="btn btn-icon panel-header-btn" title="Log the ticked ingredients as today's Consumption" aria-label="Log">📝</button>
-                <button id="add-nutrition-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an ingredient to the catalogue" aria-label="Add">➕</button>
-            </div>
-
-            <div class="panel-section card">
-                <h3>Ingredients</h3>
-                <div class="filters">
-                    <input type="text" id="nutrition-search" placeholder="🔍 Search" title="Search group or ingredient name" aria-label="Search">
-                </div>
-                <div class="table-responsive">
-                    <table id="nutrition-table" class="table-compact">
-                        <thead>
-                            <tr>
-                                <th><input type="checkbox" id="nutrition-select-all" aria-label="Select all ingredients on this page"></th>
-                                <th class="sortable" data-sort="group">Group</th>
-                                <th class="sortable" data-sort="name">Name</th>
-                                <th class="sortable" data-sort="amount">Amount</th>
-                                <th class="sortable" data-sort="calories" title="Calories">Cal</th>
-                                <th class="sortable" data-sort="protein" title="Protein (g)">Pro</th>
-                                <th class="sortable" data-sort="fiber" title="Dietary Fiber (g) — your own typed figure if you've saved one, else read from its pulled 🧬 Micronutrients panel">DF</th>
-                                <th class="sortable" data-sort="fat" title="Fat (g) — your own typed figure if you've saved one, else read from its pulled 🧬 Micronutrients panel">Fat</th>
-                                <th class="sortable" data-sort="carb" title="Carbohydrate (g) — your own typed figure if you've saved one, else read from its pulled 🧬 Micronutrients panel">Carb</th>
-                                <th class="sortable" data-sort="tef" title="Estimated Thermic Effect of Food (kcal) — your own typed figure if you've saved one, else Protein (typed) plus Carb/Fat at the Atwater/TEF-share rates set in Settings">TEF</th>
-                                <th class="sortable" data-sort="proteinPercent" title="Protein % — tracked by the Protein Source Rotation chart when set — the % of your desired protein this ingredient should cover">%</th>
-                                <th class="sortable" data-sort="eaten" title="Total eaten so far (g) — every logged Physique day through today">Eaten</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="nutrition-body"></tbody>
-                    </table>
-                </div>
-
-                <div class="pagination" id="nutrition-pagination"></div>
-            </div>
-
-            <div class="panel-actions" id="nutrition-bulk-actions" hidden>
-                <span id="nutrition-bulk-summary"></span>
-                <button id="nutrition-bulk-merge-btn" class="btn btn-icon" title="Merge Selected" aria-label="Merge Selected">🔗</button>
-                <button id="nutrition-bulk-capitalize-btn" class="btn btn-icon" title="Capitalize Names: each word of every selected ingredient's Name (skipping minor joining words like 'and' unless one leads the name) — local only, no AI, never touches any other field" aria-label="Capitalize Names">🔠</button>
-                <button id="nutrition-pull-micros-btn" class="btn btn-icon" title="Look up each selected ingredient's top USDA FoodData Central match and fill Calories, Protein and the full Micronutrients panel from it, scaled to each row's own Amount — never touches Amount or Verified" aria-label="Complete">🧲</button>
-                <button type="button" class="btn modal-close page-action-close" title="Clear selection" aria-label="Clear selection">❌</button>
-            </div>
-            <p id="nutrition-pull-status" class="status" hidden></p>
-
-            <!-- Copy of Health → Chart's Protein Source Rotation card. -->
-            <div class="body-mass-projection-wrap card page-rotation-card">
-                <h3>Protein Source Rotation</h3>
-
-                <div class="protein-rotation-charts">
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="protein-rotation-chart-nutrition"></canvas>
-                    </div>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="protein-rotation-donut-nutrition"></canvas>
-                    </div>
-                </div>
-
-                <div class="donut-legend" id="protein-rotation-legend-nutrition"></div>
-                <div class="donut-legend" id="protein-rotation-ingredient-legend-nutrition"></div>
-            </div>
-        </div>
-
-        <div class="panel" id="workout-plan-panel" data-route="activity">
-            <div class="panel-header">
-                <h2>Activity</h2>
-                <!-- Short labels; tooltips hold the full wording. -->
-                <button type="button" id="activity-instruction-btn" data-route="workouts" class="btn btn-icon panel-header-btn" title="How to run the activities in this plan" aria-label="Workouts">💪</button>
-                <button type="button" id="log-workout-btn" class="btn btn-icon panel-header-btn" title="Log the ticked activities as today's workout" aria-label="Log">📝</button>
-                <button type="button" id="add-activity-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an exercise or activity to the plan" aria-label="Add">➕</button>
-            </div>
-
-            <!-- Copy of Health → Chart's Activity Rotation card. -->
-            <div class="body-mass-projection-wrap card page-rotation-card">
-                <h3>Activity Rotation</h3>
-
-                <div class="protein-rotation-charts">
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="activity-rotation-chart-activity"></canvas>
-                    </div>
-                    <div class="chart-box chart-box-flush">
-                        <canvas id="activity-rotation-donut-activity"></canvas>
-                    </div>
-                </div>
-
-                <div class="donut-legend" id="activity-rotation-legend-activity"></div>
-            </div>
-
-            <!-- Built from the Activity tab (health-activity-catalogue.js). -->
-            <div id="activity-plan-tables"></div>
-        </div>
-
-        <div class="panel" id="insight-panel" data-route="insight">
-            <h2>Insight</h2>
-            <p class="hint" id="insight-hint"></p>
-
-            <!-- Indicator's range row (HEALTH_RANGES), ending today. -->
-            <div class="panel-section card">
-                <h3>Range</h3>
-                <div class="pagination panel-range" id="insight-range"></div>
-            </div>
-
-            <!-- The modes as tiles in one Insight card. -->
-            <div class="card insight-mode-actions">
-                <h3>Insight</h3>
-                <div id="insight-mode-actions">
-                    <button type="button" class="page-tile" data-insight-mode="plan" data-route="plan" data-route-view aria-pressed="false"><span class="page-tile-title">Plan</span></button>
-                    <button type="button" class="page-tile" data-insight-mode="wellness" data-route="wellness" data-route-view aria-pressed="false"><span class="page-tile-title">Wellness</span></button>
-                    <button type="button" class="page-tile" data-insight-mode="food" data-route="food" data-route-view aria-pressed="false"><span class="page-tile-title">Food</span></button>
-                    <button type="button" class="page-tile" data-insight-mode="micronutrient" data-route="micronutrient" data-route-view aria-pressed="false"><span class="page-tile-title">Micronutrient</span></button>
-                    <button type="button" class="page-tile" data-insight-mode="activity" data-route="activity" data-route-view aria-pressed="false"><span class="page-tile-title">Activity</span></button>
-                    <button type="button" class="page-tile" data-insight-mode="protein" data-route="protein" data-route-view aria-pressed="false"><span class="page-tile-title">Protein</span></button>
-                    <button type="button" class="page-tile" data-insight-mode="pattern" data-route="pattern" data-route-view aria-pressed="false" title="Send the BMR_cal periods, with macro and activity averages, to AI to find what drives more fat loss and a higher BMR"><span class="page-tile-title">Pattern</span></button>
-                </div>
-            </div>
-
-            <div class="panel-section card">
-                <h3>Ask</h3>
-                <label class="insight-question-label" for="insight-question">Ask a question (optional)
-                    <textarea id="insight-question" rows="4" placeholder="e.g. Should I prioritize sleep or protein right now?"></textarea>
-                </label>
-
-                <!-- What Send to AI sends for the loaded mode. -->
-                <details id="insight-prompt-details" hidden>
-                    <summary>Prompt template</summary>
-                    <div class="table-responsive">
-                        <pre id="insight-prompt-template"></pre>
-                    </div>
-                </details>
-            </div>
-
-            <p class="hint" id="insight-mode-status"></p>
-
-            <div class="panel-section card">
-                <h3>Data</h3>
-                <div id="insight-preview-text" class="insight-data-preview" hidden></div>
-            </div>
-
-            <div id="insight-preview-food" hidden>
-                <div class="panel-section card">
-                    <h3>Food</h3>
-                    <div id="insight-food-profile" class="insight-data-preview"></div>
-                    <div class="table-responsive">
-                        <table id="insight-food-table">
-                            <thead>
-                                <tr>
-                                    <th>Ingredient</th>
-                                    <th>Amount</th>
-                                    <th>Calories</th>
-                                    <th>Protein</th>
-                                    <th title="This ingredient's own fiber grams over the picked range — its own typed Fiber if it has one, else scaled from its pulled 🧬 Micronutrients. Blank when neither is available">Fiber</th>
-                                    <th title="This ingredient's own fat grams over the picked range — its own typed Fat if it has one, else scaled from its pulled 🧬 Micronutrients. Blank when neither is available">Fat</th>
-                                    <th title="This ingredient's own carbohydrate grams over the picked range — its own typed Carb if it has one, else scaled from its pulled 🧬 Micronutrients. Blank when neither is available">Carbohydrate</th>
-                                    <th title="Estimated Thermic Effect of Food — this ingredient's own typed TEF if it has one, else its protein/carb/fat grams (from pulled 🧬 Micronutrients) via Atwater and each macro's TEF share. Blank when neither is available">TEF</th>
-                                </tr>
-                            </thead>
-                            <tbody id="insight-food-body"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <div id="insight-preview-micronutrient" hidden>
-                <div class="panel-section card">
-                    <h3>Micronutrients</h3>
-                    <div id="insight-micro-profile" class="insight-data-preview"></div>
-                    <div class="table-responsive">
-                        <table id="insight-micro-table" class="table-compact">
-                            <thead>
-                                <tr>
-                                    <th>Nutrient</th>
-                                    <th>Total (period)</th>
-                                    <th>Avg / day</th>
-                                    <th>Supp / day</th>
-                                    <th>Ideal / day</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody id="insight-micro-body"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <div id="insight-preview-pattern" hidden>
-                <!-- Tune's period length row; editable here. -->
-                <div class="formula-inputs" id="insight-pattern-period">
-                    <label class="formula-row" title="How many days each period averages — starts at Tune's period length">
-                        <span class="formula-name">period length</span>
-                        <input type="text" id="insight-pattern-period-days" inputmode="numeric">
-                        <span class="formula-unit">days</span>
-                    </label>
-                </div>
-                <div class="panel-section card">
-                    <h3>Periods</h3>
-                    <div id="insight-pattern-profile" class="insight-data-preview"></div>
-                    <div class="table-responsive">
-                        <table id="insight-pattern-table" class="table-compact">
-                            <thead>
-                                <tr>
-                                    <th>Period</th>
-                                    <th title="Smoothed body mass (kg) at the period's last day">m</th>
-                                    <th title="Change in body mass over the period (kg) — negative means lost">Δm</th>
-                                    <th title="Δm × 7700 / period length (days) — measured daily energy balance from mass change">ΔM (kcal)</th>
-                                    <th title="Basal metabolic rate by Mifflin-St Jeor — the period's average of each day's stored BMR, kcal/day">BMR_mif</th>
-                                    <th title="Basal metabolic rate by Katch-McArdle — the period's average of each day's stored BMR, kcal/day">BMR_kat</th>
-                                    <th title="Calibrated basal metabolic rate — the period's average of each day's stored BMR_cal, kcal/day">BMR_cal</th>
-                                    <th title="Adapted basal metabolic rate by t — the period's average of each day's stored BMR_adp, kcal/day">BMR_adp</th>
-                                    <th title="Sleep-deprivation energy effect, kcal/day">SD</th>
-                                    <th title="Total energy intake, kcal/day">TEI</th>
-                                    <th title="Grams/day">Protein</th>
-                                    <th title="Grams/day">Dietary Fiber</th>
-                                    <th title="Grams/day">Fat</th>
-                                    <th title="Grams/day">Carbohydrate</th>
-                                    <th title="Thermic effect of food, kcal/day">TEF</th>
-                                    <th title="Activity energy expenditure, kcal/day">AEE</th>
-                                    <th title="Cardio share of AEE, kcal/day">Cardio</th>
-                                    <th title="NEAT share of AEE, kcal/day">NEAT</th>
-                                    <th title="Strength share of AEE, kcal/day">Strength</th>
-                                    <th title="Equation-implied daily balance — negative is a deficit">D</th>
-                                    <th title="D − ΔM — how much the real burn beat the equation BMR">Offset</th>
-                                </tr>
-                            </thead>
-                            <tbody id="insight-pattern-body"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <div class="panel-actions" data-page-actions>
-                <button type="button" id="insight-generate-btn" class="btn btn-icon" disabled title="Send to AI (load a data set first)" aria-label="Send to AI">🤖</button>
-                <button type="button" class="btn modal-close page-action-close" title="Close" aria-label="Close">❌</button>
-            </div>
-
-            <p id="insight-generated-at" class="hint" hidden></p>
-            <div class="panel-section card">
-                <h3>Response</h3>
-                <div id="insight-body" class="insight-body"></div>
-            </div>
-            <p id="insight-status" class="status" hidden></p>
-        </div>
-
-        <div class="panel" id="health-tune-panel" data-route="tune">
-            <div class="panel-header">
-                <h2>Tune</h2>
-            </div>
-
-            <div>
-                <!-- The plan's choices, together in one card. -->
-                <div class="card formula-card formula-choices">
-                    <h3>Plan Choices</h3>
-                    <fieldset class="formula-solve-for formula-goal-mode">
-                        <legend>Goal</legend>
-                        <label title="Energy deficit at the weekly fat loss toward the healthy body mass; intake a ceiling.">
-                            <input type="radio" name="formula-goal-mode" value="fat-loss" checked>
-                            Fat loss
-                        </label>
-                        <label title="Energy balance: m̄ held in the maintenance band around the healthy body mass; intake a target ± tolerance.">
-                            <input type="radio" name="formula-goal-mode" value="maintenance">
-                            Maintenance
-                        </label>
-                        <label title="Energy surplus for a LEAN_GAIN_WEEKLY_PCT gain of m̄ a week, with resistance training; the scale can't split lean from fat.">
-                            <input type="radio" name="formula-goal-mode" value="lean-gain">
-                            Lean gain
-                        </label>
-                        <label title="Energy balance at your current m̄, with resistance training and the protein band; the scale can't show the composition change.">
-                            <input type="radio" name="formula-goal-mode" value="recomposition">
-                            Recomposition
-                        </label>
-                    </fieldset>
-
-                    <fieldset class="formula-solve-for">
-                        <legend>Solve for</legend>
-                        <label><input type="radio" name="formula-solve-for" value="EIN"> Calories</label>
-                        <label><input type="radio" name="formula-solve-for" value="HEALTHY_MASS"> Healthy body mass</label>
-                        <label><input type="radio" name="formula-solve-for" value="TAU"> Activity</label>
-                        <label><input type="radio" name="formula-solve-for" value="DELTA_M" checked> Weekly fat loss</label>
-                        <!-- Fixed % of body mass; TEI and t computed from it. -->
-                        <label title="Hold the weekly fat loss at a percentage of your body mass. The kilograms per week, the desired calorie intake and the arrival date are all computed from it — and the date follows the proportional journey, where the kilograms shrink as you do.">
-                            <input type="radio" name="formula-solve-for" value="FIXED_PCT"> Weekly fat loss %
-                        </label>
-                    </fieldset>
-
-                    <!-- The BMR equation the plan is built on; both stay live. -->
-                    <!-- Which LBM Katch-McArdle, protein and glycogen read. -->
-                    <fieldset class="formula-solve-for formula-lbm-formula">
-                        <legend>Lean body mass</legend>
-                        <label title="Boer (1984): LBM from body mass, height and sex. Needs no tape measurements.">
-                            <input type="radio" name="formula-lbm-formula" value="boer" checked>
-                            Boer (m, h, σ)
-                        </label>
-                        <label title="U.S. Navy (Hodgdon & Beckett): LBM = m̄ × (1 − BF%/100), with BF% from neck, waist, height and, for women, hip. Uses Boer until those are filled in.">
-                            <input type="radio" name="formula-lbm-formula" value="navy">
-                            U.S. Navy (C_neck, C_waist, C_hip, h, σ)
-                        </label>
-                    </fieldset>
-
-                    <fieldset class="formula-solve-for formula-bmr-formula">
-                        <legend>Basal metabolic rate</legend>
-                        <label title="Mifflin-St Jeor (1990): BMR from body mass, height, age and sex. The app's original equation, and the one that needs no lean-mass estimate.">
-                            <input type="radio" name="formula-bmr-formula" value="mifflin" checked>
-                            Mifflin-St Jeor (m, h, a, σ)
-                        </label>
-                        <label title="Katch-McArdle (1996): BMR = 370 + 21.6 × LBM. Fat mass is nearly inert metabolically, so this predicts from lean mass alone — more accurate the better your LBM figure is, and here LBM is whichever the Lean body mass question above picks. Age drops out entirely; sex enters only through LBM.">
-                            <input type="radio" name="formula-bmr-formula" value="katch">
-                            Katch-McArdle (LBM)
-                        </label>
-                        <label title="Uses Mifflin-St Jeor or Katch-McArdle, whichever was last picked (BMR_FORMULA is untouched), but every deficit and desired calorie figure runs on it plus your saved Calibrate offset instead of the plain equation. Falls back to the plain equation until a calibration has been saved.">
-                            <input type="radio" name="formula-bmr-formula" value="bmr_cal">
-                            BMR_cal (calibrated)
-                        </label>
-                        <label title="Uses Mifflin-St Jeor or Katch-McArdle, whichever was last picked (BMR_FORMULA is untouched), but every deficit and desired calorie figure runs on it scaled by (1 − λt), the metabolic adaptation for days on the diet.">
-                            <input type="radio" name="formula-bmr-formula" value="bmr_adp">
-                            BMR_adp (adapted)
-                        </label>
-                        <label title="Uses Mifflin-St Jeor or Katch-McArdle, whichever was last picked (BMR_FORMULA is untouched), scaled to BMR_avg: the mean of BMR_mif, BMR_kat, BMR_cal and BMR_adp, whichever are known. Every deficit and desired calorie figure runs on it.">
-                            <input type="radio" name="formula-bmr-formula" value="bmr_avg">
-                            BMR_avg (average)
-                        </label>
-                    </fieldset>
-
-                    <fieldset class="formula-solve-for formula-pin-mode">
-                        <legend>Which stays fixed as you lose body mass</legend>
-                        <label title="Holds your desired fat loss. Every new body-mass reading recalculates the daily intake that delivers it, so the calorie number falls as you get lighter and the pace stays on plan.">
-                            <input type="radio" name="formula-pin-mode" value="deficit" checked>
-                            Pin desired deficit/fat loss
-                        </label>
-                        <label title="Holds this daily intake. Maintenance falls as you get lighter, so the deficit shrinks and fat loss decelerates — the constant-intake journey the forecast above solves for.">
-                            <input type="radio" name="formula-pin-mode" value="intake">
-                            Pin desired daily intake
-                        </label>
-                        <label title="Holds the fat loss at a percentage of your body mass, so the kilograms per week shrink as you do and every body-mass reading recalculates the intake. The gentlest of the three, and the only one with no plateau to fall short of — a constant share of a falling mass always reaches it.">
-                            <input type="radio" name="formula-pin-mode" value="pct">
-                            Pin desired fat-loss %
-                        </label>
-                    </fieldset>
-
-                    <fieldset class="formula-solve-for formula-activity-pin-mode">
-                        <legend>Which stays fixed on the desired activity as your body mass changes</legend>
-                        <label title="Holds τ, the desired activity minutes. The calorie burn it implies falls as you get lighter, since the same minutes move less body mass.">
-                            <input type="radio" name="formula-activity-pin-mode" value="time" checked>
-                            Pin desired activity time
-                        </label>
-                        <label title="Holds this calorie burn. The minutes needed to reach it rise as you get lighter, since it takes more time to burn the same calories at a lower body mass.">
-                            <input type="radio" name="formula-activity-pin-mode" value="calorie">
-                            Pin desired calorie burn
-                        </label>
-                    </fieldset>
-                </div>
-
-                <div class="card formula-card">
-                    <h3>Variables</h3>
-                    <div class="formula-inputs">
-                        <label class="formula-row">
-                            <span class="formula-sym">σ</span>
-                            <span class="formula-name">sex</span>
-                            <select id="formula-sex">
-                                <option value="male">male</option>
-                                <option value="female">female</option>
-                            </select>
-                            <span class="formula-unit"></span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">h</span>
-                            <span class="formula-name">height</span>
-                            <input type="text" id="formula-height" inputmode="decimal">
-                            <span class="formula-unit">cm</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">a</span>
-                            <span class="formula-name">age</span>
-                            <input type="text" id="formula-age" inputmode="decimal">
-                            <span class="formula-unit">years</span>
-                        </label>
-                        <!-- U.S. Navy body-fat inputs; hip for women only. -->
-                        <label class="formula-row" title="Neck circumference, just below the larynx with the tape sloping slightly down at the front. Feeds BF%.">
-                            <span class="formula-sym">C_neck</span>
-                            <span class="formula-name">neck</span>
-                            <input type="text" id="formula-neck" inputmode="decimal">
-                            <span class="formula-unit">cm</span>
-                        </label>
-                        <label class="formula-row" title="Waist circumference: at the navel for men, at the narrowest point for women. Feeds BF%, WHtR, WHR and BRI. Goes red at 102 cm or more for men and 88 cm or more for women (the Lancet commission's thresholds for white adults; other populations' differ).">
-                            <span class="formula-sym">C_waist</span>
-                            <span class="formula-name">waist</span>
-                            <input type="text" id="formula-waist" inputmode="decimal">
-                            <span class="formula-unit">cm</span>
-                        </label>
-                        <label class="formula-row" title="Hip circumference at the widest part of the buttocks. Feeds BF% for women only (the men's equation doesn't use it), and WHR for both.">
-                            <span class="formula-sym">C_hip</span>
-                            <span class="formula-name">hip</span>
-                            <input type="text" id="formula-hip" inputmode="decimal">
-                            <span class="formula-unit">cm</span>
-                        </label>
-                        <!-- Latest reading; a typed figure goes into m̄. -->
-                        <label class="formula-row" title="Your most recent body-mass reading, exactly as logged. Editable: a typed figure is copied into m̄ below, so the whole plan runs at that mass.">
-                            <span class="formula-sym">m</span>
-                            <span class="formula-name">body mass</span>
-                            <input type="text" id="formula-body-mass" inputmode="decimal">
-                            <span class="formula-unit">kg</span>
-                        </label>
-                        <!-- L_p is m̄'s window and each BMR_cal period's length. -->
-                        <label class="formula-row" title="How many days m̄ averages, and how many days each BMR_cal period averages">
-                            <span class="formula-sym">L_p</span>
-                            <span class="formula-name">period length</span>
-                            <input type="text" id="formula-cal-period-days" inputmode="numeric">
-                            <span class="formula-unit">days</span>
-                        </label>
-                        <!-- The box that drives the sheet. -->
-                        <label class="formula-row" title="The mean of every body-mass reading in the L_p days ending at your latest one — m̄(t) = (1/L_p) × Σ m(t−i). Water and glycogen move the scale by more than a week of fat loss does, and the decay model assumes clean mass, so every formula here reads this rather than the day's reading. Follows L_p as you type it. Editable: type a figure to see the whole plan at another mass.">
-                            <span class="formula-sym">m̄</span>
-                            <span class="formula-name">rolling average body mass over L_p</span>
-                            <input type="text" id="formula-body-mass-smooth" inputmode="decimal">
-                            <span class="formula-unit">kg</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">m_des</span>
-                            <span class="formula-name">healthy body mass</span>
-                            <input type="text" id="formula-healthy" inputmode="decimal">
-                            <span class="formula-unit">kg</span>
-                        </label>
-                        <!-- m_des in BMI; either box follows the other. -->
-                        <label class="formula-row" title="The BMI your healthy body mass comes to at your height — BMI = m_des / (h/100)². Type a healthy mass and this follows it; type a BMI here and the healthy mass follows instead. The healthy band is 20–25, and outside it the box goes red. In Solve for → Healthy body mass both are answers, so neither is typed.">
-                            <span class="formula-sym">BMI_des</span>
-                            <span class="formula-name">healthy body mass index</span>
-                            <input type="text" id="formula-healthy-bmi" inputmode="decimal">
-                            <span class="formula-unit">kg/m²</span>
-                        </label>
-                        <!-- Body-shape checks from the girths and h. -->
-                        <label class="formula-row" title="Waist-to-height ratio: C_waist / h. Keeping the waist under half the height (below 0.5) is the usual rule; at or above it the box goes red. Tracks belly fat, the kind most tied to heart and metabolic risk. Not editable: derived from C_waist and h.">
-                            <span class="formula-sym">WHtR</span>
-                            <span class="formula-name">waist-to-height ratio</span>
-                            <input type="text" id="formula-whtr" inputmode="decimal" readonly>
-                            <span class="formula-unit"></span>
-                        </label>
-                        <label class="formula-row" title="Waist-to-hip ratio: C_waist / C_hip. The WHO marks raised risk at 0.90 or more for men and 0.85 or more for women; there the box goes red. Not editable: derived from C_waist and C_hip.">
-                            <span class="formula-sym">WHR</span>
-                            <span class="formula-name">waist-to-hip ratio</span>
-                            <input type="text" id="formula-whr" inputmode="decimal" readonly>
-                            <span class="formula-unit"></span>
-                        </label>
-                        <label class="formula-row" title="Body Roundness Index (Thomas et al., 2013): 364.2 − 365.5 × √(1 − (C_waist/2π)² / (0.5 × h)²). Uses waist and height instead of weight; roughly 1–20, higher is rounder. No red band: its cut-offs aren't settled. Not editable: derived from C_waist and h.">
-                            <span class="formula-sym">BRI</span>
-                            <span class="formula-name">body roundness index</span>
-                            <input type="text" id="formula-bri" inputmode="decimal" readonly>
-                            <span class="formula-unit"></span>
-                        </label>
-                        <label class="formula-row" title="Body-fat %, U.S. Navy (Hodgdon & Beckett): for men, 495 / (1.0324 − 0.19077×log10(C_waist − C_neck) + 0.15456×log10(h)) − 450; for women, 495 / (1.29579 − 0.35004×log10(C_waist + C_hip − C_neck) + 0.22100×log10(h)) − 450. Goes red above 25% for men and 32% for women. Not editable: derived from C_neck, C_waist, C_hip, h and σ.">
-                            <span class="formula-sym">BF%</span>
-                            <span class="formula-name">body-fat % by U.S. Navy</span>
-                            <input type="text" id="formula-bf-pct-navy" inputmode="decimal" readonly>
-                            <span class="formula-unit">%</span>
-                        </label>
-                        <label class="formula-row" title="Lean body mass from the U.S. Navy body-fat %: m̄ × (1 − BF%/100). Not editable: derived from m̄ and BF%. Used across the sheet when Lean body mass is set to U.S. Navy.">
-                            <span class="formula-sym">LBM_navy</span>
-                            <span class="formula-name">lean body mass by U.S. Navy</span>
-                            <input type="text" id="formula-lbm-navy" inputmode="decimal" readonly>
-                            <span class="formula-unit">kg</span>
-                        </label>
-                        <!-- Above BMR: Katch-McArdle builds BMR from LBM. -->
-                        <label class="formula-row" title="Lean body mass, Boer (1984): for men, 0.407×m̄ + 0.267×h − 19.2; for women, 0.252×m̄ + 0.473×h − 48.3. Not editable: it is derived from m̄, h and σ. Used across the sheet (Katch-McArdle, protein, glycogen) when Lean body mass is set to Boer.">
-                            <span class="formula-sym">LBM_boer</span>
-                            <span class="formula-name">lean body mass by Boer</span>
-                            <input type="text" id="formula-lbm" inputmode="decimal" readonly>
-                            <span class="formula-unit">kg</span>
-                        </label>
-                        <!-- Reference only; the active equation feeds the sheet. -->
-                        <label class="formula-row" title="Basal metabolic rate at your smoothed body mass, Mifflin-St Jeor — shown regardless of which equation is active below. Not editable: derived from m̄, h, a and σ. Blank without a birth date (Mifflin needs age; Katch-McArdle doesn't).">
-                            <span class="formula-sym">BMR_mif</span>
-                            <span class="formula-name">basal metabolic rate by Mifflin-St Jeor</span>
-                            <input type="text" id="formula-bmr-mifflin" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
-                        </label>
-                        <label class="formula-row" title="Basal metabolic rate at your smoothed body mass, Katch-McArdle from lean mass — shown regardless of which equation is active below. Not editable: derived from m̄, h and σ.">
-                            <span class="formula-sym">BMR_kat</span>
-                            <span class="formula-name">basal metabolic rate by Katch-McArdle</span>
-                            <input type="text" id="formula-bmr-katch" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
-                        </label>
-                        <hr class="formula-divider">
-                        <label class="formula-row" title="How many back-to-back periods BMR_cal averages, ending yesterday">
-                            <span class="formula-sym">n_p</span>
-                            <span class="formula-name">number of periods</span>
-                            <input type="text" id="formula-cal-period-count" inputmode="numeric">
-                            <span class="formula-unit">periods</span>
-                        </label>
-                        <label class="formula-row" title="BMR (whichever equation is active below) plus the offset Calibrate measures over the n_p × L_p days ending yesterday — recalculated live from your logged data, and saved with Save. Blank when that window doesn't have enough logged to measure.">
-                            <span class="formula-sym">BMR_cal</span>
-                            <span class="formula-name">calibrated basal metabolic rate</span>
-                            <input type="text" id="formula-bmr-cal" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
-                        </label>
-                        <hr class="formula-divider">
-                        <!-- Adaptation pair and its effect on BMR by t. -->
-                        <label class="formula-row" title="Metabolic adaptation: on a sustained deficit, BMR falls faster than the lost mass alone explains — less leptin and T3, quieter sympathetic tone, cheaper movement. Roughly 1% of BMR per week on the diet, levelling off near 10–15%. Refeeds and diet breaks push it back toward 0, which is what setting this to 0 models.">
-                            <span class="formula-sym">λ</span>
-                            <span class="formula-name">weekly metabolic adaptation</span>
-                            <input type="text" id="formula-adapt-per-week" inputmode="decimal">
-                            <span class="formula-unit">% of BMR/week</span>
-                        </label>
-                        <label class="formula-row" title="Where λt stops growing. The literature puts the floor around 10–15% below the predicted BMR, reached by week 10–12 — past that, further loss comes from mass rather than deepening adaptation.">
-                            <span class="formula-sym">λt_max</span>
-                            <span class="formula-name">adaptation ceiling</span>
-                            <input type="text" id="formula-adapt-cap" inputmode="decimal">
-                            <span class="formula-unit">% of BMR</span>
-                        </label>
-                        <label class="formula-row" title="BMR_adapt(t) = BMR × (1 − λt), at the day count t above.">
-                            <span class="formula-sym">BMR_adp</span>
-                            <span class="formula-name">adapted BMR by t</span>
-                            <input type="text" id="formula-bmr-adapt" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
-                        </label>
-                        <label class="formula-row" title="The plateau once BMR has adapted: the same m∞ = (TEI − A)/B with the BMR half of A and B scaled by (1 − λt). It sits ABOVE the m∞ printed in the trace, and that gap is why a constant-BMR forecast tends to overshoot in practice.">
-                            <span class="formula-sym">m∞_adp</span>
-                            <span class="formula-name">adapted plateau</span>
-                            <input type="text" id="formula-plateau-adapt" inputmode="decimal" readonly>
-                            <!-- Unit column; the verdict is in the trace. -->
-                            <span class="formula-unit">kg</span>
-                        </label>
-                        <hr class="formula-divider">
-                        <label class="formula-row" title="The mean of BMR_mif, BMR_kat, BMR_cal and BMR_adp, whichever are known. BMR_adp is taken as of today, not by t, since t itself depends on the BMR picked above.">
-                            <span class="formula-sym">BMR_avg</span>
-                            <span class="formula-name">average basal metabolic rate</span>
-                            <input type="text" id="formula-bmr-avg" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
-                        </label>
-                        <!-- End of the profile block. -->
-                        <hr class="formula-divider">
-                        <label class="formula-row">
-                            <span class="formula-sym">τ</span>
-                            <span class="formula-name">desired walking activity</span>
-                            <input type="text" id="formula-activity-min" inputmode="decimal">
-                            <span class="formula-unit">min/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">MET</span>
-                            <span class="formula-name">walking activity intensity</span>
-                            <input type="text" id="formula-met" inputmode="decimal">
-                            <!-- Symbol as unit, so the row fits a phone. -->
-                            <span class="formula-unit">MET</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">κ</span>
-                            <span class="formula-name">oxygen uptake per MET</span>
-                            <input type="text" id="formula-met-o2" inputmode="decimal">
-                            <span class="formula-unit">mL O₂/kg/min</span>
-                        </label>
-                        <!-- ε: what κ's oxygen is worth in calories. -->
-                        <div class="formula-row formula-row-fixed">
-                            <span class="formula-sym">ε</span>
-                            <span class="formula-name">oxygen energy yield</span>
-                            <span class="formula-fixed">200</span>
-                            <span class="formula-unit">mL O₂/kcal</span>
-                        </div>
-                        <label class="formula-row" title="Activity energy expenditure at that desired activity: AEE = MET × m̄ × τ × κ / ε. Not editable: it is derived from MET, τ and κ above.">
-                            <span class="formula-sym">AEE</span>
-                            <span class="formula-name">daily desired activity energy expenditure</span>
-                            <input type="text" id="formula-activity-kcal" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
-                        </label>
-                        <!-- End of the activity block. -->
-                        <hr class="formula-divider">
-                        <!-- Assumed sleep; defaults to desired (no effect). -->
-                        <label class="formula-row" title="How much sleep the plan assumes you're actually getting, compared against the desired sleep in Settings. Short of it and the Sleep Efficiency Factor η below 1 means the same weekly fat-loss rate needs a bigger real deficit — see the Deprivation Effect row right below. Defaults to the desired sleep itself, which is 0 effect.">
-                            <span class="formula-sym">s</span>
-                            <span class="formula-name">sleep length</span>
-                            <input type="text" id="formula-plan-sleep-hours" inputmode="decimal">
-                            <span class="formula-unit">hr/day</span>
-                        </label>
-                        <label class="formula-row" title="Reduction in fat-loss efficiency per hour of sleep below the desired sleep — η = 1 − (γ/100) × hours short. The literature's own range is 2-3%/hr; this defaults to the 2.5%/hr midpoint and can be tuned.">
-                            <span class="formula-sym">γ</span>
-                            <span class="formula-name">sleep deprivation rate</span>
-                            <input type="text" id="formula-sleep-deprivation-pct" inputmode="decimal">
-                            <span class="formula-unit">%/hr</span>
-                        </label>
-                        <label class="formula-row" title="η = 1 − (γ/100) × hours short of the desired sleep. kcal/day this adds to D below because that much of the deficit stops translating into fat loss on a short night. Zero at or above the desired sleep. Not editable: it is derived from s and γ above.">
-                            <span class="formula-sym">SD</span>
-                            <span class="formula-name">Sleep Deprivation Effect</span>
-                            <input type="text" id="formula-deprivation-effect" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
-                        </label>
-                        <!-- End of the sleep block. -->
-                        <hr class="formula-divider">
-                        <!-- Pace in %; either box follows the other. -->
-                        <label class="formula-row" title="A weekly loss of 0.5–1% of body mass is the usual sustainable range, and 1% the ceiling — above it, more of what comes off is lean mass. Type a percentage and Δm below follows it; type kilograms there and this follows instead.">
-                            <span class="formula-sym">Δm%</span>
-                            <span class="formula-name">weekly fat loss, as a share of body mass</span>
-                            <input type="text" id="formula-weekly-loss-pct" inputmode="decimal">
-                            <span class="formula-unit">%/week</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">Δm</span>
-                            <span class="formula-name">weekly fat loss</span>
-                            <input type="text" id="formula-weekly-loss" inputmode="decimal">
-                            <span class="formula-unit">kg/week</span>
-                        </label>
-                        <div class="formula-row formula-row-fixed">
-                            <span class="formula-sym">ρ</span>
-                            <span class="formula-name">fat energy density</span>
-                            <span class="formula-fixed">7700</span>
-                            <span class="formula-unit">kcal/kg</span>
-                        </div>
-                        <!-- Deficit, derived from the rate. -->
-                        <label class="formula-row" title="The daily energy shortfall your desired weekly fat loss implies: D = Δm × ρ / 7. This is what comes off maintenance to give the desired intake — not calories burned by activity, which is AEE.">
-                            <span class="formula-sym">D</span>
-                            <span class="formula-name">daily energy deficit</span>
-                            <input type="text" id="formula-deficit" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
-                        </label>
-                        <!-- End of the rate block. -->
-                        <hr class="formula-divider">
-                        <!-- TEI solved: (BMR + AEE − D)/(1 − f). -->
-                        <label class="formula-row" title="The thermic effect of food: the share of what you eat that is spent digesting it — about 10% on a mixed diet, higher on protein. It is part of expenditure, so counting it RAISES the intake that produces the same deficit. Left at 0 by default, which is the arithmetic this app has always used; type 10 and save to include it.">
-                            <span class="formula-sym">f</span>
-                            <span class="formula-name">thermic effect of food, as a share of TEI</span>
-                            <input type="text" id="formula-tef-pct" inputmode="decimal">
-                            <span class="formula-unit">% of TEI</span>
-                        </label>
-                        <label class="formula-row" title="What that share comes to in calories: TEF = f × TEI. Zero while f is zero.">
-                            <span class="formula-sym">TEF</span>
-                            <span class="formula-name">energy spent digesting that intake</span>
-                            <input type="text" id="formula-tef" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
-                        </label>
-                        <!-- End of the TEF pair. -->
-                        <hr class="formula-divider">
-                        <!-- Maintenance: BMR + AEE = M. -->
-                        <label class="formula-row" title="Maintenance: BMR + the activity energy expenditure AEE that hitting τ minutes at MET produces. The intake that would hold your body mass still — the deficit D is measured down from this, and TEI is what's left.">
-                            <span class="formula-sym">M</span>
-                            <span class="formula-name">maintenance at m̄ — BMR + AEE</span>
-                            <input type="text" id="formula-maintenance" inputmode="decimal" readonly>
-                            <span class="formula-unit">kcal/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">TEI</span>
-                            <span class="formula-name">desired daily intake</span>
-                            <input type="text" id="formula-ein" inputmode="decimal">
-                            <span class="formula-unit">kcal</span>
-                        </label>
-                        <!-- Cut severity; red past DEFICIT_VS_BMR_PCT_CEILING. -->
-                        <label class="formula-row" title="How far intake sits below resting rate: (BMR − TEI) / BMR × 100. A negative figure means TEI is above BMR — a surplus, not a deficit. Not editable: it is derived from BMR and TEI above.">
-                            <span class="formula-sym">D_bmr%</span>
-                            <span class="formula-name">daily deficit, as a share of BMR</span>
-                            <input type="text" id="formula-deficit-bmr-pct" inputmode="decimal" readonly>
-                            <span class="formula-unit">%</span>
-                        </label>
-                        <!-- End of the calorie-solve block. -->
-                        <hr class="formula-divider" title="TEF is already built into TEI above — the identity is solved with f in the denominator, not summed — so it is not a further deficit to subtract on top of it.">
-
-                        <label class="formula-row">
-                            <span class="formula-sym">t</span>
-                            <span class="formula-name">days to m_des, holding TEI daily</span>
-                            <input type="text" id="formula-days" inputmode="decimal">
-                            <span class="formula-unit">days</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym"></span>
-                            <span class="formula-name">estimated arrival date</span>
-                            <input type="date" id="formula-eta">
-                            <span class="formula-unit" id="formula-eta-note"></span>
-                        </label>
-                        <!-- End of the journey block. -->
-                        <hr class="formula-divider">
-                        <!-- Glycogen (s × LBM): why m and m̄ differ; s, g_musc, g_liver, water ratio editable. -->
-                        <label class="formula-row" title="Skeletal muscle, as a direct share of LBM — not of m̄, since it's a fat-free-mass ratio and m̄ still carries the fat. Skeletal muscle runs roughly 40-50% of lean body mass; the rest of LBM is water, organs, skin and bone, none of which store meaningful glycogen. Higher toward 50% for a more muscular frame, lower toward 40% otherwise.">
-                            <span class="formula-sym">s</span>
-                            <span class="formula-name">skeletal muscle, share of lean mass</span>
-                            <input type="text" id="formula-glycogen-skeletal-frac" inputmode="decimal" value="45">
-                            <span class="formula-unit">% of LBM</span>
-                        </label>
-                        <label class="formula-row" title="LBM × s — the actual skeletal muscle mass the glycogen density below applies to, rather than all of LBM (which also counts water, organs, skin and bone).">
-                            <span class="formula-sym">m_musc</span>
-                            <span class="formula-name">skeletal muscle mass</span>
-                            <input type="text" id="formula-glycogen-muscle" inputmode="decimal" readonly>
-                            <span class="formula-unit">kg</span>
-                        </label>
-                        <label class="formula-row" title="Grams of glycogen per kg of actual muscle tissue — resting muscle glycogen runs roughly 13-15 g/kg wet weight (about 70-85 mmol/kg). This is the muscle-tissue density itself, not diluted across LBM, which is why it's applied to m_musc above rather than to LBM directly.">
-                            <span class="formula-sym">g_musc</span>
-                            <span class="formula-name">glycogen per kg of muscle mass</span>
-                            <input type="text" id="formula-glycogen-per-kg-muscle" inputmode="decimal" value="14">
-                            <span class="formula-unit">g/kg muscle</span>
-                        </label>
-                        <label class="formula-row" title="The liver's own glycogen reserve — roughly constant across adults regardless of muscle mass, commonly cited around 100g.">
-                            <span class="formula-sym">g_liver</span>
-                            <span class="formula-name">liver glycogen reserve</span>
-                            <input type="text" id="formula-glycogen-liver" inputmode="decimal" value="100">
-                            <span class="formula-unit">g</span>
-                        </label>
-                        <label class="formula-row" title="g_musc × m_musc + g_liver. Not editable directly — tune the coefficients above if this doesn't match what you observe.">
-                            <span class="formula-sym">m_gly</span>
-                            <span class="formula-name">glycogen store, from muscle mass</span>
-                            <input type="text" id="formula-glycogen-g" inputmode="decimal" readonly>
-                            <span class="formula-unit">g</span>
-                        </label>
-                        <label class="formula-row" title="Grams of water glycogen holds onto per gram of itself — commonly cited as 3–4. Tune this to whatever ratio makes ΔM_gly below match what you actually see on the scale.">
-                            <span class="formula-sym">r</span>
-                            <span class="formula-name">water bound per gram of glycogen</span>
-                            <input type="text" id="formula-glycogen-water-ratio" inputmode="decimal" value="3">
-                            <span class="formula-unit">g H2O / g glycogen</span>
-                        </label>
-                        <label class="formula-row" title="ΔM_gly = m_gly × (1 + r) — the scale swing glycogen and its bound water can account for on their own. A day-to-day move up to about this size is water and glycogen, not fat; anything consistently larger than it, held over more than a day or two, is the real signal.">
-                            <span class="formula-sym">ΔM_gly</span>
-                            <span class="formula-name">glycogen + water swing</span>
-                            <input type="text" id="formula-glycogen-swing" inputmode="decimal" readonly>
-                            <span class="formula-unit">kg</span>
-                        </label>
-                        <!-- End of the glycogen block. -->
-                        <hr class="formula-divider">
-                        <!-- Protein: the rule on LBM, then grams. -->
-                        <!-- The only editable part of the protein band. -->
-                        <label class="formula-row">
-                            <span class="formula-sym">p_min</span>
-                            <span class="formula-name">protein floor per kg of lean mass</span>
-                            <input type="text" id="formula-protein-per-kg-min" inputmode="decimal">
-                            <span class="formula-unit">g/kg LBM/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">p_max</span>
-                            <span class="formula-name">protein ceiling per kg of lean mass</span>
-                            <input type="text" id="formula-protein-per-kg-max" inputmode="decimal">
-                            <span class="formula-unit">g/kg LBM/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">P_min</span>
-                            <span class="formula-name">desired daily protein, lower end</span>
-                            <input type="text" id="formula-protein-min" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">P_max</span>
-                            <span class="formula-name">desired daily protein, upper end</span>
-                            <input type="text" id="formula-protein-max" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <!-- End of the protein block. -->
-                        <hr class="formula-divider">
-                        <!-- Fiber: floor per 1,000 kcal, ceiling per kg (b). -->
-                        <label class="formula-row">
-                            <span class="formula-sym">b_min</span>
-                            <span class="formula-name">dietary fiber floor per 1,000 kcal of intake</span>
-                            <input type="text" id="formula-fiber-per-1000kcal-min" inputmode="decimal">
-                            <span class="formula-unit">g/1,000 kcal</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">b_max</span>
-                            <span class="formula-name">dietary fiber ceiling per kg of body mass</span>
-                            <input type="text" id="formula-fiber-per-kg-max" inputmode="decimal">
-                            <span class="formula-unit">g/kg/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">F_min</span>
-                            <span class="formula-name">desired daily dietary fiber, lower end</span>
-                            <input type="text" id="formula-fiber-min" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">F_max</span>
-                            <span class="formula-name">desired daily dietary fiber, upper end</span>
-                            <input type="text" id="formula-fiber-max" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <!-- End of the fiber block. -->
-                        <hr class="formula-divider">
-                        <!-- Fat: 20-35% of TEI (IOM AMDR); 9 kcal/g is fixed. -->
-                        <label class="formula-row">
-                            <span class="formula-sym">k_min</span>
-                            <span class="formula-name">fat floor</span>
-                            <input type="text" id="formula-fat-pct-min" inputmode="decimal">
-                            <span class="formula-unit">% of TEI</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">k_max</span>
-                            <span class="formula-name">fat ceiling</span>
-                            <input type="text" id="formula-fat-pct-max" inputmode="decimal">
-                            <span class="formula-unit">% of TEI</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">G_min</span>
-                            <span class="formula-name">desired daily fat, lower end</span>
-                            <input type="text" id="formula-fat-min" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">G_max</span>
-                            <span class="formula-name">desired daily fat, upper end</span>
-                            <input type="text" id="formula-fat-max" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <!-- End of the fat block. -->
-                        <hr class="formula-divider">
-                        <!-- Carbs: 45-65% of TEI (IOM AMDR); 4 kcal/g is fixed. -->
-                        <label class="formula-row">
-                            <span class="formula-sym">q_min</span>
-                            <span class="formula-name">carbohydrate floor</span>
-                            <input type="text" id="formula-carb-pct-min" inputmode="decimal">
-                            <span class="formula-unit">% of TEI</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">q_max</span>
-                            <span class="formula-name">carbohydrate ceiling</span>
-                            <input type="text" id="formula-carb-pct-max" inputmode="decimal">
-                            <span class="formula-unit">% of TEI</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">C_min</span>
-                            <span class="formula-name">desired daily carbohydrate, lower end</span>
-                            <input type="text" id="formula-carb-min" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                        <label class="formula-row">
-                            <span class="formula-sym">C_max</span>
-                            <span class="formula-name">desired daily carbohydrate, upper end</span>
-                            <input type="text" id="formula-carb-max" inputmode="decimal" readonly>
-                            <span class="formula-unit">g/day</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Model equations (FORMULA_EXPRESSION). -->
-                <div class="card formula-card">
-                    <h3>Equations</h3>
-                    <div id="formula-expression" class="formula-substituted"></div>
-                </div>
-
-                <!-- LBM, P_min, P_max trace here in every mode. -->
-                <div class="card formula-card">
-                    <h3>Calculations</h3>
-                    <div id="formula-substituted" class="formula-substituted"></div>
-
-                    <!-- BMR_cal's working over n_p × L_p. -->
-                    <h4>Periods</h4>
-                    <div class="table-responsive">
-                        <table>
-                        <thead>
-                            <tr>
-                                <th>Period</th>
-                                <th title="Body mass (kg) — smoothed mass ending this period's last day, the mass this period's own equation BMR is evaluated at">m</th>
-                                <th title="Change in body mass over this period (this period's mass minus the previous one's) — negative means mass lost, same sign convention as the Status card's own Δm">Δm</th>
-                                <th title="Δm × 7700 / period length — this period's mass change, as a daily fat-equivalent energy rate. MEASURED, independent of the equation">ΔM (kcal)</th>
-                                <th title="Average of the Daily table's own D over this period — what the CURRENT equation BMR implies happened, not independent of it">D</th>
-                                <th title="D minus ΔM — the gap between what the equation implies and what was actually measured. 0 means the equation already agrees with reality; the per-period figures here are what the final, recency-weighted Offset is built from">Offset</th>
-                                <th title="Linear recency weight — 0.1 for the oldest period in the window, 1.0 for the newest, so months of history can be included without outvoting the most recent one">Weight</th>
-                            </tr>
-                        </thead>
-                        <tbody id="formula-cal-weeks-body"></tbody>
-                        </table>
-                    </div>
-                    <div id="formula-cal-substituted" class="formula-substituted"></div>
-                </div>
-
-                <p class="hint" id="formula-profile-note"></p>
-                <p id="formula-status" class="status" hidden></p>
-
-                <div class="panel-actions" data-page-actions>
-                    <button type="button" id="formula-reset-btn" class="btn btn-icon" title="Reset" aria-label="Reset">♻️</button>
-                    <button type="button" id="formula-update-btn" class="btn btn-icon" title="Save this n_p / L_p and recompute, for every day in the Physique sheet, BMR_cal (and every stored BMR figure) and the Derived column's m_avg over L_p (with its BMI and m_d)" aria-label="Update">🔄</button>
-                    <button type="button" id="formula-save-btn" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
-                    <button type="button" class="btn modal-close page-action-close" title="Close" aria-label="Close">❌</button>
-                </div>
-            </div>
-        </div>
-
-    </section>
 
     <section id="finance" class="panel-group">
         <h2 class="panel-group-title"><a href="finance/">Finance</a></h2>
@@ -1901,66 +750,66 @@
             </div>
 
             <!-- NeetCode 250 by category (track-leetcode.js). -->
-            <!-- Like Health's Progress card: solved, left, video hours, time to finish. -->
-            <div class="card body-mass-progress-meter" id="leetcode-progress-meter">
+            <!-- Solved, left, video hours, time to finish. -->
+            <div class="card progress-meter" id="leetcode-progress-meter">
                 <h3>Progress</h3>
-                <div class="body-mass-progress-meter-track-wrap">
-                    <span class="body-mass-progress-meter-callout" id="leetcode-progress-meter-callout"></span>
-                    <div class="body-mass-progress-meter-track">
-                        <div class="body-mass-progress-meter-fill"></div>
+                <div class="progress-meter-track-wrap">
+                    <span class="progress-meter-callout" id="leetcode-progress-meter-callout"></span>
+                    <div class="progress-meter-track">
+                        <div class="progress-meter-fill"></div>
                     </div>
                 </div>
-                <div class="body-mass-progress-meter-stats">
-                    <span class="body-mass-progress-meter-stat">
-                        <span id="leetcode-progress-meter-done" class="body-mass-progress-meter-pct">—</span>
-                        <span class="body-mass-progress-meter-stat-label">solved</span>
+                <div class="progress-meter-stats">
+                    <span class="progress-meter-stat">
+                        <span id="leetcode-progress-meter-done" class="progress-meter-pct">—</span>
+                        <span class="progress-meter-stat-label">solved</span>
                     </span>
-                    <span class="body-mass-progress-meter-stat">
-                        <span id="leetcode-progress-meter-remaining" class="body-mass-progress-meter-pct">—</span>
-                        <span class="body-mass-progress-meter-stat-label">left</span>
+                    <span class="progress-meter-stat">
+                        <span id="leetcode-progress-meter-remaining" class="progress-meter-pct">—</span>
+                        <span class="progress-meter-stat-label">left</span>
                     </span>
                 </div>
 
                 <!-- Solved problems' video hours out of all 250. -->
-                <div class="body-mass-progress-meter time-progress-meter" id="leetcode-minutes-meter">
-                    <div class="body-mass-progress-meter-track">
-                        <div class="body-mass-progress-meter-fill"></div>
+                <div class="progress-meter time-progress-meter" id="leetcode-minutes-meter">
+                    <div class="progress-meter-track">
+                        <div class="progress-meter-fill"></div>
                     </div>
-                    <div class="body-mass-progress-meter-stats">
-                        <span class="body-mass-progress-meter-stat">
-                            <span id="leetcode-minutes-meter-done" class="body-mass-progress-meter-pct">—</span>
-                            <span class="body-mass-progress-meter-stat-label">watched</span>
+                    <div class="progress-meter-stats">
+                        <span class="progress-meter-stat">
+                            <span id="leetcode-minutes-meter-done" class="progress-meter-pct">—</span>
+                            <span class="progress-meter-stat-label">watched</span>
                         </span>
-                        <span class="body-mass-progress-meter-stat">
-                            <span id="leetcode-minutes-meter-remaining" class="body-mass-progress-meter-pct">—</span>
-                            <span class="body-mass-progress-meter-stat-label">to watch</span>
+                        <span class="progress-meter-stat">
+                            <span id="leetcode-minutes-meter-remaining" class="progress-meter-pct">—</span>
+                            <span class="progress-meter-stat-label">to watch</span>
                         </span>
                     </div>
                 </div>
 
-                <div class="body-mass-progress-meter time-progress-meter" id="leetcode-time-meter">
-                    <div class="body-mass-progress-meter-track">
-                        <div class="body-mass-progress-meter-fill"></div>
+                <div class="progress-meter time-progress-meter" id="leetcode-time-meter">
+                    <div class="progress-meter-track">
+                        <div class="progress-meter-fill"></div>
                     </div>
-                    <div class="body-mass-progress-meter-stats">
-                        <span class="body-mass-progress-meter-stat">
-                            <span id="leetcode-time-meter-elapsed" class="body-mass-progress-meter-pct">—</span>
-                            <span class="body-mass-progress-meter-stat-label">elapsed</span>
+                    <div class="progress-meter-stats">
+                        <span class="progress-meter-stat">
+                            <span id="leetcode-time-meter-elapsed" class="progress-meter-pct">—</span>
+                            <span class="progress-meter-stat-label">elapsed</span>
                         </span>
-                        <span class="body-mass-progress-meter-stat">
-                            <span id="leetcode-time-meter-remaining" class="body-mass-progress-meter-pct">—</span>
-                            <span class="body-mass-progress-meter-stat-label">ahead</span>
-                            <span id="leetcode-time-meter-eta" class="body-mass-progress-meter-healthy"></span>
+                        <span class="progress-meter-stat">
+                            <span id="leetcode-time-meter-remaining" class="progress-meter-pct">—</span>
+                            <span class="progress-meter-stat-label">ahead</span>
+                            <span id="leetcode-time-meter-eta" class="progress-meter-goal"></span>
                         </span>
                     </div>
                 </div>
             </div>
 
             <!-- Daily Progress, Roadmap, then the filtered Problems table. -->
-            <div class="donut-grid health-metrics-grid">
+            <div class="donut-grid stacked-grid">
                 <div class="card">
                     <h3>Daily Progress</h3>
-                    <div class="chart-box chart-box-flush health-heatmap-box">
+                    <div class="chart-box chart-box-flush heatmap-box">
                         <div class="table-responsive" id="leetcode-heatmap-scroll">
                             <div class="leetcode-heatmap" id="leetcode-heatmap"></div>
                             <div class="leetcode-heatmap-months" id="leetcode-heatmap-months"></div>
@@ -2081,7 +930,7 @@
             </div>
 
             <!-- Odometer readings from transactions (track-car-service.js). -->
-            <div class="donut-grid health-metrics-grid">
+            <div class="donut-grid stacked-grid">
                 <div class="card">
                     <h3>Odometer &amp; Service</h3>
                     <div class="chart-box chart-box-flush">
@@ -2244,7 +1093,6 @@
             <div class="panel-header">
                 <h2>Settings</h2>
                 <button type="button" id="export-transactions-btn" class="btn panel-header-btn" title="Download every transaction as CSV">Export Transactions</button>
-                <button type="button" id="export-physique-btn" class="btn panel-header-btn" title="Download every Physique day as CSV">Export Physique</button>
                 <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add">➕</button>
             </div>
 
@@ -2254,7 +1102,7 @@
                 <div class="pagination panel-range" id="settings-tabs">
                     <button type="button" class="btn" data-route="ai" data-route-view aria-pressed="false">AI &amp; Keys</button>
                     <button type="button" class="btn" data-route="responses" data-route-view aria-pressed="false">AI Responses</button>
-                    <button type="button" class="btn" data-route="health" data-route-view aria-pressed="false">Health</button>
+                    <button type="button" class="btn" data-route="general" data-route-view aria-pressed="false">General</button>
                     <button type="button" class="btn" data-route="display" data-route-view aria-pressed="false">Display</button>
                     <button type="button" class="btn" data-route="all" data-route-view aria-pressed="false">All</button>
                 </div>
@@ -2627,39 +1475,12 @@
             <label>Key
                 <input type="text" id="setting-key" list="setting-key-options">
                 <datalist id="setting-key-options">
-                    <option>BODY_MASS_HEALTHY_KG</option>
-                    <option>CALORIE_DESIRED_KCAL</option>
-                    <option>SLEEP_DESIRED_HOURS</option>
-                    <option>FIBER_DESIRED_G</option>
-                    <option>ACTIVITY_DESIRED_MIN</option>
-                    <option>PROTEIN_DESIRED_G</option>
-                    <option>PROTEIN_DESIRED_G_PER_KG</option>
-                    <option>PROTEIN_DESIRED_G_PER_KG_MIN</option>
-                    <option>PROTEIN_DESIRED_G_PER_KG_MAX</option>
-                    <option>PROTEIN_DESIRED_G_MIN</option>
-                    <option>PROTEIN_DESIRED_G_MAX</option>
-                    <option>PROTEIN_G_PER_KG_LBM_MIN</option>
-                    <option>PROTEIN_G_PER_KG_LBM_MAX</option>
-                    <option>HEIGHT_CM</option>
-                    <option>NECK_CM</option>
-                    <option>WAIST_CM</option>
-                    <option>HIP_CM</option>
-                    <option>LBM_FORMULA</option>
-                    <option>BODY_MASS_GOAL_MODE</option>
-                    <option>INTAKE_TOLERANCE_KCAL</option>
-                    <option>RECOMPOSITION_MASS_KG</option>
-                    <option>LEAN_GAIN_WEEKLY_PCT</option>
-                    <option>BIRTH_DATE</option>
-                    <option>SEX</option>
-                    <option>WEEKLY_FAT_LOSS_KG</option>
-                    <option>WEEKLY_FAT_LOSS_PCT</option>
                     <option>RECURRING_EXPENSES</option>
                     <option>AI_PROVIDER</option>
                     <option>GROQ_API_KEY</option>
                     <option>GROQ_MODELS</option>
                     <option>OPENROUTER_API_KEY</option>
                     <option>OPENROUTER_MODELS</option>
-                    <option>USDA_FDC_API_KEY</option>
                     <option>TWELVE_DATA_API_KEY</option>
                     <option>ALPHA_VANTAGE_API_KEY</option>
                     <option>FINNHUB_API_KEY</option>
@@ -2667,6 +1488,8 @@
                     <option>MARKET_ATR_MULT</option>
                     <option>MARKET_RISK_FREE_PCT</option>
                     <option>PORTFOLIO_WRITE_MARKET_VALUE</option>
+                    <option>TAX_RATE_PCT</option>
+                    <option>BIRTH_DATE</option>
                 </datalist>
             </label>
             <!-- Multi-line for long values. -->
@@ -2720,411 +1543,6 @@
                 <button type="submit" id="work-time-day-off-btn" class="btn" title="Save this date as a holiday or day off: no Start, End or Break, Task 'Day off' if empty">Day Off</button>
                 <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
                 <button type="button" id="work-time-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div id="physique-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log a Physique" hidden>
-    <div class="modal-card">
-        <form id="physique-form" class="app-form">
-            <!-- Hidden on a Pattern; open on today only. -->
-            <details id="physique-day-details">
-                <summary>Day</summary>
-                <div class="form-row" id="physique-date-row">
-                    <label>Date
-                        <input type="date" id="physique-date">
-                    </label>
-                    <label>Body Mass
-                        <input type="text" id="physique-body-mass" inputmode="decimal" placeholder="e.g. 94 (kg)">
-                    </label>
-                </div>
-                <div class="form-row" id="physique-sleep-row">
-                    <label>Bed
-                        <input type="time" id="physique-bedtime">
-                    </label>
-                    <label>Wake
-                        <input type="time" id="physique-wake-time">
-                    </label>
-                </div>
-            </details>
-            <!-- Collapsed on any day but today (openPhysiqueForm). -->
-            <details id="physique-consumption-details">
-                <summary>Consumption</summary>
-                <div class="autocomplete-anchor">
-                    <textarea id="physique-consumption" aria-label="Consumption" rows="4" placeholder="e.g. 100g ground beef&#10;60g frozen okra&#10;38g onion&#10;12.5g tomato paste&#10;4.5g garlic"></textarea>
-                    <ul id="physique-consumption-suggestions" class="autocomplete-suggestions" hidden></ul>
-                </div>
-            </details>
-            <label hidden>Breakdown
-                <textarea id="physique-breakdown" rows="4"></textarea>
-            </label>
-
-            <!-- Totals from the Total row; Save sends G-L. -->
-            <label hidden>Calories In
-                <input type="text" id="physique-calories-in" placeholder="e.g. 2100 (kcal)">
-            </label>
-            <label hidden>Protein In
-                <input type="text" id="physique-protein-in" placeholder="e.g. 140 (g)">
-            </label>
-            <label hidden>Fiber
-                <input type="text" id="physique-fiber" placeholder="e.g. 23 (g)">
-            </label>
-            <label hidden>Fat
-                <input type="text" id="physique-fat" placeholder="e.g. 52 (g)">
-            </label>
-            <label hidden>Carbohydrate
-                <input type="text" id="physique-carbohydrate" placeholder="e.g. 187 (g)">
-            </label>
-            <label hidden>TEF
-                <input type="text" id="physique-tef" placeholder="e.g. 96 (kcal)">
-            </label>
-
-            <!-- Collapsed on any day but today (openPhysiqueForm). -->
-            <details id="physique-workout-details">
-                <summary>Workout</summary>
-                <div class="autocomplete-anchor">
-                    <textarea id="physique-workout" aria-label="Workout" rows="4" placeholder="e.g. 36x Rear Delt Fly machine (or cable)&#10;30x Seated Row machine&#10;36x Cable Bicep Curl&#10;30x Lat Pulldown"></textarea>
-                    <ul id="physique-workout-suggestions" class="autocomplete-suggestions" hidden></ul>
-                </div>
-            </details>
-            <!-- From the Total row below; Save sends these to N and O. -->
-            <label hidden>Activity Duration
-                <input type="text" id="physique-activity-duration" placeholder="e.g. 45 (min)">
-            </label>
-            <label hidden>Calories Out
-                <input type="text" id="physique-calories-out" placeholder="e.g. 520 (kcal)">
-            </label>
-
-            <p id="physique-form-error" class="status" hidden></p>
-
-            <div class="modal-actions">
-                <!-- No `capture`: iOS Camera switch can reload and lose the listener. -->
-                <input type="file" id="physique-scan-input" accept="image/*" hidden>
-                <button type="button" id="physique-scan-btn" class="btn btn-icon" title="Take a photo of your meal — AI identifies foods and estimates portions, then pre-fills Consumption" aria-label="Scan">📷</button>
-                <!-- 🔁 / 📅 flip the form between day and Pattern in place; 💾 writes the same row. -->
-                <button type="button" id="physique-make-day-btn" class="btn btn-icon" title="Make this Pattern a regular day — brings back Date (today), Body Mass, Sleep and Workout; 💾 saves it over this Pattern" aria-label="Make Day" hidden>📅</button>
-                <button type="button" id="physique-pattern-btn" class="btn btn-icon" title="Make this day a Pattern — no date, always listed at the top, excluded from every chart and Insight mode; 💾 saves it over this day" aria-label="Make Pattern">🔁</button>
-                <button type="button" id="physique-form-micro-btn" class="btn btn-icon" title="Show this day's real, measured nutrient totals from its pulled 🧬 Micronutrients — needs the day already saved" aria-label="Micronutrients">🧬</button>
-                <button type="button" id="physique-calc-btn" class="btn btn-icon" title="Calculate" aria-label="Calculate">🧮</button>
-                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
-                <button type="button" id="physique-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
-            </div>
-
-            <div id="physique-calc-breakdown" class="card" hidden>
-                <h3>Consumption Breakdown</h3>
-                <div class="table-responsive table-compact">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Amount</th>
-                            <th title="Calories">Cal</th>
-                            <th title="Protein (g)">Pro</th>
-                            <th title="Fiber (g) — this ingredient's own typed Fiber if it has one, else read from its pulled 🧬 Micronutrients">DF</th>
-                            <th title="Fat (g) — this ingredient's own typed Fat if it has one, else read from its pulled 🧬 Micronutrients">Fat</th>
-                            <th title="Carbohydrate (g) — this ingredient's own typed Carb if it has one, else read from its pulled 🧬 Micronutrients">Crb</th>
-                            <th title="Estimated Thermic Effect of Food (kcal) — this ingredient's own typed TEF if it has one, else Protein 25%, Carbohydrate 7.5%, Fat 2% of that macro's own calories by default (tune under Settings: TEF_PROTEIN_PERCENT, TEF_CARB_PERCENT, TEF_FAT_PERCENT)">TEF</th>
-                            <th title="✅ means the item was found in your own Nutrition table; anything else names the estimator that priced it, followed by 💾 to bank it for next time" aria-label="Source"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="physique-calc-breakdown-body"></tbody>
-                </table>
-                </div>
-            </div>
-            <div id="physique-activity-breakdown" class="card" hidden>
-                <h3>Workout Breakdown</h3>
-                <div class="table-responsive table-compact">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Amount</th>
-                            <th title="Metabolic Equivalent of Task — the intensity this exercise is priced at">MET</th>
-                            <th title="Active time in minutes, net of rest">Dur</th>
-                            <th title="Calories">Cal</th>
-                            <th title="✅ means the exercise was found in your own Activity sheet; AI means its MET was estimated, followed by 💾 to save it and ✏️ to fix it first; Default means it was priced at the default MET" aria-label="Source"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="physique-activity-breakdown-body"></tbody>
-                </table>
-                </div>
-            </div>
-            <!-- Status card labels, from this form's fields. -->
-            <div id="physique-derived" class="card">
-                <h3>Summary</h3>
-                <div class="table-responsive table-compact">
-                    <table id="physique-derived-table">
-                        <thead>
-                            <tr><th>Name</th><th>Amount</th><th>Desire</th><th>Remain</th><th>Unit</th><th title="✅ meets the desired figure, ❌ misses it" aria-label="Status"></th></tr>
-                        </thead>
-                        <tbody>
-                            <tr title="This day's body-mass reading; Desire is the healthy body mass ± the glycogen swing"><td>m</td><td id="physique-mass-reading"></td><td id="physique-mass-reading-desire"></td><td id="physique-mass-reading-remain"></td><td>kg</td><td></td></tr>
-                            <tr title="The L_p-day rolling average body-mass; Desire is the healthy body mass under Settings"><td>m̄</td><td id="physique-mass-mean"></td><td id="physique-mass-mean-desire"></td><td id="physique-mass-mean-remain"></td><td>kg</td><td></td></tr>
-                            <tr title="The smoothed body-mass trend's change per day; Desire is the plan's own weekly fat-loss rate as a daily rate"><td>Δm</td><td id="physique-mass-delta"></td><td id="physique-mass-delta-desire"></td><td id="physique-mass-delta-remain"></td><td>kg</td><td></td></tr>
-                            <tr class="physique-derived-group-end" title="BMI at the rolling average body-mass; Desire is BMI at the healthy body mass"><td>BMI</td><td id="physique-mass-bmi"></td><td id="physique-mass-bmi-desire"></td><td id="physique-mass-bmi-remain"></td><td>kg/m²</td><td></td></tr>
-                            <tr title="Protein from the Consumption breakdown; Desire is the protein band (Settings/Tune), as the Intake Macros card shows it"><td>Pro</td><td id="physique-macro-protein"></td><td id="physique-macro-protein-desire"></td><td id="physique-macro-protein-remain"></td><td>g</td><td></td></tr>
-                            <tr title="Dietary fibre from the Consumption breakdown; Desire is the fibre band"><td>DF</td><td id="physique-macro-fiber"></td><td id="physique-macro-fiber-desire"></td><td id="physique-macro-fiber-remain"></td><td>g</td><td></td></tr>
-                            <tr title="Fat from the Consumption breakdown; Desire is the fat band"><td>Fat</td><td id="physique-macro-fat"></td><td id="physique-macro-fat-desire"></td><td id="physique-macro-fat-remain"></td><td>g</td><td></td></tr>
-                            <tr class="physique-derived-group-end" title="Carbohydrate from the Consumption breakdown; Desire is the carbohydrate band"><td>Crb</td><td id="physique-macro-carb"></td><td id="physique-macro-carb-desire"></td><td id="physique-macro-carb-remain"></td><td>g</td><td></td></tr>
-                            <tr title="Total Energy Intake — Calories In as typed so far; Desire is the desired intake (Settings/Tune)"><td>TEI</td><td id="physique-tei"></td><td id="physique-tei-desire"></td><td id="physique-tei-remain"></td><td>kcal</td><td></td></tr>
-                            <tr title="Thermic Effect of Food — TEF as typed, else estimated off Calories In; Desire is TEF at the desired intake"><td>TEF</td><td id="physique-tef-derived"></td><td id="physique-tef-desire"></td><td id="physique-tef-derived-remain"></td><td>kcal</td><td></td></tr>
-                            <tr title="Active Energy Expenditure — Calories Out from the Workout breakdown; Desire is the desired activity (Settings)"><td>AEE</td><td id="physique-aee"></td><td id="physique-aee-desire"></td><td id="physique-aee-remain"></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end" title="Sleep Deprivation Effect — how much a short night is costing (or adding to) this day's balance, off Bed and Wake; Desire is 0 — a full night costs nothing"><td>SD</td><td id="physique-sleep-deprivation"></td><td id="physique-sleep-deprivation-desire"></td><td id="physique-sleep-deprivation-remain"></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end"><td>BMR_mif</td><td id="physique-bmr-mif"></td><td></td><td></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end"><td>BMR_kat</td><td id="physique-bmr-kat"></td><td></td><td></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end"><td>BMR_cal</td><td id="physique-bmr-cal"></td><td></td><td></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end"><td>BMR_adp</td><td id="physique-bmr-adp"></td><td></td><td></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end"><td>BMR_avg</td><td id="physique-bmr-avg"></td><td></td><td></td><td>kcal</td><td></td></tr>
-                            <tr class="physique-derived-group-end" title="Maintenance: BMR + AEE, the intake that would hold body mass still; Desire is BMR + the desired AEE, as the Status card shows it"><td>M</td><td id="physique-maintenance"></td><td id="physique-maintenance-desire"></td><td id="physique-maintenance-remain"></td><td>kcal</td><td></td></tr>
-                            <tr title="This day's energy balance: TEI − maintenance − AEE − TEF + SD; Desire is the plan's own desired deficit"><td>D</td><td id="physique-balance"></td><td id="physique-balance-desire"></td><td id="physique-balance-remain"></td><td>kcal</td><td></td></tr>
-                            <tr title="The mass change Balance implies (D ÷ ~7700 kcal/kg) — not measured on the scale, that's Δm above; Desire is the plan's own weekly fat-loss rate in grams/day"><td>Δm′</td><td id="physique-mass-delta-prime"></td><td id="physique-mass-delta-prime-desire"></td><td id="physique-mass-delta-prime-remain"></td><td>g</td><td></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div id="physique-micro-modal" class="modal" role="dialog" aria-modal="true" aria-label="Micronutrients" hidden>
-    <div class="modal-card">
-        <div class="panel-section card">
-            <h3>Micronutrients</h3>
-            <div class="table-responsive">
-                <table id="physique-micro-table" class="table-compact">
-                    <thead>
-                        <tr>
-                            <th>Nutrient</th>
-                            <th>Amount</th>
-                            <th>Supp / day</th>
-                            <th>Ideal / day</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="physique-micro-body"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="modal-actions">
-            <button type="button" id="physique-micro-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
-        </div>
-    </div>
-</div>
-
-<!-- Physique's 🧬 page: range table (health-physique.js). -->
-<div id="physique-micro-range-modal" class="modal" role="dialog" aria-modal="true" aria-label="Micronutrients" hidden>
-    <div class="modal-card">
-        <div class="panel-section card">
-            <h3>Range</h3>
-            <div class="pagination panel-range" id="physique-micro-range"></div>
-        </div>
-
-        <div class="panel-section card">
-            <h3>Micronutrients</h3>
-            <div class="table-responsive">
-                <table id="physique-micro-range-table" class="table-compact">
-                    <thead>
-                        <tr>
-                            <th>Nutrient</th>
-                            <th>Total (period)</th>
-                            <th>Avg / day</th>
-                            <th>Supp / day</th>
-                            <th>Ideal / day</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="physique-micro-range-body"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="modal-actions">
-            <button type="button" id="physique-micro-range-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
-        </div>
-    </div>
-</div>
-
-<div id="activity-instruction-modal" class="modal" role="dialog" aria-modal="true" aria-label="Instructions on the Activities" hidden>
-    <div class="modal-card">
-        <!-- One tile per Group (renderInstructionList). -->
-        <div class="card" id="instruction-groups-card">
-            <h3>Workouts</h3>
-            <div class="page-tiles instruction-groups" id="instruction-groups"></div>
-        </div>
-
-        <!-- Copy of Indicator's Activity Rotation; hidden on a Group page. -->
-        <div class="body-mass-projection-wrap card page-rotation-card" id="instruction-rotation-card">
-            <h3>Activity Rotation</h3>
-
-            <div class="protein-rotation-charts">
-                <div class="chart-box chart-box-flush">
-                    <canvas id="activity-rotation-chart-gym"></canvas>
-                </div>
-                <div class="chart-box chart-box-flush">
-                    <canvas id="activity-rotation-donut-gym"></canvas>
-                </div>
-            </div>
-
-            <div class="donut-legend" id="activity-rotation-legend-gym"></div>
-        </div>
-        <div class="instruction-body" id="instruction-body"></div>
-
-        <div class="modal-actions">
-            <button type="button" id="guide-log-btn" class="btn btn-icon" title="Tick activities to log them" aria-label="Log ticked" hidden disabled>📝</button>
-            <button type="button" id="activity-instruction-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
-        </div>
-    </div>
-</div>
-
-<div id="activity-modal" class="modal" role="dialog" aria-modal="true" aria-label="Add Activity" hidden>
-    <div class="modal-card">
-        <form id="activity-form" class="app-form">
-            <div class="form-row form-row-3">
-                <label>Category
-                    <input type="text" id="activity-category" list="activity-category-options" placeholder="e.g. Strength, Cardio, NEAT">
-                </label>
-                <label>Weekly Desired
-                    <input type="text" id="activity-weekly-desired" placeholder="optional — sessions/week this Group should hit, e.g. 7 for NEAT — same on every row of the Group, leave blank to exclude from Activity Rotation">
-                </label>
-                <label>Group
-                    <input type="text" id="activity-group" list="activity-group-options" placeholder="e.g. Push, Pull, Legs">
-                </label>
-            </div>
-            <datalist id="activity-category-options"></datalist>
-            <datalist id="activity-group-options"></datalist>
-            <label>Name
-                <input type="text" id="activity-name" placeholder="e.g. Seated Row machine">
-            </label>
-            <div class="form-row">
-                <label>Muscle Group
-                    <input type="text" id="activity-muscle-group" list="activity-muscle-group-options" placeholder="e.g. Back, Chest, Core">
-                </label>
-                <label>Unit
-                    <select id="activity-unit">
-                        <option value="x">x — reps</option>
-                        <option value="sec">sec — timed hold</option>
-                        <option value="step">step — step count</option>
-                        <option value="min">min — fixed duration</option>
-                    </select>
-                </label>
-            </div>
-            <datalist id="activity-muscle-group-options"></datalist>
-            <div class="form-row">
-                <label>Sets x Reps
-                    <input type="text" id="activity-amount" placeholder="e.g. 3 x 10, or 6000 step">
-                </label>
-                <label>Rest
-                    <input type="text" id="activity-rest" placeholder="e.g. 90 sec">
-                </label>
-            </div>
-            <div class="form-row">
-                <label>Load
-                    <input type="text" id="activity-weight" placeholder="e.g. 30kg or 60lb">
-                </label>
-                <label>MET
-                    <input type="text" id="activity-met" placeholder="e.g. 5 — blank uses the default">
-                </label>
-            </div>
-            <label>Image
-                <input type="text" id="activity-image" placeholder="e.g. assets/images/activities/seated-row.gif">
-            </label>
-            <img id="activity-image-preview" class="activity-image-preview" alt="Movement guide preview" hidden>
-
-            <p id="activity-form-error" class="status" hidden></p>
-
-            <div class="modal-actions">
-                <button type="button" id="activity-update-btn" class="btn btn-icon" hidden title="Save these changes, then find every Physique day whose Workout mentions this activity's OLD name, rename those lines (if the name changed) and reprice that day's Duration and Calories Out at the new MET" aria-label="Update">🔄</button>
-                <button type="button" id="activity-log-btn" class="btn btn-icon" title="Log this activity as today's workout" aria-label="Log">📝</button>
-                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
-                <button type="button" id="activity-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div id="nutrition-modal" class="modal" role="dialog" aria-modal="true" aria-label="Add Ingredient" hidden>
-    <div class="modal-card">
-        <form id="nutrition-form" class="app-form">
-            <label>Group
-                <input type="text" id="nutrition-group" list="nutrition-group-options" placeholder="optional — e.g. Dairy, Poultry, Grain">
-            </label>
-            <datalist id="nutrition-group-options"></datalist>
-            <label>Name
-                <input type="text" id="nutrition-name">
-            </label>
-            <label>Protein %
-                <input type="text" id="nutrition-protein-percent" placeholder="optional — leave blank to exclude from Protein Source Rotation">
-            </label>
-            <label title="Complete never changes Amount">Amount
-                <input type="text" id="nutrition-amount" placeholder="32g (1x)">
-            </label>
-            <div class="autocomplete-anchor">
-                <ul id="nutrition-usda-choices" class="autocomplete-suggestions" hidden></ul>
-            </div>
-            <p class="hint" id="nutrition-usda-source" hidden></p>
-            <div class="autocomplete-anchor" id="nutrition-swap" hidden>
-                <label>Swap with
-                    <input type="text" id="nutrition-swap-name" placeholder="🔍 Search your ingredients, then click one" autocomplete="off">
-                </label>
-                <ul id="nutrition-swap-choices" class="autocomplete-suggestions" hidden></ul>
-            </div>
-
-            <!-- Tune's rows; a ticked row is kept as typed. -->
-            <div class="formula-inputs" id="nutrition-fields">
-                <label class="formula-row">
-                    <input type="checkbox" id="nutrition-lock-calories" data-lock-name="Calories">
-                    <span class="formula-name">Calories</span>
-                    <input type="text" id="nutrition-calories">
-                    <span class="formula-unit">kcal</span>
-                </label>
-                <label class="formula-row">
-                    <input type="checkbox" id="nutrition-lock-protein" data-lock-name="Protein">
-                    <span class="formula-name">Protein</span>
-                    <input type="text" id="nutrition-protein">
-                    <span class="formula-unit">g</span>
-                </label>
-                <label class="formula-row">
-                    <input type="checkbox" id="nutrition-lock-fiber" data-lock-name="Dietary Fiber">
-                    <span class="formula-name">Dietary Fiber</span>
-                    <input type="text" id="nutrition-fiber">
-                    <span class="formula-unit">g</span>
-                </label>
-                <label class="formula-row">
-                    <input type="checkbox" id="nutrition-lock-fat" data-lock-name="Fat">
-                    <span class="formula-name">Fat</span>
-                    <input type="text" id="nutrition-fat">
-                    <span class="formula-unit">g</span>
-                </label>
-                <label class="formula-row">
-                    <input type="checkbox" id="nutrition-lock-carb" data-lock-name="Carbohydrates">
-                    <span class="formula-name">Carbohydrates</span>
-                    <input type="text" id="nutrition-carb">
-                    <span class="formula-unit">g</span>
-                </label>
-                <label class="formula-row" title="Blank uses the Atwater/TEF-share estimate">
-                    <input type="checkbox" id="nutrition-lock-tef" data-lock-name="TEF">
-                    <span class="formula-name">TEF</span>
-                    <input type="text" id="nutrition-tef">
-                    <span class="formula-unit">kcal</span>
-                </label>
-                <hr class="formula-divider" id="nutrition-micro-divider" hidden>
-            </div>
-
-            <p id="nutrition-form-error" class="status" hidden></p>
-
-            <div class="modal-actions">
-                <!-- No `capture`: see physique-scan-input. -->
-                <input type="file" id="nutrition-scan-input" accept="image/*" hidden>
-                <button type="button" id="nutrition-scan-btn" class="btn btn-icon" title="Take a photo of the product's Nutrition Facts label — AI reads it and fills the values below (ticked rows are kept as typed)" aria-label="Scan">📷</button>
-                <button type="button" id="nutrition-pull-micros-single-btn" class="btn btn-icon" title="List the typed Name's top 10 USDA FoodData Central matches (branded foods too) and fill Calories, Protein and the full Micronutrients panel from the one you pick, scaled to Amount — Amount itself must already carry a real gram figure, and is never touched" aria-label="Complete">🧲</button>
-                <button type="button" id="nutrition-normalize-btn" class="btn btn-icon" title="Capitalize each word of Name, then rescale Amount to 100g and multiply Calories, Protein, Fiber, Fat, Carb, TEF and any pulled Micronutrients by the same factor — the gram rescale needs Amount to already carry a real gram figure" aria-label="Norm">📏</button>
-                <button type="button" id="nutrition-update-btn" class="btn btn-icon" hidden title="Save these changes, then find every Physique day whose Consumption mentions this ingredient's OLD name and rewrite those lines (renaming them if the name changed) plus their Breakdown entries and day totals to match — for any line whose unit can't be locally rescaled (e.g. cup, tbsp), only the name is updated" aria-label="Update">🔄</button>
-                <button type="button" id="nutrition-swap-btn" class="btn btn-icon" hidden title="Swap for another ingredient, saved or not: every Physique day that logged this gets the amount with the same calories" aria-label="Swap">🔀</button>
-                <button type="button" id="nutrition-log-btn" class="btn btn-icon" title="Log this ingredient as today's Consumption" aria-label="Log">📝</button>
-                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
-                <button type="button" id="nutrition-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
             </div>
         </form>
     </div>
@@ -3346,26 +1764,7 @@
 <script src="assets/script/cache.js"></script>
 <script src="assets/script/ui-helpers.js"></script>
 <script src="assets/script/ai.js"></script>
-<script src="assets/script/health-nutrition-usda.js"></script>
-<script src="assets/script/health-nutrient-desired.js"></script>
-<script src="assets/script/health-nutrition.js"></script>
-<script src="assets/script/health-nutrition-temporary.js"></script>
-<script src="assets/script/health-physique-estimator.js"></script>
 <script src="assets/script/charts-base.js"></script>
-<script src="assets/script/health-math.js"></script>
-<script src="assets/script/health-chart.js"></script>
-<script src="assets/script/health-chart-body-mass.js"></script>
-<script src="assets/script/health-chart-intake.js"></script>
-<script src="assets/script/health-chart-protein.js"></script>
-<script src="assets/script/health-chart-fiber.js"></script>
-<script src="assets/script/health-chart-fat.js"></script>
-<script src="assets/script/health-chart-carb.js"></script>
-<script src="assets/script/health-chart-activity.js"></script>
-<script src="assets/script/health-chart-sleep.js"></script>
-<script src="assets/script/health-chart-projection.js"></script>
-<script src="assets/script/health-chart-energy-balance.js"></script>
-<script src="assets/script/health-chart-safe-pace.js"></script>
-<script src="assets/script/health-chart-heatmap.js"></script>
 <script src="assets/script/finance-chart.js"></script>
 <script src="assets/script/finance-market-data.js"></script>
 <script src="assets/script/finance-market-math.js"></script>
@@ -3383,11 +1782,6 @@
 <script src="assets/script/finance-market.js"></script>
 <script src="assets/script/track-work-time.js"></script>
 <script src="assets/script/csv.js"></script>
-<script src="assets/script/health-activity-catalogue.js"></script>
-<script src="assets/script/health-physique.js"></script>
-<script src="assets/script/health-physique-breakdown.js"></script>
-<script src="assets/script/health-activity.js"></script>
-<script src="assets/script/health-activity-estimator.js"></script>
 <script src="assets/script/track-contact.js"></script>
 <script src="assets/script/settings.js"></script>
 <script src="assets/script/track-travel.js"></script>
@@ -3395,21 +1789,6 @@
 <script src="assets/script/track-leetcode-roadmap.js"></script>
 <script src="assets/script/track-leetcode-cheatsheet.js"></script>
 <script src="assets/script/track-leetcode.js"></script>
-<script src="assets/script/health-insight-wellness.js"></script>
-<script src="assets/script/health-insight-food.js"></script>
-<script src="assets/script/health-insight-micronutrient.js"></script>
-<script src="assets/script/health-insight-activity.js"></script>
-<script src="assets/script/health-insight-protein.js"></script>
-<script src="assets/script/health-insight-plan.js"></script>
-<script src="assets/script/health-insight-pattern.js"></script>
-<!-- After the five above: INSIGHT_MODES reads their prompts. -->
-<script src="assets/script/health-insight.js"></script>
-<script src="assets/script/health-tune-fields.js"></script>
-<script src="assets/script/health-tune-render.js"></script>
-<script src="assets/script/health-tune.js"></script>
-<script src="assets/script/health-tune-calibration.js"></script>
-<script src="assets/script/health-chart-protein-rotation.js"></script>
-<script src="assets/script/health-chart-activity-rotation.js"></script>
 <script src="assets/script/finance-insight.js"></script>
 <script src="assets/script/gate.js"></script>
 <script src="assets/script/version.js"></script>

@@ -9,7 +9,7 @@ Every address in Ledger, with the breadcrumb step that names it.
 - **Five levels:** home, section, page, then views, forms and rows, then sub-pages.
 - **One build:** every address loads the same `index.html`; a page folder holds only a stub.
 - **Row addresses:** have no stub; GitHub Pages serves `404.html`, which loads the app and opens the row.
-- **Breadcrumbs:** each node's name is its step, as in `Ledger / Health / Physique / 2026-10-17 / Micronutrients`.
+- **Breadcrumbs:** each node's name is its step, as in `Ledger / Finance / Transaction / 2026-10-05-grocer / Duplicate`.
 - **Order:** sections, pages and views follow the menu, tile and button order; it also sets the slide direction.
 
 ## Levels
@@ -17,54 +17,25 @@ Every address in Ledger, with the breadcrumb step that names it.
 | Level | What it is | Example breadcrumb | Address |
 |---|---|---|---|
 | 0 | Home, the Ledger hub | Ledger | `/` |
-| 1 | Section, a hub of page tiles | Ledger / Health | `/health/` |
-| 2 | Page, one block of a section | … / Health / Physique | `/health/physique/` |
-| 3 | View, a page's own tile or tab | … / Insight / Plan | `/health/insight/plan/` |
-| 3 | Form, opened by a header button | … / Physique / Log | `/health/physique/log/` |
-| 3 | Row, a table row's own form | … / Physique / 2026-10-17 | `/health/physique/2026-10-17/` |
-| 4 | Sub-page, inside a form or row | … / 2026-10-17 / Micronutrients | `/health/physique/2026-10-17/micronutrients/` |
+| 1 | Section, a hub of page tiles | Ledger / Finance | `/finance/` |
+| 2 | Page, one block of a section | … / Finance / Transaction | `/finance/transaction/` |
+| 3 | View, a page's own tile or tab | … / Insight / Snapshot | `/finance/insight/snapshot/` |
+| 3 | Form, opened by a header button | … / Transaction / Log | `/finance/transaction/log/` |
+| 3 | Row, a table row's own form | … / Transaction / 2026-10-05-grocer | `/finance/transaction/2026-10-05-grocer/` |
+| 4 | Sub-page, inside a row | … / 2026-10-05-grocer / Duplicate | `/finance/transaction/2026-10-05-grocer/duplicate/` |
 
 ## Placeholders
 
-- **`<…>`:** filled per row with a slug: lowercase words joined by hyphens (`Chicken Breast` → `chicken-breast`).
+- **`<…>`:** filled per row with a slug: lowercase words joined by hyphens (`Home Rent` → `home-rent`).
 - **Repeats:** a second row with the same slug gets `-2`, then `-3`, in sheet order.
 - **Stubs:** every address without a placeholder has its own `index.html` and a line in `sitemap.xml`.
 - **Left out of `sitemap.xml`:** row addresses, which would publish sheet data.
 
-## Home and Health
+## Home
 
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
 | Ledger | Home | `/` | Logo, tab bar |
-| Health | Section | `/health/` | Menu |
-| Chart | Page | `/health/chart/` | Tile |
-| Physique | Page | `/health/physique/` | Tile |
-| Micronutrients | Form | `/health/physique/micronutrients/` | 🧬 |
-| Log | Form | `/health/physique/log/` | 📝 |
-| `<date>` or `pattern-<n>` | Row | `/health/physique/<date>/` | Row ✏️; 📍 Today opens today's |
-| Micronutrients | Sub-page | `/health/physique/<date>/micronutrients/` | Row 🧬 |
-| Duplicate | Sub-page | `/health/physique/<date>/duplicate/` | Row 📋 |
-| Nutrition | Page | `/health/nutrition/` | Tile |
-| Add | Form | `/health/nutrition/add/` | ➕ |
-| `<ingredient>` | Row | `/health/nutrition/<ingredient>/` | Row ✏️ |
-| Activity | Page | `/health/activity/` | Tile |
-| Workouts | Form | `/health/activity/workouts/` | 💪 |
-| `<group>` | Sub-page | `/health/activity/workouts/<group>/` | Group |
-| Add | Form | `/health/activity/add/` | ➕ |
-| `<activity>` | Row | `/health/activity/<activity>/` | Row ✏️ |
-| Duplicate | Sub-page | `/health/activity/<activity>/duplicate/` | Row 📋 |
-| Insight | Page | `/health/insight/` | Tile |
-| Plan | View | `/health/insight/plan/` | Mode tile |
-| Wellness | View | `/health/insight/wellness/` | Mode tile |
-| Food | View | `/health/insight/food/` | Mode tile |
-| Micronutrient | View | `/health/insight/micronutrient/` | Mode tile |
-| Activity | View | `/health/insight/activity/` | Mode tile |
-| Protein | View | `/health/insight/protein/` | Mode tile |
-| Pattern | View | `/health/insight/pattern/` | Mode tile |
-| Tune | Page | `/health/tune/` | Tile |
-
-- **Today alias:** `/health/physique/today/`, or today's date before today is logged, opens a new Log.
-- **Old address:** `/health/activity/gym/` only redirects to `/health/activity/workouts/`.
 
 ## Finance
 
@@ -126,7 +97,7 @@ A section with one block, so its addresses skip the block slug.
 | Settings | Section | `/setting/` | Account menu (no tab); opens on AI & Keys |
 | AI & Keys | View | `/setting/ai/` | Tab |
 | AI Responses | View | `/setting/responses/` | Tab |
-| Health | View | `/setting/health/` | Tab |
+| General | View | `/setting/general/` | Tab |
 | Display | View | `/setting/display/` | Tab |
 | All | View | `/setting/all/` | Tab |
 | Add | Form | `/setting/add/` | ➕ |

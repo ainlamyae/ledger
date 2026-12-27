@@ -2,7 +2,7 @@
 
 [Docs](../README.md) › Guide
 
-The Track section logs everything outside health and money: LeetCode practice, work hours, car service, travel and applications.
+The Track section logs everything outside money: LeetCode practice, work hours, car service, travel and applications.
 
 ## At a glance
 
@@ -18,7 +18,7 @@ The Track section logs everything outside health and money: LeetCode practice, w
 
 ### What it shows
 
-- **Progress:** three bars, as Health's Progress card.
+- **Progress:** three bars.
   - **Problems:** `45/250`, then solved and left; a mark every 25.
   - **Video time:** hours watched of all 250 problems' videos (a solve's Duration, else its video's), and hours to watch.
   - **Time:** days since the first solve and days ahead at your recent pace, with the finish date.

@@ -210,7 +210,7 @@ function checkLeetcodeBadge() {
 function setLeetcodeMeter(meter, pct, markStep) {
   meter.style.setProperty('--meter-pct', `${pct}`);
   meter.style.setProperty('--fill-pct', `${Math.round(pct)}`);
-  if (markStep !== undefined) meter.querySelector('.body-mass-progress-meter-track').style.setProperty('--mark-step', `${markStep}`);
+  if (markStep !== undefined) meter.querySelector('.progress-meter-track').style.setProperty('--mark-step', `${markStep}`);
 }
 
 // A solve's logged minutes, else its video's.
@@ -225,7 +225,7 @@ function leetcodeCount(problems, solves) {
   return `${solved.length}/${problems.length} (${watched}/${total})`;
 }
 
-// Health's Progress meter over the NeetCode 250, then video minutes, then time:
+// Progress over the NeetCode 250, then video minutes, then time:
 // days since the first solve against days to go at last week's pace.
 function renderLeetcodeProgress(solves) {
   const total = NEETCODE_250.length;
@@ -247,7 +247,7 @@ function renderLeetcodeProgress(solves) {
   const etaEl = document.getElementById('leetcode-time-meter-eta');
   time.style.setProperty('--meter-pct', '0');
   time.style.removeProperty('--fill-pct');
-  time.querySelector('.body-mass-progress-meter-track').style.removeProperty('--mark-step');
+  time.querySelector('.progress-meter-track').style.removeProperty('--mark-step');
   elapsedEl.textContent = '—';
   remainingEl.textContent = '—';
   etaEl.textContent = '';
@@ -281,7 +281,7 @@ function renderLeetcodeProgress(solves) {
   etaEl.textContent = `→ ${shortYearDate(isoFromDate(eta))}`;
 }
 
-// Solves per day from the first solve's Monday to today, as Health Chart's All:
+// Solves per day from the first solve's Monday to today:
 // a column per week. Each day shows its count, shaded by its video minutes up
 // to the longest day's.
 function renderLeetcodeHeatmap() {
@@ -457,7 +457,7 @@ function renderLeetcodeProblems(solves) {
     const notes = logs.map((l) => l.notes).filter(Boolean).join(' · ');
     const solvedText = logs.length ? `${shortYearDate(logs[0].date)}${logs.length > 1 ? ` ×${logs.length}` : ''}` : '';
     const actions = document.createElement('td');
-    actions.className = 'workout-actions-cell';
+    actions.className = 'row-actions-cell';
     // The outside links, as buttons like ✏️/🗑️.
     const open = (href) => () => window.open(href, '_blank', 'noopener');
     actions.append(...LEETCODE_LINKS.map(({ key, emoji, title: linkTitle, href }) => makeRowActionButton({
@@ -565,7 +565,7 @@ async function submitLeetcodeForm() {
 // the end, an old one renamed); `row` null appends. Returns the sheet row.
 async function writeLeetcodeLog(log, row = null) {
   const tab = CONFIG.SHEETS.LEETCODE;
-  const cellRange = (key, r) => sheetRange(tab, `${physiqueColumnLetter(leetcodeColumnIndex[key])}${r}`);
+  const cellRange = (key, r) => sheetRange(tab, `${sheetColumnLetter(leetcodeColumnIndex[key])}${r}`);
   leetcodeSheetId = await ensureSheetTab(tab, LEETCODE_HEADERS);
   if (!Object.keys(leetcodeColumnIndex).length) await refreshLeetcode();
   const header = [];
@@ -580,7 +580,7 @@ async function writeLeetcodeLog(log, row = null) {
     const width = Math.max(...Object.values(leetcodeColumnIndex)) + 1;
     const values = Array(width).fill('');
     LEETCODE_COLUMNS.forEach(([key]) => { values[leetcodeColumnIndex[key]] = log[key] ?? ''; });
-    return appendedRow(await appendValues(sheetRange(tab, `A2:${physiqueColumnLetter(width - 1)}`), [values], 'RAW'));
+    return appendedRow(await appendValues(sheetRange(tab, `A2:${sheetColumnLetter(width - 1)}`), [values], 'RAW'));
   }
   await batchUpdateValues(LEETCODE_COLUMNS.map(([key]) => ({ range: cellRange(key, row), values: [[log[key] ?? '']] })), 'RAW');
   return row;

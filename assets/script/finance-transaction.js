@@ -21,7 +21,7 @@ let currentPage = 1;
 let listenersAttached = false;
 let txSort = { key: null, dir: 1 };
 let selectedRows = new Set();
-// Tells "not loaded yet" from "loaded, zero transactions" (like physiqueDataLoaded).
+// Tells "not loaded yet" from "loaded, zero transactions".
 let transactionsDataLoaded = false;
 
 // --- Helpers shared by the Finance transaction, account and breakdown files ---

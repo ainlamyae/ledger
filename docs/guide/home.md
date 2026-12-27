@@ -6,14 +6,12 @@ The home page (`/`) is an overview of every section: each section's glance cards
 
 ## At a glance
 
-- **Glance cards:** Health's Today cards and Finance's summary cards, the same ones each hub shows.
+- **Glance cards:** Finance's summary cards, the same ones its hub shows.
 - **Tiles:** one card per section, titled with its name, holding a tile per page; a tile opens that page.
 - **Badges:** tiles carry the same red badges as on the hubs (overdue logs, stale reads, met alerts).
 
 ## What it shows
 
-- **Health:** Status, Intake Macros, Physical Activity, Sleep and Progress; Micronutrient Gaps sits under the Health tiles.
-  - See [Health — Today](health/today.md) for what each row means.
 - **Finance:** Net Worth, Monthly Cash Flow, Monthly Income, Monthly Expenditure, then a Cumulative Net Worth line.
   - See [Finance — Overview](finance/overview.md#summary).
 - **Track:** tiles only (LeetCode, Work Time, Car Service, Travel, Application).
@@ -21,7 +19,7 @@ The home page (`/`) is an overview of every section: each section's glance cards
 
 ## Actions
 
-- **Open a page:** click a tile; quick-action tiles (**Today**, **Workouts**, **Micronutrients**) open their form or view directly.
+- **Open a page:** click a tile.
 
 ## Data
 
@@ -39,4 +37,4 @@ The home page (`/`) is an overview of every section: each section's glance cards
 ## Related
 
 - [Navigation](navigation.md): hubs, sidebar, tab bar and the account menu.
-- [Finance — Overview](finance/overview.md) and [Health — Today](health/today.md): the glance cards.
+- [Finance — Overview](finance/overview.md): the glance cards.

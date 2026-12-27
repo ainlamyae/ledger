@@ -10,7 +10,7 @@ How Ledger is put together: a static site that talks to Google's APIs straight f
 - **One markup file:** `index.html` holds every block; each section page fetches it and shows one group.
 - **No build step:** vanilla ES6+ in classic `<script>` tags sharing one global scope, loaded in a fixed order.
 - **Sheets is the database:** each user's own copy of the template spreadsheet, reached through `drive.file`.
-- **Optional services:** AI, USDA and stock data run only with the user's own keys from the `Setting` tab.
+- **Optional services:** AI and stock data run only with the user's own keys from the `Setting` tab.
 
 ## Tech stack
 
@@ -22,7 +22,7 @@ How Ledger is put together: a static site that talks to Google's APIs straight f
 | Sign-in | [Google Identity Services](https://developers.google.com/identity) OAuth 2.0 token client (popup); OAuth 2.0 browser redirect for renewal and phone sign-in |
 | File choice | [Google Picker API](https://developers.google.com/drive/picker) |
 | Data | Google Sheets API v4; Google Drive API v3 for the file name |
-| AI and nutrition | [Groq](https://groq.com/) or [OpenRouter](https://openrouter.ai/) chat completions; [USDA FoodData Central](https://fdc.nal.usda.gov/) |
+| AI | [Groq](https://groq.com/) or [OpenRouter](https://openrouter.ai/) chat completions |
 | Stock data | [Twelve Data](https://twelvedata.com), [Alpha Vantage](https://www.alphavantage.co), [Finnhub](https://finnhub.io) |
 | Hosting | GitHub Pages |
 
@@ -40,7 +40,7 @@ flowchart TD
     Sheets["Sheets API v4"]
     Drive["Drive API v3"]
     Sheet[("The user's own Ledger spreadsheet")]
-    Opt["Opt-in, user's own keys:<br/>Groq / OpenRouter, USDA,<br/>Twelve Data, Alpha Vantage, Finnhub"]
+    Opt["Opt-in, user's own keys:<br/>Groq / OpenRouter,<br/>Twelve Data, Alpha Vantage, Finnhub"]
 
     App -- "token request" --> GIS
     GIS -- "access token" --> App
@@ -57,15 +57,15 @@ flowchart TD
 
 ## Section pages
 
-- **Addresses:** `/health/`, `/finance/`, `/track/`, `/setting/`, and blocks or buttons below them such as `/health/physique/log/`; Settings, a one-block section (`data-solo`), skips the block: `/setting/ai/`.
+- **Addresses:** `/finance/`, `/track/`, `/setting/`, and blocks or buttons below them such as `/finance/transaction/log/`; Settings, a one-block section (`data-solo`), skips the block: `/setting/ai/`.
 - **Stubs:** each address is a folder with a small `index.html` (CSP, `<base>`, title, `theme-boot.js`, `motion.js`, `section-page.js`); only `<base>` and `<title>` differ.
 - **Loader:** `section-page.js` fetches `index.html`, replays its head, body and scripts into the stub, and hides every group but the one named.
 - **Sections come from the nav:** the first path segment is matched against `index.html`'s `<nav>` links, so a new group needs a nav link, a `<section>` and stubs.
 - **Hidden, not removed:** the other groups stay in the DOM, so every renderer finds its elements.
 - **Routing:** `router.js` reads the rest of the path from `ledgerSectionPage.route`, opens that block or form, and keeps the address in step.
 - **Filters:** `router.js` keeps a page's filter as its address's `#hash` (`routeHash`, `setRouteHash`); forms and views carry none. Only LeetCode uses it.
-- **Row addresses:** `/health/nutrition/<name>/`, `/health/physique/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
-- **Slugs:** lowercase with hyphens ("Chicken Breast" → `chicken-breast`), set by `data-route` on panels and buttons.
+- **Row addresses:** `/finance/watchlist/<symbol>/`, `/track/work-time/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
+- **Slugs:** lowercase with hyphens ("Home Rent" → `home-rent`), set by `data-route` on panels and buttons.
 - **Stacked forms:** each form is a history step, so Back closes the innermost one.
 - **Sitemap:** `scripts/build_sitemap.py` lists the home page and every stub folder; rerun it after adding a stub; row addresses stay out.
 - **Relative URLs:** the markup and loader use relative URLs, and section pages set canonical and `og:url` from `location`.
@@ -117,8 +117,7 @@ Every page reads the `Setting` tab first. Reads are batched (see [Data access](d
 
 | Page | Tabs read |
 |---|---|
-| Home | Activity, Physique, Statement, Account, Breakdown, Transaction, eTimeSheet, LeetCode, Watchlist, Analysis (glance cards and tile badges) |
-| Health | Activity, Physique, Nutrition |
+| Home | Statement, Account, Breakdown, Transaction, eTimeSheet, LeetCode, Watchlist, Analysis (glance cards and tile badges) |
 | Finance | Statement, Account, Breakdown, Transaction, Watchlist, Analysis, Trade |
 | Track | Transaction (Car Service), eTimeSheet, Travel, Application, LeetCode, Contact |
 | Settings | Setting |
@@ -136,17 +135,16 @@ Scripts load in this order; [Project structure](project-structure.md) has one li
 | Head (before paint) | `motion.js`, `theme-boot.js`, `page-boot.js` |
 | External | Google sign-in and Picker (async), Chart.js and chartjs-chart-geo (deferred) |
 | Core | `config.js`, `auth.js`, `drive.js`, `sheets.js`, `cache.js`, `ui-helpers.js`, `ai.js` |
-| Nutrition services | `health-nutrition-usda.js`, `health-nutrient-desired.js`, `health-nutrition.js`, `health-nutrition-temporary.js`, `health-physique-estimator.js` |
-| Chart base | `charts-base.js`, `health-math.js` |
-| Charts | `health-chart.js` and `health-chart-*.js`, `finance-chart.js`, `track-work-time-chart.js`, `track-travel-chart.js` |
+| Chart base | `charts-base.js` |
+| Charts | `finance-chart.js`, `track-work-time-chart.js`, `track-travel-chart.js` |
 | Stock data | `finance-market-data.js`, `finance-market-math.js`, `finance-portfolio-math.js`, `finance-market-chart.js` |
-| Blocks | `finance-*`, `track-*`, `health-activity*`, `health-physique*`, `other-*`, `csv.js` |
-| Insight and Tune | `health-insight-*.js`, `health-insight.js`, `health-tune-*.js`, `health-tune.js`, rotation charts, `finance-insight.js` |
+| Blocks | `finance-*`, `track-*`, `csv.js`, `settings.js` |
+| Insight | `finance-insight.js` |
 | Shell | `gate.js`, `version.js`, `app.js`, `router.js`, `page-nav.js` |
 | Section stubs only | `section-page.js` |
 
 - **Order matters:** a file may use globals from any file above it at load time, and from any file once boot runs.
-- **Pure math:** `health-math.js`, `finance-market-math.js` and `finance-portfolio-math.js` have no DOM code; the last two have Node tests in `scripts/`.
+- **Pure math:** `finance-market-math.js` and `finance-portfolio-math.js` have no DOM code; both have Node tests in `scripts/`.
 - **Animation:** only `motion.js` animates, behind `window.Motion`.
 
 ## Related

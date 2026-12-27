@@ -8,7 +8,7 @@ What Ledger can reach, what leaves the browser, and how the pages guard against 
 
 - **Own data, own sheet:** each user's data lives in their own Google spreadsheet; there is no backend and no password store.
 - **Narrowest scope:** `drive.file` reaches only files the app created or the user picked.
-- **Opt-in services:** AI, USDA and stock data run only with the user's own keys, and only on a click or a page that needs them.
+- **Opt-in services:** AI and stock data run only with the user's own keys, and only on a click or a page that needs them.
 - **Strict CSP:** every page refuses inline scripts and unknown hosts.
 - **Pinned libraries:** every CDN file has an exact version and an integrity hash.
 
@@ -19,7 +19,7 @@ What Ledger can reach, what leaves the browser, and how the pages guard against 
 | `drive.file` | — | Only files the app created or the user picked in Picker; can't list the rest of Drive |
 | `userinfo.email`, `userinfo.profile` | — | Account avatar and name only |
 | `CLIENT_ID`, `TEMPLATE_SPREADSHEET_ID`, `PICKER_API_KEY` | No | Public in `config.js`; access is enforced by OAuth consent and file ownership |
-| `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `USDA_FDC_API_KEY` | Yes | Stored in the user's `Setting` tab, never committed |
+| `GROQ_API_KEY`, `OPENROUTER_API_KEY` | Yes | Stored in the user's `Setting` tab, never committed |
 | `TWELVE_DATA_API_KEY`, `ALPHA_VANTAGE_API_KEY`, `FINNHUB_API_KEY` | Yes | Same; sent as a query parameter, as those services require |
 
 - **Redirect renewal:** the token comes back in the URL fragment, which never reaches a server; `auth.js` removes it from the address and history at once and accepts it only with the random `state` this tab sent, so a crafted link can't plant another account's token. Its scopes are the same as the popup's.
@@ -30,18 +30,8 @@ What Ledger can reach, what leaves the browser, and how the pages guard against 
 
 | Service | When | What is sent |
 |---|---|---|
-| AI: Calculate | Calculate clicked | The typed ingredient text; for workouts, only names missing from the `Activity` tab |
-| AI: Scan | Physique or Nutrition **Scan** | The chosen photo (Nutrition: resized to 1600 px JPEG) and the nutrient names it may fill |
-| AI: Wellness Insight | **Send to AI** | Age, height, BMI, body mass, healthy body mass, aggregated averages |
-| AI: Food Insight | **Send to AI** | Ingredient list by Group and your question |
-| AI: Micronutrient Insight | **Send to AI** | USDA-measured nutrient totals and their Ideal/day figures |
-| AI: Activity Insight | **Send to AI** | Activity-type and per-muscle-group breakdown |
-| AI: Protein Insight | **Send to AI** | Protein per tracked source against its desired share |
-| AI: Plan Insight | **Send to AI** | Plan settings (height, age, sex, body mass, desired activity, fat-loss rate, protein rule) and averages |
-| AI: Pattern Insight | **Send to AI** | Profile and period averages over Tune's L_p days |
 | AI: Finance Insight | **Send to AI** | Net worth, cash flow, category spend and account snapshot |
 | AI: Market read | **Send to AI** | One stock's signals, levels, recent and month-end closes, headlines; shares and cost only with **Include my position** |
-| USDA | Nutrition lookup or Calculate fallback | The ingredient name |
 | Twelve Data, Alpha Vantage, Finnhub | Watch List, Market, Portfolio, and alert checks on Finance and home loads | Ticker symbols, dates and the key; no amounts, shares or account names |
 
 - **LeetCode:** sends nothing; the NeetCode list ships in the code and 🎥📄🔗 only open youtube.com, neetcode.io or leetcode.com in a new tab.
@@ -55,8 +45,8 @@ GitHub Pages can't send headers, so every page (`index.html`, each stub, `404.ht
 | `default-src` | `'self'` |
 | `script-src` | `'self'`, `accounts.google.com/gsi/client`, `apis.google.com`, `cdn.jsdelivr.net/npm/`; `404.html` adds one `sha256-` hash |
 | `style-src` | `'self'`, `'unsafe-inline'` (inline `style` attributes from the app and Google sign-in), `accounts.google.com/gsi/style` |
-| `img-src` | `'self'`, `data:`, `blob:`, any `https:` (Activity images are URLs from the sheet) |
-| `connect-src` | `'self'`, Sheets, `www.googleapis.com`, Google sign-in, jsDelivr, Groq, OpenRouter, Twelve Data, Alpha Vantage, Finnhub, USDA |
+| `img-src` | `'self'`, `data:`, `blob:`, any `https:` (the Google account picture) |
+| `connect-src` | `'self'`, Sheets, `www.googleapis.com`, Google sign-in, jsDelivr, Groq, OpenRouter, Twelve Data, Alpha Vantage, Finnhub |
 | `frame-src` | Google sign-in, `docs.google.com`, `drive.google.com` (Picker) |
 | `object-src` | `'none'` |
 | `base-uri`, `form-action` | `'self'` |

@@ -334,7 +334,7 @@ function renderTrades() {
   list.slice((tradePage - 1) * TRADE_PAGE_SIZE, tradePage * TRADE_PAGE_SIZE).forEach((t) => {
     const tr = document.createElement('tr');
     const actions = document.createElement('td');
-    actions.className = 'workout-actions-cell';
+    actions.className = 'row-actions-cell';
     actions.append(
       makeRowActionButton({ emoji: '✏️', title: 'Edit', onClick: () => editTrade(t) }),
       makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => deleteTrade(t) }),

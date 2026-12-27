@@ -263,7 +263,7 @@ function signalRow(tbody, name, title, value, rule, pass, groupEnd = false) {
   const valueCell = makeCell(value ?? '—');
   valueCell.classList.add('num');
   tr.append(makeCell(name), valueCell, makeCell(rule), read);
-  if (groupEnd) tr.classList.add('physique-derived-group-end');
+  if (groupEnd) tr.classList.add('row-group-end');
   tbody.appendChild(tr);
 }
 

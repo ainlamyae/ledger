@@ -19,7 +19,7 @@ let accountSort = { key: null, dir: 1 };
 // told from a typed number; the UNFORMATTED list can't. Read lazily, only for the
 // transaction form's "Update the account balance" box.
 let accountBalanceCells = null;
-// Tells "not loaded yet" from "loaded, zero accounts" (like physiqueDataLoaded).
+// Tells "not loaded yet" from "loaded, zero accounts".
 let accountsDataLoaded = false;
 
 async function initAccountManager(forceRefresh = false) {

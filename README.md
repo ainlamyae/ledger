@@ -1,21 +1,18 @@
 # Ledger
 
-A private, serverless dashboard for health, money, work, travel, applications, LeetCode practice and contacts, backed by a Google Sheet you own.
-
-![Ledger system architecture](assets/images/system-architecture.png)
+A private, serverless dashboard for money, work, travel, applications, LeetCode practice and contacts, backed by a Google Sheet you own.
 
 ## At a glance
 
 - **Your data, your sheet:** every record lives in your own copy of the template Google Sheet; there is no backend or database.
 - **Narrow access:** Google's `drive.file` scope lets the app touch only the sheet you copied or picked.
 - **No build step:** plain HTML, CSS and JavaScript served by GitHub Pages.
-- **Opt-in services:** AI, USDA and stock data run only once you add their API keys.
+- **Opt-in services:** AI and stock data run only once you add their API keys.
 
 ## Sections
 
 | Section | What it holds |
 |---|---|
-| **Health** | Daily log, ingredient catalogue, activity plan, charts, plan tuning by goal (fat loss, maintenance, lean gain, recomposition) and AI insight |
 | **Finance** | Transactions, accounts, spending breakdown, recurring bills and restocks, watch list, market analysis and portfolio |
 | **Track** | LeetCode progress and a filterable problem list, work time, car service, travel, applications and contacts |
 | **Settings** | Every preference and API key, from the account menu |
@@ -31,7 +28,7 @@ A private, serverless dashboard for health, money, work, travel, applications, L
 
 - **[Docs index](docs/README.md):** every page, grouped as below.
 - **[Guide](docs/README.md#guide):** what each page shows and does.
-- **[Reference](docs/README.md#reference):** sheet tabs, health formulas, conventions, design system, site map.
+- **[Reference](docs/README.md#reference):** sheet tabs, conventions, design system, site map.
 - **[Development](docs/README.md#development):** setup, configuration, architecture, data access, security, versioning, deployment.
 - **[Changelog](docs/changelog.md):** every commit with its version.
 

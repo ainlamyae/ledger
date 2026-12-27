@@ -104,7 +104,7 @@ function renderWatchlist() {
       return td;
     });
     const actions = document.createElement('td');
-    actions.className = 'workout-actions-cell';
+    actions.className = 'row-actions-cell';
     if (activeAlerts(w).length) {
       actions.append(makeRowActionButton({ emoji: '✅', title: 'Dismiss until the rule clears and is met again', onClick: () => dismissWatchlistAlerts(w) }));
     }

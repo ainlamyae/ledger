@@ -175,7 +175,7 @@ function recurringShortfalls(alerts) {
 // ✏️ and 🗑️, as on Watch List.
 function recurringActionsCell(item) {
   const td = document.createElement('td');
-  td.className = 'workout-actions-cell';
+  td.className = 'row-actions-cell';
   td.append(
     makeRowActionButton({ emoji: '✏️', title: 'Edit', onClick: () => editRecurring(item.entry) }),
     makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => deleteRecurringEntry(item.entry) }),
@@ -281,8 +281,7 @@ function saveRecurringEntry(description, value, oldDescription = description) {
 }
 
 // --- 🔁 on the transaction form: tracks the row's Category and Description, asking
-// alert or restock with confirm() as 🗑️ does. Once tracked it reads ✅ (as Physique's 💾
-// once banked), and a second click stops tracking.
+// alert or restock with confirm() as 🗑️ does. Once tracked it reads ✅, and a second click stops tracking.
 
 // The Description names an item, the Payee a biller: Description first.
 function recurringFormDescription() {

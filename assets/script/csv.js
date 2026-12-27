@@ -1,12 +1,6 @@
 // [header, record key] per exported column.
 const TRANSACTION_CSV_COLUMNS = [['Date', 'date'], ['Account', 'account'], ['Payee', 'payee'], ['Category', 'category'], ['Amount', 'amount'], ['Description', 'description']];
 
-const PHYSIQUE_CSV_COLUMNS = [
-  ['Date', 'date'], ['Body Mass', 'bodyMass'], ['Bed', 'bedtime'], ['Wake', 'wakeTime'], ['Sleep (hr)', 'sleep'],
-  ['Deprivation (kcal)', 'deprivation'], ['TEI', 'caloriesIn'], ['Protein (g)', 'proteinIn'], ['Dietary Fiber (g)', 'fiber'],
-  ['Fat (g)', 'fat'], ['Carbohydrate (g)', 'carbohydrate'], ['TEF', 'tef'], ['Workout', 'workout'], ['Duration (min)', 'duration'], ['AEE', 'caloriesOut'],
-];
-
 let csvListenersAttached = false;
 let exportFilterCount = 0;
 
@@ -209,16 +203,6 @@ async function exportTransactionsCSV() {
   downloadRecordsCsv('transactions', TRANSACTION_CSV_COLUMNS, [...allTransactions], 'No transactions to export.');
 }
 
-async function exportPhysiqueCSV() {
-  if (!confirm('Export every Physique day to CSV?')) return;
-  // Health's data, read on demand when this page is in another section.
-  if (!physiqueDataLoaded) {
-    await initActivities();
-    await initPhysique();
-  }
-  downloadRecordsCsv('physique', PHYSIQUE_CSV_COLUMNS, allPhysiqueEntries.filter((p) => p.date), 'No Physique days to export.');
-}
-
 function parseCSV(text) {
   const rows = [];
   let row = [];
@@ -297,7 +281,6 @@ function initCsvControls() {
 
   // Settings: every row, whichever section's data is loaded already.
   onAsyncClick('export-transactions-btn', exportTransactionsCSV);
-  onAsyncClick('export-physique-btn', exportPhysiqueCSV);
   document.getElementById('export-add-filter-btn').addEventListener('click', addExportFilterRow);
   document.getElementById('export-form').addEventListener('submit', (e) => e.preventDefault());
 

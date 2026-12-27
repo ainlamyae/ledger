@@ -79,14 +79,6 @@ function onFormSubmit(formId, handler) {
   });
 }
 
-// Standard unit symbols for USDA's upper-case ones ("G" -> "g", "UG" or "ΜG" -> "µg").
-const STANDARD_UNITS = { g: 'g', mg: 'mg', ug: 'µg', 'µg': 'µg', 'μg': 'µg', mcg: 'µg', kcal: 'kcal', kj: 'kJ', iu: 'IU', mg_ate: 'mg α-TE' };
-
-function standardUnit(unit) {
-  const raw = String(unit ?? '').trim();
-  return STANDARD_UNITS[raw.toLowerCase()] || raw;
-}
-
 // An emoji row/pager button on the default surface (emoji read badly on colour).
 // A handler that returns a promise (every delete) gets the busy treatment.
 function makeRowActionButton({ emoji, title, onClick, onLongPress, readOnly = false }) {
@@ -232,4 +224,44 @@ function renderPager(containerId, { page, totalPages, onChange }) {
     info,
     pageButton('➡️', 'Next page', page + 1, page === totalPages),
   );
+}
+
+// "1 line", "3 lines".
+function pluralCount(count, noun) {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`;
+}
+
+const MS_PER_DAY = 86400000;
+
+// UTC throughout: local formatting of a UTC midnight rolls back a day west of Greenwich.
+function parseIsoDateUTC(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+// Whole days from one ISO date to another.
+function daysBetween(fromIso, toIso) {
+  return Math.round((parseIsoDateUTC(toIso) - parseIsoDateUTC(fromIso)) / MS_PER_DAY);
+}
+
+function daysFromTodayIso(dateIso) {
+  return daysBetween(isoFromDate(new Date()), dateIso);
+}
+
+// `days` from an ISO date.
+function isoDatePlusDays(dateIso, days) {
+  return new Date(parseIsoDateUTC(dateIso) + days * MS_PER_DAY).toISOString().slice(0, 10);
+}
+
+// Time cells ("23:30:00", "11:30:00 PM") as an <input type="time">'s HH:MM; else unchanged.
+function normalizeTimeCell(value) {
+  const str = String(value || '').trim();
+  const m = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i.exec(str);
+  if (!m) return str;
+
+  let hour = Number(m[1]);
+  const meridiem = m[3] && m[3].toUpperCase();
+  if (meridiem === 'PM' && hour !== 12) hour += 12;
+  if (meridiem === 'AM' && hour === 12) hour = 0;
+  return `${String(hour).padStart(2, '0')}:${m[2]}`;
 }

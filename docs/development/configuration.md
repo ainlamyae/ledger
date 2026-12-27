@@ -29,9 +29,6 @@ Every place Ledger reads configuration from: `config.js`, the `Setting` tab, and
 | `BALANCE`, `ACCOUNTS` | `Account` | Same tab: `D1` net worth and the account rows |
 | `INSIGHT` | `Breakdown` | Formula-driven spend; the app edits Category and Type and keeps the formulas |
 | `WORK_TIME` | `eTimeSheet` | |
-| `PHYSIQUE` | `Physique` | One row per day; columns found by header |
-| `ACTIVITIES` | `Activity` | |
-| `NUTRITION` | `Nutrition` | Columns found by header |
 | `CONTACTS` | `Contact` | |
 | `SETTINGS` | `Setting` | |
 | `TRAVEL` | `Travel` | |
@@ -43,14 +40,13 @@ Every place Ledger reads configuration from: `config.js`, the `Setting` tab, and
 
 ## Setting keys for developers
 
-The `Setting` tab holds every personal preference; the full list is in [Settings](../guide/settings.md). These are the ones that switch services on.
+The `Setting` tab holds every personal preference; the list is in [Settings](../guide/settings.md). These are the ones that switch services on.
 
 | Key | Default | Meaning |
 |---|---|---|
 | `AI_PROVIDER` | `groq` | `groq` or `openrouter` |
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY` | — | The chosen provider's key |
-| `GROQ_MODELS`, `OPENROUTER_MODELS` | — | JSON naming the models, e.g. `{"text": "…", "vision": "…"}` |
-| `USDA_FDC_API_KEY` | — | USDA FoodData Central lookups |
+| `GROQ_MODELS`, `OPENROUTER_MODELS` | — | JSON naming the models, e.g. `{"text": "…"}` |
 | `TWELVE_DATA_API_KEY` | — | US stock prices, search, USD/CAD |
 | `ALPHA_VANTAGE_API_KEY` | — | TSX and TSXV prices |
 | `FINNHUB_API_KEY` | — | Market news |
@@ -79,10 +75,7 @@ The `Setting` tab holds every personal preference; the full list is in [Settings
 | `ledger_side_nav` | `page-nav.js` | `'closed'` when the wide-screen sidebar is collapsed |
 | `ledger_last_reminder_notified` | `track-work-time.js` | Date the Work Time notification last fired |
 | `ledger_last_car_service_notified` | `track-car-service.js` | Date the car-service notification last fired |
-| `ledger_last_weigh_notified` | `health-physique.js` | Date the Weigh notification last fired |
 | `ledger_last_recurring_notified` | `finance-recurring.js` | Date the Recurring notification last fired |
-| `ledger_maintenance_suggested` | `health-chart-projection.js` | Date the Maintenance toast was last offered |
-| `ledger_activity_guesses` | `health-activity-estimator.js` | Guessed burn for workout names not yet in the sheet |
 | `ledger_market_symbol` | `finance-watchlist.js`, `finance-market.js` | The stock last shown on Market |
 | `ledger_portfolio_range`, `ledger_analysis_range` | `finance-portfolio.js`, `finance-market.js` | Last chart range on Portfolio and Market |
 | `ledger_market_quota` | `finance-market-data.js` | Today's call counts per stock service; cleared with the price cache |

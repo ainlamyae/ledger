@@ -6,8 +6,8 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 
 ## At a glance
 
-- **Hubs and pages:** `/health/`, `/finance/` and `/track/` are hubs of glance cards and tiles; each tile opens one page. `/setting/` has no hub: it is the Settings page itself.
-- **Breadcrumb:** the only heading, starting at **Ledger** (`Ledger / Health / Physique / Log`); every step is a link.
+- **Hubs and pages:** `/finance/` and `/track/` are hubs of glance cards and tiles; each tile opens one page. `/setting/` has no hub: it is the Settings page itself.
+- **Breadcrumb:** the only heading, starting at **Ledger** (`Ledger / Finance / Transaction / Log`); every step is a link.
 - **Every width:** a bottom tab bar; **wide screens (≥1180px)** also get a left sidebar listing every section and page.
 - **Forms are pages:** Log, Add, Edit and views replace the page under their own address; ❌ closes them.
 - **Every view has an address:** reload, Back, Forward or a shared link land on the same page, form or row.
@@ -21,22 +21,20 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 
 | Colour | Opens | Tiles |
 |---|---|---|
-| Gray | A sheet's rows | Nutrition, Physique, Activity, Transaction, Recurring, Account, Portfolio, Watch List, LeetCode, Work Time, Car Service, Travel, Application |
-| Green | A form | Tune, Today, Workouts |
-| Orange | Charts | Chart (Health and Finance), Micronutrients |
-| Purple | An AI read | Insight (Health and Finance), Market, and Insight's mode tiles |
+| Gray | A sheet's rows | Transaction, Recurring, Account, Portfolio, LeetCode, Work Time, Car Service, Travel, Application |
+| Orange | Charts | Chart, Watch List |
+| Purple | An AI read | Insight, Market and Snapshot |
 
-- **Quick actions:** the Health hub adds **Today**, **Workouts** and **Micronutrients** tiles that open their form or view directly.
-- **Order:** Health: Chart, Micronutrients, Insight, Nutrition, Physique, Activity, Tune, Today, Workouts; Finance: Chart, Watch List, Insight, Transaction, Recurring, Account, Portfolio (`TILE_ORDER`).
+- **Order:** Finance: Chart, Watch List, Insight, Transaction, Recurring, Account, Portfolio (`TILE_ORDER`).
 - **Tiles elsewhere:** Market's tile sits on Finance Insight's page beside Snapshot; Breakdown has no tile but `/finance/breakdown/` opens.
-- **Badges:** a small red pill on a tile's corner and after its breadcrumb, e.g. `5d`, `Log`, `A<T $13`, `AC.TO<20.16`.
-  - Each badge is explained on its page's guide; a `Log` or Work Time badge opens today's day.
+- **Badges:** a small red pill on a tile's corner and after its breadcrumb, e.g. `5d`, `A<T $13`, `AC.TO<20.16`.
+  - Each badge is explained on its page's guide; the Work Time badge opens today's day.
 
 ### Sidebar and tab bar
 
-- **Sidebar (wide screens):** **Ledger** at the top, then each section with the same entries, names and order as its tile card, quick actions included; the current one is white on blue.
+- **Sidebar (wide screens):** **Ledger** at the top, then each section with the same entries, names and order as its tile card; the current one is white on blue.
   - **Hide it:** the button beside **Ledger**, or Ctrl+. (⌘. on a Mac); the choice is kept in this browser.
-- **Tab bar:** Ledger · Health · Finance · Track, pinned to the bottom at every width (right of an open sidebar); your avatar (or 🔑 sign-in) sits bottom-left and opens the account menu.
+- **Tab bar:** Ledger · Finance · Track, pinned to the bottom at every width (right of an open sidebar); your avatar (or 🔑 sign-in) sits bottom-left and opens the account menu.
 - **Action bar:** a page's buttons in one place and order, ❌ last, in the bottom bar at every width.
   - It replaces the tab bar while a page or form is open, and scrolls sideways when long.
 - **Footer:** `© ALI — Ledger v…` in a slim strip at the bottom; the version changes with each release.
@@ -45,7 +43,7 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 
 - **Items:** Refresh data, Clear cache, Settings, the display switches, then Rename Ledger file, Switch spreadsheet, Open in Google Sheets, Sign out.
 - **Last load:** "Updated 11:00:44" sits under your name and email.
-- **Enable notifications:** shown until answered; lets Chrome show Work Time, Car Service, Weigh and Recurring daily reminders.
+- **Enable notifications:** shown until answered; lets Chrome show Work Time, Car Service and Recurring daily reminders.
 - **Clear cache:** re-downloads the app's own files and reloads, for when the browser still runs an older version.
 
 ## Actions
@@ -65,22 +63,22 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 ### Display switches
 
 - **Dark mode:** switches the theme; kept in this browser.
-- **Amounts:** off masks money, health figures, contact details and Settings values (for reading over a shoulder).
-- **Bulbs:** shows the home page's Health and Finance glance cards.
+- **Amounts:** off masks money, contact details and Settings values (for reading over a shoulder).
+- **Bulbs:** shows the home page's Finance glance cards.
 - **Before sign-in:** they work from this browser's last values; once signed in, the Setting tab's `SHOW_*` keys rule.
 
 ### Forms
 
 - **Save never closes:** 💾 shows "Saved" in a toast and the form stays open; an Add becomes the new row's Edit.
 - **Close:** ❌, Back, Esc or a breadcrumb step close a form and return to where you were scrolled.
-- **Stacked forms:** a form opened from another (a day's 🧬 view from its Edit) shows on top; closing returns to the first.
-- **Slow actions:** the button shows `…` and ignores clicks until done (saves, deletes, AI and USDA calls).
+- **Stacked forms:** a form opened from another shows on top; closing returns to the first.
+- **Slow actions:** the button shows `…` and ignores clicks until done (saves, deletes, AI calls).
 - **Deletes:** many show an Undo toast (↩️); yes/no questions use the browser's confirm box.
 - **Messages:** results, progress and errors appear as a toast just above the bottom bar, never over it; errors are red and stay longer.
 
 ### Exports and printing
 
-- **Export Transactions / Export Physique:** buttons on the Settings page; each downloads every row as CSV.
+- **Export Transactions:** a button on the Settings page; downloads every row as CSV.
 - **Print:** drops navigation, buttons and range pickers; a chart is never split across sheets.
 
 ## Rules & calculations
@@ -89,9 +87,9 @@ How you move around Ledger: hubs and pages, the sidebar and tab bar, addresses, 
 
 | Kind | Example |
 |---|---|
-| Page / form | `/health/tune/`, `/health/physique/log/`, `/finance/account/transfer/`, `/track/work-time/log/` |
-| View | `/health/insight/plan/`, `/finance/insight/snapshot/`, `/setting/display/` |
-| Row Edit | `/health/nutrition/chicken-breast/`, `/health/physique/2026-10-03/` |
+| Page / form | `/finance/chart/`, `/finance/account/transfer/`, `/track/work-time/log/` |
+| View | `/finance/insight/snapshot/`, `/setting/display/` |
+| Row Edit | `/finance/watchlist/aapl/`, `/track/work-time/2026-10-03/` |
 | Row duplicate | `/finance/transaction/2026-10-05-grocer/duplicate/` |
 | Bulk Edit | `/finance/transaction/bulk-edit/` |
 

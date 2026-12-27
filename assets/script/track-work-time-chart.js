@@ -122,7 +122,7 @@ function renderWorkTimeOvertimeSummary(entries) {
   el.classList.remove('warning');
 
   const total = computeOvertimeMinutes(entries, null);
-  if (total.count === 0) return; // no full days yet: blank, like .body-mass-eta
+  if (total.count === 0) return; // no full days yet: blank
 
   const year = computeOvertimeMinutes(entries, 365);
   const month = computeOvertimeMinutes(entries, 30);

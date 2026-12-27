@@ -43,7 +43,7 @@ async function initSettingsPanel(forceRefresh = false) {
     onFormSubmit('setting-form', submitSettingForm);
     // <section>/settings/<key in lowercase>/ opens that setting's Edit.
     registerRecordRoute('settings', (slug, sub) => {
-      const setting = allSettingRows.find((s) => settingRouteSlug(s) === slug);
+      const setting = allSettingRows.find((s) => settingRouteSlug(s) === slug && isLedgerSettingKey(s.key));
       if (!setting || sub) return null;
       openSettingForm(setting);
       return setting.key;
@@ -51,12 +51,18 @@ async function initSettingsPanel(forceRefresh = false) {
   }
 }
 
-// Slugs match the #settings-tabs buttons. Health takes every key no other tab
-// claims, so a new key always lands somewhere.
+// The sheet is shared with the Health app, so only Ledger's own keys are listed;
+// Health's rows stay in the sheet, never shown or changed here.
+function isLedgerSettingKey(key) {
+  const name = key.trim();
+  return Object.hasOwn(SETTING_DEFAULT_NOTES, name) || /^(MARKET|PORTFOLIO|FINANCIAL_INSIGHT)_/.test(name);
+}
+
+// Slugs match the #settings-tabs buttons. General takes every key no other tab claims.
 const SETTING_TABS = [
   { slug: 'ai', pattern: /^AI_|(API_KEY|_TOKEN|_SECRET|_MODELS)$/i },
   { slug: 'responses', pattern: /_LAST_(RESULT|GENERATED_AT)$/i },
-  { slug: 'health' },
+  { slug: 'general' },
   { slug: 'display', pattern: /^SHOW_/i },
   { slug: 'all' },
 ];
@@ -98,7 +104,7 @@ function initSettingTabs() {
   registerViewReset(panel, () => showSettingTab(SETTING_TABS[0].slug));
 }
 
-// The key in lowercase, underscores kept (BODY_MASS_HEALTHY_KG -> body_mass_healthy_kg).
+// The key in lowercase, underscores kept (AI_PROVIDER -> ai_provider).
 function settingRouteSlug(setting) {
   return setting.key.trim().toLowerCase();
 }
@@ -159,11 +165,12 @@ function renderSettingsList() {
   tbody.innerHTML = '';
 
   // Alphabetical by key, not the sheet's row order, so a key is found where you'd look.
-  const rows = allSettingRows
+  const ledgerRows = allSettingRows.filter((setting) => isLedgerSettingKey(setting.key));
+  const rows = ledgerRows
     .filter((setting) => settingTabIncludes(activeSettingTab, setting.key))
     .sort((a, b) => a.key.localeCompare(b.key));
   if (rows.length === 0) {
-    tbody.appendChild(renderEmptyRow(SETTING_COLUMN_COUNT, allSettingRows.length ? 'No settings in this tab.' : 'No settings yet — add your first one above.'));
+    tbody.appendChild(renderEmptyRow(SETTING_COLUMN_COUNT, ledgerRows.length ? 'No settings in this tab.' : 'No settings yet — add your first one above.'));
   }
 
   rows.forEach((setting) => {
@@ -218,6 +225,10 @@ async function submitSettingForm(event) {
     showFieldError('setting-form-error', 'Key is required.');
     return;
   }
+  if (!isLedgerSettingKey(key)) {
+    showFieldError('setting-form-error', `${key} isn't a setting Ledger uses.`);
+    return;
+  }
 
   const values = [[
     key,
@@ -239,7 +250,6 @@ async function submitSettingForm(event) {
       const saved = allSettingRows.find((r) => r.key === key);
       return saved ? [saved.row] : [];
     });
-    await recomputeStoredPhysiqueBmr([key]);
     const savedSetting = allSettingRows.find((r) => r.key === key);
     if (savedSetting) {
       openSettingForm(savedSetting);
@@ -283,69 +293,19 @@ async function reloadSettingsAfterWrite(rowsToRepair) {
 
 // The note a save writes into a blank Notes cell (a typed note is kept).
 const SETTING_DEFAULT_NOTES = {
-  ACTIVITY_DESIRED_FIXED_KCAL: 'Pins the desired daily activity burn (kcal); blank = worked out from ACTIVITY_DESIRED_MIN of walking at your body mass',
-  ACTIVITY_DESIRED_MIN: 'Desired daily activity (minutes) line on the Physical Activity chart',
   AI_PROVIDER: 'groq or openrouter',
   ALPHA_VANTAGE_API_KEY: 'Alpha Vantage API key for Market prices and news',
-  BIRTH_DATE: 'Your birth date (YYYY-MM-DD); gives your age for the BMR formula and the Insight profile',
-  BMR_ADAPT_PCT_CAP: 'Most metabolic adaptation allowed (%): BMR_adp never falls more than this below BMR',
-  BMR_ADAPT_PCT_PER_WEEK: 'Metabolic adaptation per week of dieting (%), used by BMR_adp until it reaches BMR_ADAPT_PCT_CAP',
-  BMR_BASIS: 'Which BMR the plan runs on: bmr = the BMR_FORMULA equation, bmr_cal = calibrated from your logs, bmr_adp = adapted, bmr_avg = the average of the four',
-  BMR_CALIBRATION_PERIOD_COUNT: 'How many periods BMR_cal is calibrated over (Tune n_p); saved by Tune Update',
-  BMR_CALIBRATION_PERIOD_DAYS: 'Days per BMR_cal period and the rolling-average body-mass window (Tune L_p); saved by Tune Update',
-  BMR_FORMULA: 'BMR equation: mifflin (Mifflin-St Jeor) or katch (Katch-McArdle, from lean body mass)',
-  BODY_MASS_HEALTHY_KG: 'Your healthy body mass, kg',
-  CALORIE_DESIRED_FIXED_KCAL: 'Pins the desired daily calorie intake (kcal) everywhere; blank = recalculated from body mass and WEEKLY_FAT_LOSS_KG',
-  CARB_DESIRED_G_MAX: 'High end of the desired daily carbohydrate band, g; saved by Tune',
-  CARB_DESIRED_G_MIN: 'Low end of the desired daily carbohydrate band, g; saved by Tune',
-  CARB_PCT_OF_KCAL_MAX: 'High end of the carbohydrate rule, % of daily calories; saved by Tune',
-  CARB_PCT_OF_KCAL_MIN: 'Low end of the carbohydrate rule, % of daily calories; saved by Tune',
-  FAT_DESIRED_G_MAX: 'High end of the desired daily fat band, g; saved by Tune',
-  FAT_DESIRED_G_MIN: 'Low end of the desired daily fat band, g; saved by Tune',
-  FAT_PCT_OF_KCAL_MAX: 'High end of the fat rule, % of daily calories; saved by Tune',
-  FAT_PCT_OF_KCAL_MIN: 'Low end of the fat rule, % of daily calories; saved by Tune',
-  FIBER_DESIRED_G_MAX: 'High end of the desired daily fiber band, g; saved by Tune',
-  FIBER_DESIRED_G_MIN: 'Low end of the desired daily fiber band, g; saved by Tune',
-  FIBER_G_PER_1000_KCAL_MIN: 'Low end of the fiber rule, g per 1,000 kcal eaten; saved by Tune',
-  FIBER_G_PER_KG_MAX: 'High end of the fiber rule, g per kg body mass; saved by Tune',
+  BIRTH_DATE: 'Your birth date (YYYY-MM-DD); Travel counts days per country from it',
   FINNHUB_API_KEY: 'Finnhub API key for Market quotes and news',
-  GLYCOGEN_SWING_KG: 'Expected glycogen/water swing in body mass, kg (the ± beside body mass); saved by Tune',
-  GROQ_API_KEY: 'Groq API key for AI (Calculate, Scan, Insight) when AI_PROVIDER is groq',
-  GROQ_MODELS: 'text and vision model ids for Groq',
-  HEIGHT_CM: 'Your height, cm; for BMI, lean body mass and BMR',
-  HIP_CM: 'Hip circumference (cm) at the widest point — U.S. Navy body fat, women only',
-  KCAL_PER_MET_KG_MIN: 'Oxygen per MET (ml O2/kg/min), default 3; activity kcal = MET x kg x min x this / 200',
-  LBM_FORMULA: 'Lean body mass the app runs on: boer (Boer 1984) or navy (U.S. Navy body fat)',
-  BODY_MASS_GOAL_MODE: 'Tune → Goal: fat-loss (default), maintenance, lean-gain or recomposition',
-  INTAKE_TOLERANCE_KCAL: 'kcal/day either side of a two-way intake target (default 150)',
-  LEAN_GAIN_WEEKLY_PCT: 'Lean gain: target body-mass gain, % of m̄ a week (default 0.25)',
-  RECOMPOSITION_MASS_KG: 'Recomposition: the maintenance band centre, m̄ when the goal was saved',
+  GROQ_API_KEY: 'Groq API key for AI (Insight, Market) when AI_PROVIDER is groq',
+  GROQ_MODELS: 'JSON naming the "text" model for Groq',
   RECURRING_EXPENSES: 'Expenses tracked on Finance → Recurring (JSON), Description → {category, kind}, e.g. {"Home Rent":{"category":"Housing","kind":"alert"}}: alert = reminder 2 days before, restock = buy-by date; ➕ there or 🔁 on a transaction adds one',
-  MICRONUTRIENT_DAILY_DESIRED_JSON: 'Desired daily amount per nutrient (JSON) for Micronutrient Insight; Tune updates protein, fiber and fat',
-  NECK_CM: 'Neck circumference (cm), just below the larynx — U.S. Navy body fat (Hodgdon & Beckett)',
-  OPENROUTER_API_KEY: 'OpenRouter API key for AI (Calculate, Scan, Insight) when AI_PROVIDER is openrouter',
-  OPENROUTER_MODELS: 'text and vision model ids for OpenRouter',
-  PLAN_SLEEP_HOURS: 'Sleep the plan assumes you get, hours; less than SLEEP_DESIRED_HOURS raises the deficit needed',
-  PROTEIN_DESIRED_G_MAX: 'High end of the desired daily protein band, g; saved by Tune, read by the tile, chart, Insight and Protein Source Rotation',
-  PROTEIN_DESIRED_G_MIN: 'Low end of the desired daily protein band, g; saved by Tune, read by the tile, chart, Insight and Protein Source Rotation',
-  PROTEIN_G_PER_KG_LBM_MAX: 'High end of the protein rule, g per kg lean body mass; saved by Tune with PROTEIN_DESIRED_G_MAX',
-  PROTEIN_G_PER_KG_LBM_MIN: 'Low end of the protein rule, g per kg lean body mass; saved by Tune with PROTEIN_DESIRED_G_MIN',
-  SEX: 'Needed for the BMR formula\'s constant term',
-  SHOW_AMOUNTS: '1 shows amounts; 0 turns on privacy mode, masking amounts and health figures',
+  OPENROUTER_API_KEY: 'OpenRouter API key for AI (Insight, Market) when AI_PROVIDER is openrouter',
+  OPENROUTER_MODELS: 'JSON naming the "text" model for OpenRouter',
+  SHOW_AMOUNTS: '1 shows amounts; 0 turns on privacy mode, masking amounts',
   SHOW_BULBS: '1 or blank shows the home page bulbs, 0 hides them (account menu: Hide bulbs)',
-  SLEEP_DEPRIVATION_PCT_PER_HOUR: 'Fat-loss efficiency lost per hour of sleep short of SLEEP_DESIRED_HOURS (%)',
-  SLEEP_DESIRED_HOURS: 'Desired daily sleep line on the Sleep chart, and the sleep factor in the State Trend & Forecast projection',
-  TEF_CARB_PERCENT: 'Share of carbohydrate calories spent digesting (%), for each day\'s TEF',
-  TEF_FAT_PERCENT: 'Share of fat calories spent digesting (%), for each day\'s TEF',
-  TEF_PERCENT_OF_INTAKE: 'Share of eaten calories spent digesting (%) in the calorie balance; 0 leaves TEF out',
-  TEF_PROTEIN_PERCENT: 'Share of protein calories spent digesting (%), for each day\'s TEF',
   TWELVE_DATA_API_KEY: 'Twelve Data API key for Market and Portfolio prices',
-  USDA_FDC_API_KEY: 'USDA FoodData Central API key, for looking up ingredient nutrition and micronutrients',
-  WAIST_CM: 'Waist circumference (cm): at the navel for men, narrowest point for women — U.S. Navy body fat',
-  WEEKLY_FAT_LOSS_KG: 'Your desired rate of loss (kg/week). Use a negative number instead for a lean bulk',
-  WEEKLY_FAT_LOSS_PCT: 'Pins the weekly loss as % of body mass, replacing WEEKLY_FAT_LOSS_KG; blank = use the kg rate',
-  WORKOUT_REP_SEC: 'Seconds per rep, to turn logged reps into active minutes',
-  WORKOUT_STEPS_PER_MIN: 'Steps per minute, to turn logged steps into active minutes',
+  TAX_RATE_PCT: 'Sales tax (%) the transaction form adds to Amount, default 13',
 };
 
 // An AI mode's saved response and its time get a note from their own key.
@@ -381,13 +341,11 @@ async function writeSettingValues(values) {
   }
 
   const existingByKey = new Map(allSettingRows.map((r) => [r.key, r]));
-  const changedKeys = [];
   const updates = [];
   const newRows = [];
 
   Object.entries(values).forEach(([key, value]) => {
     const existing = existingByKey.get(key);
-    if (String(existing?.value ?? '') !== String(value ?? '')) changedKeys.push(key);
     const defaultNote = settingDefaultNote(key);
     if (existing) {
       updates.push(updateValues(settingRange(`A${existing.row}:C${existing.row}`), [[key, value, existing.notes || defaultNote]], 'RAW'));
@@ -401,18 +359,15 @@ async function writeSettingValues(values) {
 
   const writtenKeys = new Set(Object.keys(values));
   await reloadSettingsAfterWrite(() => allSettingRows.filter((r) => writtenKeys.has(r.key)).map((r) => r.row));
-  // Stored per-day BMR/Deprivation follow a changed profile or BMR setting.
-  return recomputeStoredPhysiqueBmr(changedKeys);
 }
 
-// Keys the app no longer reads (the walking MET is the Activity sheet's Walk row,
-// BMR_cal each Physique day's Derived cell, SHOW_BLOCKS went with Show blocks).
-// Any row still holding one is deleted on load.
-const RETIRED_SETTING_KEYS = ['ACTIVITY_MET', 'ACTIVITY_MET_DEFAULT', 'BMR_CALIBRATED_KCAL', 'BMR_CALIBRATED_OFFSET_KCAL', 'SHOW_BLOCKS'];
+// Keys the app no longer reads. Any row still holding one is deleted on load.
+const RETIRED_SETTING_KEYS = ['SHOW_BLOCKS'];
 
 // A row with a blank Notes cell gets its key's default note, once, on load.
 async function fillBlankSettingNotes() {
   const blanks = allSettingRows
+    .filter((setting) => isLedgerSettingKey(setting.key))
     .map((setting) => ({ setting, note: settingDefaultNote(setting.key.trim()) }))
     .filter(({ setting, note }) => note && !String(setting.notes || '').trim());
   if (!blanks.length) return;

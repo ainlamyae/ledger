@@ -7,7 +7,7 @@ Every Ledger doc, grouped by what you need: using a page, looking up a fact, or 
 ## At a glance
 
 - **Guide:** what each page shows and does, for anyone using the app.
-- **Reference:** sheet tabs, formulas, names and visual rules to look things up in.
+- **Reference:** sheet tabs, names and visual rules to look things up in.
 - **Development:** setup, architecture, data access, security and releases.
 - **Changelog:** every commit with the version it produced.
 
@@ -16,13 +16,6 @@ Every Ledger doc, grouped by what you need: using a page, looking up a fact, or 
 | Page | Covers |
 |---|---|
 | [Navigation](guide/navigation.md) | Hubs, sidebar, tab bar, addresses, forms, motion, shortcuts, display switches |
-| [Health — Today](guide/health/today.md) | The day's energy budget, macros, activity, sleep and progress |
-| [Health — Chart](guide/health/chart.md) | Every Health chart on one range, with desired grades |
-| [Health — Tune](guide/health/tune.md) | The plan's goal and settings, and the arithmetic behind each desired figure |
-| [Health — Physique](guide/health/physique.md) | The daily log and its day form |
-| [Health — Nutrition](guide/health/nutrition.md) | The ingredient catalogue, USDA lookup and label scan |
-| [Health — Activity](guide/health/activity.md) | Exercise catalogue, Activity Plan and Workouts |
-| [Health — Insight](guide/health/insight.md) | Seven AI reads of your Health data |
 | [Finance — Overview](guide/finance/overview.md) | Summary, Chart, Transactions, Account, Transfer, Breakdown, Insight |
 | [Finance — Watch List](guide/finance/watchlist.md) | Followed stocks, latest moves and price alerts |
 | [Finance — Market](guide/finance/market.md) | One stock's verdict, chart, risk, news and AI read |
@@ -36,7 +29,6 @@ Every Ledger doc, grouped by what you need: using a page, looking up a fact, or 
 | Page | Covers |
 |---|---|
 | [Data model](reference/data-model.md) | Every sheet tab, column by column |
-| [Health formulas](reference/health-formulas.md) | Every Health formula, constant and default |
 | [Conventions](reference/conventions.md) | Names, units, dates and hover format |
 | [Design system](reference/design-system.md) | Colours, type, spacing, tables, buttons, charts |
 | [Site map](reference/site-map.md) | Every address and its breadcrumb |

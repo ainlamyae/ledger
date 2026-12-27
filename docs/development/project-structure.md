@@ -17,13 +17,13 @@ Every folder and file in the repository, one line each.
 | Path | What it is |
 |---|---|
 | `index.html` | The page shell: every block, form and modal, the CSP and the script order |
-| `health/`, `finance/`, `track/`, `setting/` | Section pages; every sub-folder is a block, button or view address holding a stub `index.html` |
-| `404.html` | Serves row addresses (`/health/nutrition/<name>/`); one inline script, allowed by hash |
+| `finance/`, `track/`, `setting/` | Section pages; every sub-folder is a block, button or view address holding a stub `index.html` |
+| `404.html` | Serves row addresses (`/finance/watchlist/<symbol>/`); one inline script, allowed by hash |
 | `sw.js` | Retired service worker: clears old caches and unregisters itself |
 | `favicon.svg`, `manifest.json`, `robots.txt`, `sitemap.xml` | Icon, web app manifest, crawler rules, address list |
 | `.gitattributes` | Keeps `404.html` and `scripts/hooks/*` LF |
 | `assets/style/styles.css` | All styling |
-| `assets/images/` | Social preview, touch icon, architecture diagram; `activities/` has one figure per movement |
+| `assets/images/` | Social preview and touch icon |
 | `docs/` | This documentation and the generated `changelog.md` |
 | `LICENSE`, `README.md` | Licence and landing page |
 
@@ -38,9 +38,9 @@ Every folder and file in the repository, one line each.
 | `drive.js` | Template copy link, Picker, chosen spreadsheet id, file name |
 | `sheets.js` | Sheets API wrapper: batched reads, 401 renew, 429 backoff, cell helpers, tab creation |
 | `cache.js` | Numeric-expression evaluator and **Clear cache** |
-| `ui-helpers.js` | Shared table, modal, row-button, busy-button and `safeHref` helpers |
-| `ai.js` | Chat client for Groq or OpenRouter, including photo scans |
-| `charts-base.js` | Chart theme, axes, legends (`legendGroup`: one entry per graded series), `htmlTooltip`, lazy `upsertChart`, 📤 export |
+| `ui-helpers.js` | Shared table, modal, row-button, busy-button, date and `safeHref` helpers |
+| `ai.js` | Chat client for Groq or OpenRouter |
+| `charts-base.js` | Chart theme, axes, legends, `htmlTooltip`, lazy `upsertChart`, 📤 export |
 | `csv.js` | CSV import and export, and the filter engine |
 | `gate.js` | Signed-out view, file gate and sign-in state changes |
 | `version.js` | `APP_VERSION`, written by `scripts/version.cjs` |
@@ -48,49 +48,6 @@ Every folder and file in the repository, one line each.
 | `router.js` | Block, button and row addresses, filters in the `#hash`, history steps |
 | `page-nav.js` | Hub tiles, breadcrumb and wide-screen sidebar |
 | `section-page.js` | Section stubs only: rebuilds `index.html` and shows one group |
-
-## Health scripts
-
-| File | Role |
-|---|---|
-| `health-math.js` | Pure formulas: BMR, TEF, desired intake, macro bands, trend, projection |
-| `health-nutrition-temporary.js` | Logged foods not in Nutrition: list, save, swap, delete |
-| `health-nutrition-usda.js` | USDA FoodData Central client with full nutrient panels |
-| `health-nutrient-desired.js` | Ideal/day micronutrient amounts and gap thresholds |
-| `health-nutrition.js` | Nutrition block: table, Group, USDA lookup, merge, Pull Micronutrients |
-| `health-physique-estimator.js` | Calculate for food: split, table-first lookup, USDA fallback |
-| `health-physique.js` | Physique block: one row per day, form, and the entries every chart reads |
-| `health-physique-breakdown.js` | Physique's Calculate, Combine & Sort (merged rows summed), line sums (`300-100g`), split rounding, toast order, Consumption autocomplete |
-| `health-activity-catalogue.js` | `Activity` tab catalogue: plan tables, Instruction modal, MET and muscle lookups |
-| `health-activity.js` | Activity block: logged-today ticks, Log a Workout |
-| `health-activity-estimator.js` | Workout note parsing and MET-based burn |
-| `health-chart.js` | Shared Health chart helpers, Today glance tiles, range control |
-| `health-chart-body-mass.js` | Body Mass chart |
-| `health-chart-intake.js` | Caloric Intake chart |
-| `health-chart-protein.js` | Protein chart and the band chart Fiber, Fat and Carbohydrate share |
-| `health-chart-fiber.js` | Fiber chart |
-| `health-chart-fat.js` | Fat chart |
-| `health-chart-carb.js` | Carbohydrate chart |
-| `health-chart-activity.js` | Physical Activity chart |
-| `health-chart-sleep.js` | Sleep chart |
-| `health-chart-projection.js` | State Trend & Forecast chart, progress meters, forecast notes |
-| `health-chart-energy-balance.js` | Energy Balance chart |
-| `health-chart-safe-pace.js` | Safe Pace chart: weekly loss and deficit against their limits |
-| `health-chart-heatmap.js` | Daily Progress heatmap |
-| `health-chart-protein-rotation.js` | Protein Source Rotation bars and donut |
-| `health-chart-activity-rotation.js` | Activity Rotation bars and donut |
-| `health-tune-fields.js` | Tune field definitions and input helpers |
-| `health-tune-render.js` | Tune's substituted formulas and section renderers |
-| `health-tune.js` | Tune block: solve for any field, BMR switch, save to `Setting` |
-| `health-tune-calibration.js` | BMR calibration from logged data |
-| `health-insight-wellness.js` | Insight shared helpers and Wellness mode |
-| `health-insight-food.js` | Insight Food mode |
-| `health-insight-micronutrient.js` | Insight Micronutrient mode; the unit-column amount cells all three Micronutrients tables share |
-| `health-insight-activity.js` | Insight Activity mode |
-| `health-insight-protein.js` | Insight Protein mode |
-| `health-insight-plan.js` | Insight Plan mode |
-| `health-insight-pattern.js` | Insight Pattern mode |
-| `health-insight.js` | Insight panel: modes, AI call, saved reports |
 
 ## Finance scripts
 
@@ -124,7 +81,7 @@ Every folder and file in the repository, one line each.
 | `track-leetcode-roadmap.js` | NeetCode 250 list, videos and roadmap graph (data only) |
 | `track-leetcode-cheatsheet.js` | Cheat Sheet Python constructs (data only) |
 | `track-contact.js` | Contacts block |
-| `settings.js` | Settings block, key suggestions, masking, `saveSettingValues` |
+| `settings.js` | Settings block (Ledger's own keys only), masking, `saveSettingValues` |
 
 ## `scripts/`
 

@@ -1,4 +1,4 @@
-// Finance's Insight: Health Insight's preview/question/Send-to-AI flow for money.
+// Finance's Insight: preview the data, ask a question, Send to AI.
 // Fixed periods, no modes; renders from currentReport (app.js) and allAccounts
 // (finance-account.js) once "Financial Snapshot" is clicked.
 
@@ -239,4 +239,148 @@ function renderSavedFinancialInsight() {
   renderSavedInsightBody(FINANCIAL_INSIGHT_PAGE,
     getSettingString('FINANCIAL_INSIGHT_LAST_RESULT', null),
     getSettingString('FINANCIAL_INSIGHT_LAST_GENERATED_AT', null));
+}
+
+// --- The page: tiles, preview, AI response ---
+
+// Opens `modeKey`'s page, even while its data is still loading.
+function openInsightPage(page, modeKey) {
+  document.getElementById(page.panelId).dataset.insightMode = modeKey;
+  document.getElementById(page.statusId).textContent = '';
+  clearFieldError(page.errorId);
+}
+
+// Back to the tiles.
+function resetInsightPage(page) {
+  delete document.getElementById(page.panelId).dataset.insightMode;
+  document.getElementById(page.statusId).textContent = '';
+  clearFieldError(page.errorId);
+}
+
+// One <p> per line.
+function renderInsightLines(el, lines) {
+  el.innerHTML = '';
+  lines.forEach((line) => {
+    const p = document.createElement('p');
+    p.textContent = line;
+    el.appendChild(p);
+  });
+}
+
+function appendInsightQuestion(prompt, question) {
+  return question && question.trim() ? `${prompt}\n\nAdditional question: ${question.trim()}` : prompt;
+}
+
+function appendInsightHint(container, text) {
+  const p = document.createElement('p');
+  p.className = 'hint';
+  p.textContent = text;
+  container.appendChild(p);
+}
+
+// Send to AI. `prompts` runs inside the try, so a formatting error
+// shows like an AI one.
+async function generateInsight(page, { controls, analyzing, prompts, resultKey, generatedAtKey }) {
+  const body = document.getElementById(page.bodyId);
+  const btn = document.getElementById(page.generateBtnId);
+  const setControlsDisabled = (disabled) => [btn, ...controls].forEach((c) => { c.disabled = disabled; });
+
+  body.innerHTML = '';
+  clearFieldError(page.errorId);
+  appendInsightHint(body, analyzing);
+
+  setControlsDisabled(true);
+  Motion.iconBusy(btn);
+
+  try {
+    const text = await aiChatText(...prompts());
+    body.innerHTML = '';
+    renderInsightText(body, text);
+
+    const generatedAt = localTimestamp(new Date());
+    try {
+      await saveSettingValues({
+        [resultKey]: text,
+        [generatedAtKey]: generatedAt,
+      });
+      renderInsightGeneratedAt(page, generatedAt);
+      renderInsightAgeBadges();
+    } catch (saveErr) {
+      showFieldError(page.errorId, `Generated, but couldn't save it: ${saveErr.message}`);
+    }
+  } catch (err) {
+    body.innerHTML = '';
+    showFieldError(page.errorId, err.message);
+  } finally {
+    setControlsDisabled(false);
+    Motion.iconSettle(btn);
+  }
+}
+
+// A red "<days>d" badge on the tile when last generated over 30 days ago.
+const INSIGHT_STALE_DAYS = 30;
+
+// `stamp` is the tile's saved "YYYY-MM-DD HH:mm".
+function placeInsightAgeBadge(btn, stamp) {
+  btn.querySelector(':scope > .page-badge')?.remove();
+  if (!stamp) return;
+  const today = dateFromIso(isoFromDate(new Date()));
+  const days = Math.round((today - dateFromIso(stamp.slice(0, 10))) / MS_PER_DAY);
+  if (!(days > INSIGHT_STALE_DAYS)) return;
+  const badge = document.createElement('span');
+  badge.className = 'page-badge';
+  badge.textContent = `${days}d`;
+  badge.title = `Last generated ${days} days ago (${shortYearDate(stamp)})`;
+  btn.appendChild(badge);
+}
+
+function renderInsightAgeBadges() {
+  placeInsightAgeBadge(document.getElementById('financial-insight-load-btn'), getSettingString('FINANCIAL_INSIGHT_LAST_GENERATED_AT', null));
+}
+
+function renderInsightGeneratedAt(page, timestamp) {
+  const el = document.getElementById(page.generatedAtId);
+  if (!timestamp) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  el.textContent = `Last generated ${shortYearDate(timestamp)}`;
+}
+
+// A page's last saved result, so a fresh load isn't blank.
+function renderSavedInsightBody(page, text, generatedAt) {
+  const body = document.getElementById(page.bodyId);
+  body.innerHTML = '';
+  if (!text) {
+    appendInsightHint(body, 'Review the data above, then click "Send to AI" to get a read on it.');
+    renderInsightGeneratedAt(page, null);
+    return;
+  }
+
+  renderInsightText(body, text);
+  renderInsightGeneratedAt(page, generatedAt);
+}
+
+const INSIGHT_SECTION_LABELS = ['Overview', 'Going well', 'Needs attention', 'Investment outlook', 'Suggestions', 'Answer'];
+
+// One <p> per non-blank line, with a known section label bolded. Never innerHTML:
+// this is untrusted model output.
+function renderInsightText(container, text, labels = INSIGHT_SECTION_LABELS) {
+  text.split('\n').forEach((rawLine) => {
+    const line = rawLine.trim();
+    if (!line) return;
+
+    const p = document.createElement('p');
+    const label = labels.find((l) => line.startsWith(`${l}:`));
+    if (label) {
+      const strong = document.createElement('strong');
+      strong.textContent = `${label}:`;
+      p.appendChild(strong);
+      p.appendChild(document.createTextNode(line.slice(label.length + 1)));
+    } else {
+      p.textContent = line;
+    }
+    container.appendChild(p);
+  });
 }

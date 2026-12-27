@@ -27,38 +27,19 @@ function chartFontSize() {
   return 0.8 * parseFloat(rootStyle().fontSize);
 }
 
-// Every reference mark in Health Chart. Not red: red means "missed".
+// Every reference mark. Not red: red means "missed".
 function desiredMarkColor() {
   return chartColor('--color-text');
 }
 
-// Fixed y-axis widths, so plot areas line up. The left fits "Protein Supplement";
+// Fixed y-axis widths, so plot areas line up. The left fits a category name;
 // right axes carry only short units.
-const TREND_Y_AXIS_LABEL_CHARS = 18;
 const TREND_Y_AXIS_WIDTH = 120;
 const TREND_Y_AXIS_RIGHT_WIDTH = 84;
-
-// A Rotation name cut to TREND_Y_AXIS_LABEL_CHARS; the hover still names it in full.
-function trendYAxisCategoryTick(value) {
-  const name = String(this.getLabelForValue(value) ?? '');
-  return name.length > TREND_Y_AXIS_LABEL_CHARS ? `${name.slice(0, TREND_Y_AXIS_LABEL_CHARS - 1)}…` : name;
-}
 
 // Exact, not a minimum, so wider ticks can't push one chart's gridlines out of line.
 function fixTrendYAxisWidth(scale) {
   scale.width = scale.position === 'right' ? TREND_Y_AXIS_RIGHT_WIDTH : TREND_Y_AXIS_WIDTH;
-}
-
-// Dated Health charts' y axes: one width, just fitting their widest label.
-const DATED_Y_AXIS_WIDEST_LABEL = '-1500 kcal';
-function fixDatedYAxisWidth(scale) {
-  const { ctx, options } = scale;
-  ctx.save();
-  ctx.font = Chart.helpers.toFont(options.ticks.font).string;
-  const labelWidth = ctx.measureText(DATED_Y_AXIS_WIDEST_LABEL).width;
-  ctx.restore();
-  // tickLength even when ticks aren't drawn, so ghostRightAxis matches a real axis.
-  scale.width = Math.ceil(labelWidth + options.ticks.padding + options.grid.tickLength);
 }
 
 // Chart.js's tooltip as a page overlay, so a tall hover isn't cut off.
@@ -116,87 +97,6 @@ function htmlTooltip({ chart, tooltip }) {
   const top = rect.top + tooltip.caretY - height / 2;
   el.style.left = `${Math.max(gap, left)}px`;
   el.style.top = `${Math.max(gap, Math.min(top, window.innerHeight - height - gap))}px`;
-}
-
-// Invisible spacer as wide as a real right axis, keeping date labels aligned.
-// A factory, since afterFit mutates the scale it's handed.
-function ghostRightAxis() {
-  return {
-    position: 'right',
-    afterFit: fixDatedYAxisWidth,
-    grid: { drawOnChartArea: false, drawTicks: false },
-    border: { display: false },
-    ticks: { display: false },
-  };
-}
-
-// A hairline floating bar over each column; a null `values` entry leaves it unmarked.
-function desiredCapDataset(label, values, capHalf, extra = {}) {
-  return {
-    type: 'bar',
-    label,
-    data: values.map((v) => (v === null || v === undefined ? null : [v - capHalf, v + capHalf])),
-    backgroundColor: desiredMarkColor(),
-    grouped: false,
-    // Lowest order paints last, so the cap stays visible on a column that overshot it.
-    order: 0,
-    ...extra,
-  };
-}
-
-// A fraction of the axis span, so the cap stays a hairline at any range.
-const DESIRED_CAP_HALF_FRACTION = 0.006;
-
-function desiredCapHalf(axisSpan) {
-  return Math.abs(axisSpan) * DESIRED_CAP_HALF_FRACTION;
-}
-
-// EMA with roughly a `span`-day memory; an unlogged day carries the last value.
-function emaSeries(values, span = 7) {
-  const alpha = 2 / (span + 1);
-  let prev = null;
-  return values.map((v) => {
-    if (v === null || v === undefined) return prev;
-    prev = prev === null ? v : alpha * v + (1 - alpha) * prev;
-    return prev;
-  });
-}
-
-// The smoothed series' change over the trailing `span` days; null until a full span exists.
-function emaSlopePerSpan(series, span = 7) {
-  return series.map((_, i) => (i >= span && series[i] !== null && series[i - span] !== null
-    ? series[i] - series[i - span]
-    : null));
-}
-
-// The trend line, in the reference-mark neutral; `monotone` stops overshoot.
-function trendLineDataset(label, series, extra = {}) {
-  return {
-    type: 'line',
-    label,
-    data: series,
-    borderColor: desiredMarkColor(),
-    borderWidth: 2,
-    fill: false,
-    tension: 0.3,
-    cubicInterpolationMode: 'monotone',
-    spanGaps: false,
-    pointRadius: 0,
-    pointHitRadius: 0,
-    isWeeklyAverage: true,
-    order: 1,
-    ...extra,
-  };
-}
-
-// Rounds an axis cap up to this ladder × a power of ten, for clean gridlines.
-const NICE_AXIS_STEPS = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
-
-function niceAxisBound(value) {
-  if (value <= 0) return 0;
-  const magnitude = 10 ** Math.floor(Math.log10(value));
-  const residual = value / magnitude;
-  return (NICE_AXIS_STEPS.find((step) => residual <= step) ?? 10) * magnitude;
 }
 
 // Destroy-then-construct, lazily: a chart builds once its .chart-box nears the viewport.
@@ -298,16 +198,6 @@ function seriesColor(hue, { saturation = '--chart-series-saturation', lightness 
   return `hsl(${hue}, ${pct(saturation)}%, ${pct(lightness) - shade * pct('--chart-series-shade-step')}%)`;
 }
 
-// A #rrggbb colour's hue, 0-360.
-function colorHue(hex) {
-  const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
-  const max = Math.max(r, g, b);
-  const d = max - Math.min(r, g, b);
-  if (!d) return 0;
-  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return Math.round(((h * 60) + 360) % 360);
-}
-
 // A category's period bars share one hue, told apart by opacity.
 function hslWithAlpha(hsl, alpha) {
   return hsl.replace('hsl(', 'hsla(').replace(')', `, ${alpha})`);
@@ -349,34 +239,16 @@ function legendHiddenNames(containerId) {
   return chartLegendHidden.get(containerId);
 }
 
-// `rerender` redraws the chart, which reads legendHiddenNames itself. An entry with
-// `names` (legendGroup) hides and shows all of them together.
+// `rerender` redraws the chart, which reads legendHiddenNames itself.
 function renderToggleLegend(containerId, categories, rerender) {
   const hidden = legendHiddenNames(containerId);
-  const namesOf = (c) => c.names || [c.name];
   renderCategoryLegend(containerId, categories, {
-    isHidden: (c) => namesOf(c).every((n) => hidden.has(n)),
+    isHidden: (c) => hidden.has(c.name),
     onToggle: (c) => {
-      const show = namesOf(c).every((n) => hidden.has(n));
-      namesOf(c).forEach((n) => (show ? hidden.delete(n) : hidden.add(n)));
+      if (!hidden.delete(c.name)) hidden.add(c.name);
       rerender();
     },
   });
-}
-
-// One legend entry for a series coloured by grade: a swatch of every grade's colour.
-function legendGroup(name, items) {
-  const colors = items.map((i) => i.color);
-  return {
-    name,
-    color: colors.length > 1 ? `linear-gradient(to right, ${colors.join(', ')})` : colors[0],
-    names: items.map((i) => i.name),
-  };
-}
-
-// `values` with every point whose class (a legend name) is hidden blanked out.
-function maskHiddenClasses(values, classes, hidden) {
-  return values.map((v, i) => (hidden.has(classes[i]) ? null : v));
 }
 
 // A privacy-masked unit tick. `decimals: null` rounds off float drift without

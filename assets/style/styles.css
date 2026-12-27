@@ -38,7 +38,6 @@ textarea {
     --color-primary-hover: #0062cc;
     --color-danger: #ff3b30;
     --color-danger-hover: #d70015;
-    --color-muted: #64748b;
     --color-income: #34c759;
     --color-other: #7c3aed;
     --color-bg: #f2f2f7;
@@ -81,10 +80,6 @@ textarea {
     --card-text-size: var(--text-small);
     /* Chart colours, read by charts-base.js's chartColor. */
     --chart-good: var(--color-income);
-    --chart-good-high: #166534;
-    --chart-good-light: #4ade80;
-    /* Near desired: between met's green and short's amber. */
-    --chart-near: #a3e635;
     --chart-bad: var(--color-danger);
     --chart-warn: #f59e0b;
     --chart-orange: #d97706;
@@ -93,11 +88,9 @@ textarea {
     --chart-purple: var(--color-other);
     --chart-cyan: #0891b2;
     --chart-indigo: #6366f1;
-    --chart-point-border: var(--color-surface);
     /* Generated category palettes (seriesColor). */
     --chart-series-saturation: 65%;
     --chart-series-lightness: 55%;
-    --chart-series-light: 62%;
     --chart-series-shade-step: 9%;
     --chart-ring-saturation: 45%;
     --chart-ring-lightness: 42%;
@@ -109,7 +102,6 @@ textarea {
     --glass-blur: blur(20px) saturate(180%);
     --glass-shadow: 0 8px 32px rgba(15, 23, 42, .12);
     --glass-text: var(--color-text);
-    --glass-text-muted: var(--color-text-muted);
     /* The page's two colour washes, for the glass to blur. */
     --bg-wash-1: rgba(0, 122, 255, .10);
     --bg-wash-2: rgba(124, 58, 237, .08);
@@ -828,79 +820,6 @@ body {
     text-align: right;
 }
 
-.widget-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-s);
-    font-size: var(--card-text-size);
-    padding: var(--space-xs) 0;
-}
-
-/* A value too long for its line wraps whole, never mid-value. */
-.widget-row > span:last-child {
-    white-space: nowrap;
-}
-
-/* Ends a group of rows (e.g. Status's inputs before its outcomes). */
-.widget-row-divider {
-    border-bottom: 1px solid var(--color-border);
-    padding-bottom: var(--space-s);
-    margin-bottom: var(--space-xs);
-}
-
-.autocomplete-anchor {
-    position: relative;
-}
-
-/* Per-line suggestions for multi-line textareas (no <datalist> there). */
-.autocomplete-suggestions {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    z-index: 20;
-    margin: var(--space-xs) 0 0;
-    padding: var(--space-xs) 0;
-    list-style: none;
-    max-height: 220px;
-    overflow-y: auto;
-    background: var(--color-surface);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-dropdown);
-}
-
-/* Phone variant (positionPinnedSuggestions): placed by JS clear of the keyboard. */
-.autocomplete-suggestions--pinned {
-    position: fixed;
-    top: var(--suggestions-top, 0px);
-    bottom: auto;
-    left: 0;
-    right: 0;
-    margin: 0;
-    max-height: var(--suggestions-max-height, 40vh);
-    z-index: 110;
-}
-
-.autocomplete-suggestions li {
-    padding: var(--space-xs) var(--space-s);
-    font-size: var(--text-small);
-    cursor: pointer;
-}
-
-/* Taller rows on touch so a finger hits one option. */
-@media (pointer: coarse) {
-    .autocomplete-suggestions li {
-        padding: var(--space-m) var(--space-s);
-    }
-
-    .autocomplete-suggestions li + li {
-        border-top: 1px solid var(--color-border);
-    }
-}
-
 .panel-header h2,
 .filters input[type="text"],
 .filters select,
@@ -909,8 +828,7 @@ body {
     min-width: 0;
 }
 
-.panel-group,
-.today-glance-stack {
+.panel-group {
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
@@ -929,7 +847,6 @@ html:not(.section-pages) .panel-group + .panel-group {
 /* "Hide bulbs" (set before first paint), home's blocks (tiles
    only), and group titles (kept for routeTitle). */
 html[data-bulbs-pref="hidden"] #dashboard .panel-group > .cards,
-html[data-bulbs-pref="hidden"] #dashboard .panel-group > [data-under-tiles],
 html.home-hub #dashboard .panel-group > .panel[data-route],
 .panel-group-title {
     display: none;
@@ -1042,7 +959,7 @@ table {
         min-width: 100%;
     }
 
-    .card .table-responsive > table :is(th, td):is(:has(> input[type="checkbox"]), :has(> .btn), :has(> .workout-check)) {
+    .card .table-responsive > table :is(th, td):is(:has(> input[type="checkbox"]), :has(> .btn)) {
         width: 1%;
         white-space: nowrap;
     }
@@ -1087,18 +1004,12 @@ td:has(.btn) {
 }
 
 /* Total rows: bold, with a line above. */
-#physique-calc-breakdown tr.calc-breakdown-total td,
-#physique-activity-breakdown tr.calc-breakdown-total td,
-#accounts-table tr.accounts-total-row td,
-#insight-food-table tr.insight-food-total-row td {
+#accounts-table tr.accounts-total-row td {
     font-weight: 600;
     border-top: 1px solid var(--color-border);
 }
 
 /* A line under header rows, closing a table, or ending a group of rows. */
-#physique-micro-table thead th,
-#physique-micro-range-table thead th,
-#insight-micro-table thead th,
 .car-service-table thead th,
 .recurring-table thead th,
 #travel-table thead th,
@@ -1108,27 +1019,13 @@ td:has(.btn) {
 #transactions-table thead th,
 #accounts-table thead th,
 #breakdown-table thead th,
-#physique-table thead th,
-#nutrition-table thead th,
-#insight-pattern-table thead th,
-#physique-calc-breakdown thead th,
-#physique-activity-breakdown thead th,
-#physique-derived-table thead th,
-.workout-table-strength thead th,
 #breakdown-table tbody tr:last-child td,
-.workout-table-strength tbody tr:last-child td,
-#physique-derived-table tr.physique-derived-group-end td,
-#market-signal-table tr.physique-derived-group-end td,
-#insight-micro-table tr.nutrient-facts-end td,
-#physique-micro-table tr.nutrient-facts-end td,
-#physique-micro-range-table tr.nutrient-facts-end td {
+#market-signal-table tr.row-group-end td {
     border-bottom: 1px solid var(--color-border);
 }
 
 /* A line where a new group of rows starts (week, category, group, receipt). */
-#physique-table tr.physique-week-start td,
 #breakdown-table tr.breakdown-category-start td,
-.workout-table-strength tr.workout-group-start td,
 #transactions-table tr.tx-receipt-start td,
 .recurring-table tr.recurring-stack-start td,
 #work-time-table tr.work-time-group-start td,
@@ -1165,12 +1062,6 @@ td:has(.btn) {
 }
 
 /* Number columns line up on the last digit, like .num. */
-#physique-derived-table th:nth-child(n+2):nth-child(-n+4),
-#physique-derived-table td:nth-child(n+2):nth-child(-n+4),
-#physique-calc-breakdown th:not(:first-child):not(:last-child),
-#physique-calc-breakdown td:not(:first-child):not(:last-child),
-#physique-activity-breakdown th:not(:first-child):not(:last-child),
-#physique-activity-breakdown td:not(:first-child):not(:last-child),
 #transactions-table th:nth-child(7),
 #accounts-table th:nth-child(4),
 #accounts-table th:nth-child(5),
@@ -1178,32 +1069,9 @@ td:has(.btn) {
     text-align: right;
 }
 
-/* Desired rows under a Total: a dashed line, since they aren't measurements. */
-#physique-calc-breakdown tr.calc-breakdown-desired td,
-#physique-activity-breakdown tr.calc-breakdown-desired td,
-#insight-food-table tr.insight-food-ideal-row td {
-    font-weight: 600;
-    color: var(--color-text-muted);
-    border-top: 1px dashed var(--color-border);
-}
-
-/* Gap between the stacked table cards at the form's foot. */
-#physique-calc-breakdown,
-#physique-activity-breakdown {
-    margin-bottom: var(--space-s);
-}
-
-/* One-line cells; Nutrition wraps Classification, Name, Amount; Physique only the name. */
-#nutrition-table th:not(:nth-child(2)):not(:nth-child(3)):not(:nth-child(4)),
-#nutrition-table td:not(:nth-child(2)):not(:nth-child(3)):not(:nth-child(4)),
+/* One-line cells. */
 .car-service-table th,
 .car-service-table td,
-#physique-calc-breakdown th:not(:first-child),
-#physique-calc-breakdown td:not(:first-child),
-#physique-activity-breakdown th:not(:first-child),
-#physique-activity-breakdown td:not(:first-child),
-#physique-derived-table th:not(:first-child),
-#physique-derived-table td:not(:first-child),
 #transactions-table th:first-child,
 #transactions-table td:first-child,
 #transactions-table th:nth-child(2),
@@ -1212,81 +1080,13 @@ td:has(.btn) {
 #transactions-table td:nth-child(3),
 #breakdown-table th:last-child,
 #breakdown-table td:last-child,
-#settings-table td,
-#physique-table th,
-#physique-table td {
+#settings-table td {
     white-space: nowrap;
 }
 
 /* Content width, left-aligned, rather than the global table's full width. */
 .car-service-table {
     width: auto;
-}
-
-/* Physique's tables fill their cards; Name takes the spare width and shrinks first. */
-#physique-calc-breakdown table,
-#physique-activity-breakdown table,
-#physique-derived-table,
-#physique-calc-breakdown th:first-child,
-#physique-calc-breakdown td:first-child,
-#physique-activity-breakdown th:first-child,
-#physique-activity-breakdown td:first-child,
-#physique-derived-table th:first-child,
-#physique-derived-table td:first-child {
-    width: 100%;
-}
-
-/* The Food insight table's Classification header rows. */
-#insight-food-table tr.insight-food-group-row td {
-    font-weight: 600;
-    background: var(--color-surface);
-    border-top: 1px solid var(--color-border);
-}
-
-/* The average row continues the Total, so it has no line of its own. */
-#insight-food-table tr.insight-food-average-row td {
-    font-weight: 600;
-}
-
-/* A nutrient short of its daily desired value: a red edge (numbers stay legible). */
-#insight-micro-table tr.nutrient-gap td,
-#physique-micro-table tr.nutrient-gap td,
-#physique-micro-range-table tr.nutrient-gap td {
-    border-left: 2px solid var(--color-danger);
-}
-
-#insight-micro-table tr.nutrient-gap td:first-child,
-#physique-micro-table tr.nutrient-gap td:first-child,
-#physique-micro-range-table tr.nutrient-gap td:first-child {
-    color: var(--color-danger);
-}
-
-/* A nutrient's sources: opened by a tap on a phone only (below). */
-#insight-micro-table .nutrient-sources,
-#physique-micro-table .nutrient-sources,
-#physique-micro-range-table .nutrient-sources {
-    display: none;
-    margin-top: var(--space-xs);
-    font-size: var(--card-text-size);
-    color: var(--color-text-muted);
-}
-
-/* No hover on a phone: a tap opens the sources (nutrientNameCell). */
-@media (max-width: 640px) {
-    #insight-micro-table td.nutrient-name-cell,
-    #physique-micro-table td.nutrient-name-cell,
-    #physique-micro-range-table td.nutrient-name-cell {
-        cursor: pointer;
-        text-decoration: underline dotted;
-        text-decoration-color: var(--color-text-muted);
-        text-underline-offset: 3px;
-    }
-
-    #insight-micro-table td.nutrient-sources-open .nutrient-sources,
-    #physique-micro-table td.nutrient-sources-open .nutrient-sources,
-    #physique-micro-range-table td.nutrient-sources-open .nutrient-sources {
-        display: block;
-    }
 }
 
 #transactions-table th:last-child,
@@ -1478,8 +1278,7 @@ th.sortable:hover {
     border: 1px solid var(--color-border);
 }
 
-#leetcode-heatmap > span,
-#health-heatmap > span {
+#leetcode-heatmap > span {
     display: grid;
     place-items: center;
     font-size: calc(var(--cell, 11px) * 0.6);
@@ -1487,18 +1286,18 @@ th.sortable:hover {
     font-variant-numeric: tabular-nums;
 }
 
-/* Health Chart's copy: the largest square cells that fit, scrolling below 11px. */
-.health-heatmap-box {
+/* The largest square cells that fit, scrolling below 11px. */
+.heatmap-box {
     container-type: size;
 }
 
-.health-heatmap-box > .table-responsive {
+.heatmap-box > .table-responsive {
     height: 100%;
     overflow-y: hidden;
 }
 
-.health-heatmap-box .leetcode-heatmap,
-.health-heatmap-box .leetcode-heatmap-months {
+.heatmap-box .leetcode-heatmap,
+.heatmap-box .leetcode-heatmap-months {
     --cell: max(11px, min(
         calc((100cqh - 1.2rem - var(--space-xs) - 18px) / 7),
         calc((100cqw - (var(--weeks, 53) - 1) * 3px) / var(--weeks, 53))
@@ -1507,11 +1306,11 @@ th.sortable:hover {
     min-width: 0;
 }
 
-.health-heatmap-box .leetcode-heatmap {
+.heatmap-box .leetcode-heatmap {
     grid-template-rows: repeat(7, var(--cell));
 }
 
-.health-heatmap-box .leetcode-heatmap-months {
+.heatmap-box .leetcode-heatmap-months {
     height: 1.2rem;
     line-height: 1.2rem;
 }
@@ -1561,9 +1360,7 @@ th.sortable:hover {
     text-align: right;
 }
 
-.work-time-overtime-summary,
-.body-mass-eta,
-.body-mass-plateau-note {
+.work-time-overtime-summary {
     font-size: var(--text-small);
     color: var(--color-text-muted);
     text-align: center;
@@ -1571,8 +1368,7 @@ th.sortable:hover {
     min-height: 1.2em;
 }
 
-.work-time-overtime-summary.warning,
-.body-mass-plateau-note.warning {
+.work-time-overtime-summary.warning {
     color: var(--color-danger);
     font-weight: 600;
 }
@@ -1588,24 +1384,6 @@ th.sortable:hover {
     max-width: 100%;
 }
 
-/* Bars left, donut right, one shared height. */
-.protein-rotation-charts {
-    display: grid;
-    grid-template-columns: 550px minmax(0, 1fr);
-    gap: var(--space-l);
-    align-items: start;
-}
-
-.protein-rotation-charts .chart-box {
-    height: 300px;
-}
-
-@media (max-width: 820px) {
-    .protein-rotation-charts {
-        grid-template-columns: 1fr;
-    }
-}
-
 /* Travel's two bulbs (.card), spaced like the home page's. */
 .donut-grid.travel-insights-grid {
     grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
@@ -1619,7 +1397,7 @@ th.sortable:hover {
 }
 
 /* Indicator's charts are bulbs (.card), one per row, spaced like the home page's. */
-.donut-grid.health-metrics-grid {
+.donut-grid.stacked-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-s);
     margin-top: var(--space-s);
@@ -1635,22 +1413,6 @@ th.sortable:hover {
     #finance > .cards {
         grid-template-columns: repeat(2, 1fr);
     }
-}
-
-/* Status alone, the other three stacked beside it as tall as Status. */
-.today-glance-cards {
-    grid-template-columns: 1fr 1fr;
-    align-items: stretch;
-}
-
-/* Spare height goes between the stacked cards, not inside them. */
-.today-glance-stack {
-    justify-content: space-between;
-}
-
-.today-glance-cards h3 {
-    text-align: left;
-    font-size: var(--text-small);
 }
 
 .chart-box.chart-box-map {
@@ -1713,7 +1475,7 @@ th.sortable:hover {
     margin-bottom: var(--space-s);
 }
 
-/* Finance Indicator's charts are bulbs (.card), spaced like Health's. */
+/* Finance Chart's charts are bulbs (.card). */
 .panel-section {
     margin-bottom: var(--space-s);
 }
@@ -1834,62 +1596,6 @@ td .btn {
     padding: 0;
 }
 
-.instruction-body {
-    margin-top: var(--space-l);
-}
-
-/* Cells sized for the guides' landscape pictures. */
-.instruction-activities {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    align-items: start;
-    gap: var(--space-s);
-}
-
-/* Each activity is a bulb (.card), which gives its box. */
-.instruction-activities li {
-    position: relative;
-    cursor: pointer;
-}
-
-/* A fixed height with contain: the figures vary in shape, so one tidy band. */
-.instruction-figure,
-.activity-image-preview {
-    display: block;
-    width: 100%;
-    height: 170px;
-    object-fit: contain;
-    background: var(--color-surface);
-    border-radius: var(--radius-md);
-}
-
-.instruction-figure {
-    margin-top: var(--space-s);
-}
-
-/* Edit Activity's preview, as the Instruction modal shows it. */
-.activity-image-preview {
-    margin-top: calc(-1 * var(--space-s));
-    margin-bottom: var(--space-m);
-}
-
-/* The sets/reps/rest line under the name. */
-.instruction-activity-meta {
-    display: block;
-    color: var(--color-text-muted);
-}
-
-.instruction-activity-meta.instruction-activity-prescription {
-    color: var(--color-text);
-}
-
-@media (max-width: 820px) {
-    .instruction-activities {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
 /* Tight by design: label and field gaps cut hardest, the tap area only trimmed. */
 .app-form label,
 .insight-question-label,
@@ -1911,11 +1617,6 @@ td .btn {
     gap: 0 var(--field-pair-gap);
 }
 
-/* Three fields on one line; one column below 420px like .form-row. */
-.form-row-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 /* Same reason: no auto minimum on the items. */
 .form-row > label {
     min-width: 0;
@@ -1923,7 +1624,7 @@ td .btn {
 
 .btn.row-action-btn,
 td .btn,
-.workout-actions-cell .btn {
+.row-actions-cell .btn {
     height: 24px;
 }
 
@@ -1949,8 +1650,7 @@ textarea {
 /* Every field's text is left-aligned (iOS centres date and time fields). */
 input,
 select,
-textarea,
-.formula-fixed {
+textarea {
     text-align: left !important;
 }
 
@@ -1994,37 +1694,6 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     display: block;
     width: 100%;
     margin-top: var(--space-xs);
-}
-
-/* Tune-style rows in a form: tick, name, box, unit on one line. */
-.app-form .formula-row {
-    display: grid;
-    margin-bottom: var(--space-xs);
-}
-
-/* Name and unit as wide as their text; the box keeps one width. */
-.app-form .formula-inputs {
-    grid-template-columns: max-content minmax(0, max-content) 5.07rem max-content;
-    overflow-x: visible;
-}
-
-/* Name and unit at the page's text size; Tune keeps its own look. */
-.app-form .formula-name,
-.app-form .formula-unit {
-    font-family: inherit;
-    font-size: var(--text-title);
-    color: var(--color-text-muted);
-    opacity: 1;
-}
-
-.app-form .formula-name {
-    white-space: normal;
-}
-
-.app-form .formula-row input[type="checkbox"] {
-    display: inline-block;
-    width: auto;
-    margin: 0;
 }
 
 /* One 30px height for every single-line control. */
@@ -2082,8 +1751,7 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
 }
 
 /* Transfer's selects, each with its balance right beside it (content width). */
-.select-with-balance,
-.body-mass-projection-header {
+.select-with-balance {
     display: flex;
     align-items: center;
     gap: var(--space-s);
@@ -2116,19 +1784,12 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
 }
 
 .work-time-holiday-badge,
-.work-time-no-entry,
-#physique-table td.physique-muted {
+.work-time-no-entry {
     color: var(--color-text-muted);
-}
-
-.body-mass-projection-wrap {
-    margin-top: var(--space-s);
 }
 
 /* Range rows, cards and card grids: one gap below only. */
 .pagination.panel-range,
-.body-mass-projection-wrap.page-rotation-card,
-#instruction-groups-card,
 .donut-grid.travel-insights-grid,
 .panel-header + .card,
 .panel-header + .cards,
@@ -2141,48 +1802,10 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     margin-bottom: 0;
 }
 
-/* The plateau-note wrap takes no room while the note is empty. */
-.body-mass-projection-wrap:has(> .body-mass-plateau-note:empty) {
-    display: none;
-}
-
-.body-mass-projection-header {
-    justify-content: space-between;
-}
-
-/* An empty note (on track) takes no room. */
-.body-mass-eta:empty,
-.body-mass-plateau-note:empty {
-    display: none;
-}
-
-.body-mass-progress-meter {
+.progress-meter {
     margin-top: var(--space-m);
     /* Red to green with --fill-pct (set in JS). */
     --meter-tone: color-mix(in srgb, var(--color-income) calc(var(--fill-pct, 0) * 1%), var(--color-danger));
-}
-
-/* Progress: full width under Status and its stack. */
-.today-glance-cards > .body-mass-progress-meter {
-    grid-column: 1 / -1;
-    margin-top: 0;
-}
-
-.micro-gaps-rows {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: calc(var(--space-l) * 2);
-}
-
-@media (max-width: 640px) {
-    .micro-gaps-rows {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* Micronutrient Gaps, full width under the glance columns. */
-.panel-group > .micro-gaps-card {
-    margin: 0;
 }
 
 /* Finance's Cumulative Net Worth card, full width under its four cards. */
@@ -2194,18 +1817,18 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     height: 6.5rem;
 }
 
-/* The nested time meter is lighter: secondary to the body-mass one. */
-.time-progress-meter .body-mass-progress-meter-fill {
+/* The nested time meter is lighter: secondary to the one above. */
+.time-progress-meter .progress-meter-fill {
     opacity: .5;
 }
 
 /* Room for the callout, placed here since the track's overflow would clip it. */
-.body-mass-progress-meter-track-wrap {
+.progress-meter-track-wrap {
     position: relative;
     padding-top: var(--space-xl);
 }
 
-.body-mass-progress-meter-track {
+.progress-meter-track {
     height: 8px;
     border-radius: 999px;
     background: var(--color-border);
@@ -2214,7 +1837,7 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
 }
 
 /* A mark every --mark-step % of the track (set in JS), over the fill. */
-.body-mass-progress-meter-track::after {
+.progress-meter-track::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -2225,7 +1848,7 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
 }
 
 /* The current reading over the fill's edge, in the fill's colour. */
-.body-mass-progress-meter-callout {
+.progress-meter-callout {
     position: absolute;
     top: 0;
     left: calc(var(--meter-pct, 0) * 1%);
@@ -2241,7 +1864,7 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     pointer-events: none;
 }
 
-.body-mass-progress-meter-callout::after {
+.progress-meter-callout::after {
     content: '';
     position: absolute;
     top: 100%;
@@ -2251,26 +1874,9 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     border-top-color: var(--meter-tone);
 }
 
-.body-mass-progress-meter-callout.danger,
-.body-mass-progress-meter-fill.danger {
-    background: var(--color-danger);
-}
-
-.body-mass-progress-meter-callout.danger::after {
-    border-top-color: var(--color-danger);
-}
-
-/* Maintenance / Recomposition: a dot at m̄ on the healthy band instead of a fill. */
-#body-mass-progress-meter.is-band > .body-mass-progress-meter-track-wrap .body-mass-progress-meter-fill {
-    width: 8px;
-    margin-left: calc(var(--meter-pct, 0) * 1% - 4px);
-    background-image: none;
-    background-color: var(--meter-tone);
-}
-
 /* One gradient sized to the whole track, so growing the bar reveals more of it. */
-.body-mass-progress-meter-fill {
-    /* --meter-pct: how far along (health-chart.js). */
+.progress-meter-fill {
+    /* --meter-pct: how far along (track-leetcode.js). */
     width: calc(var(--meter-pct, 0) * 1%);
     height: 100%;
     border-radius: 999px;
@@ -2281,7 +1887,7 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     background-position: left;
 }
 
-.body-mass-progress-meter-stats {
+.progress-meter-stats {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -2291,27 +1897,23 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
 }
 
 /* Each stat on one line, number then label. */
-.body-mass-progress-meter-stat {
+.progress-meter-stat {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-xs);
 }
 
-.body-mass-progress-meter-stat-label {
+.progress-meter-stat-label {
     font-size: var(--card-text-size);
     color: var(--color-text-muted);
 }
 
 /* The "→ 70 ± 1.9 kg" / "→ 2027-01-27" figures. */
-.body-mass-progress-meter-healthy,
-.body-mass-progress-meter-pct {
+.progress-meter-goal,
+.progress-meter-pct {
     font-size: var(--card-text-size);
     color: var(--color-text);
-}
-
-.body-mass-progress-meter-pct.danger {
-    color: var(--color-danger);
 }
 
 #account-type::-webkit-calendar-picker-indicator {
@@ -2329,67 +1931,18 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     display: none;
 }
 
-/* The plan's h3s, spaced like its days (:not(.collapsed) keeps the collapse reset). */
-#workout-plan-panel:not(.collapsed) h3 {
-    margin: var(--space-xl) 0 var(--space-s);
-}
-
-#workout-plan-panel:not(.collapsed) h3:first-of-type {
-    margin-top: 0;
-}
-
-/* Days apart; Log Workout clear of the plan, same rhythm. */
-.workout-day + .workout-day,
-#workout-plan-panel:not(.collapsed) .panel-actions {
-    margin-top: var(--space-xl);
-}
-
-.workout-day h4 {
-    margin-bottom: var(--space-s);
-}
-
-/* Left, like every other column. */
-.workout-check-col,
-.workout-check-cell {
-    text-align: left;
-}
-
 /* A plan row's buttons stay on one line. */
-.workout-actions-cell {
+.row-actions-cell {
     white-space: nowrap;
 }
 
-.workout-actions-cell .btn {
+.row-actions-cell .btn {
     margin-right: 0;
 }
 
 /* Logged today, or today's row: one green tint for both themes. */
-.workout-row-logged > td,
-.instruction-activities li.instruction-logged,
-.nutrition-row-logged > td,
 .today-row > td {
     background: rgba(52, 199, 89, .13);
-}
-
-/* Logged but not saved to Nutrition. */
-.nutrition-row-temporary > td {
-    background: rgba(255, 149, 0, .13);
-}
-
-/* Columns sized to their content; headers never wrap. */
-.workout-table-strength {
-    width: auto;
-}
-
-.workout-table-strength th {
-    white-space: nowrap;
-}
-
-@media (max-width: 820px) {
-    /* Muscle Group is dropped on a phone (by class: column counts vary). */
-    .workout-muscle-group-cell {
-        display: none;
-    }
 }
 
 .modal-actions {
@@ -2449,10 +2002,9 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
 }
 
 /* Insight's modes as hub tiles, each opening its own page (data-insight-mode). */
-:is(#insight-mode-actions, #financial-insight-mode-actions),
+#financial-insight-mode-actions,
 html.section-pages[data-page="hub"] .page-tiles,
-html.home-hub .page-tiles,
-.page-tiles.instruction-groups {
+html.home-hub .page-tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
     gap: var(--space-s);
@@ -2460,74 +2012,49 @@ html.home-hub .page-tiles,
 
 /* Three a row on a phone, so long names fit. */
 @media (max-width: 820px) {
-    :is(#insight-mode-actions, #financial-insight-mode-actions),
+    #financial-insight-mode-actions,
     html.section-pages[data-page="hub"] .page-tiles,
-    html.home-hub .page-tiles,
-    .page-tiles.instruction-groups {
+    html.home-hub .page-tiles {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
-:is(#insight-mode-actions, #financial-insight-mode-actions) {
+#financial-insight-mode-actions {
     margin-bottom: 0;
 }
 
-:is(#insight-mode-actions, #financial-insight-mode-actions) .page-tile,
-.page-tiles.instruction-groups .page-tile {
+#financial-insight-mode-actions .page-tile {
     border: none;
     font: inherit;
     cursor: pointer;
 }
 
-:is(#insight-panel, #financial-insight-panel):not([data-insight-mode]) > :not(.panel-header):not(.insight-mode-actions):not(.panel-actions),
-:is(#insight-panel, #financial-insight-panel):not([data-insight-mode]) :is(#insight-generate-btn, #financial-insight-generate-btn),
-:is(#insight-panel, #financial-insight-panel)[data-insight-mode] > .insight-mode-actions {
+#financial-insight-panel:not([data-insight-mode]) > :not(.panel-header):not(.insight-mode-actions):not(.panel-actions),
+#financial-insight-panel:not([data-insight-mode]) #financial-insight-generate-btn,
+#financial-insight-panel[data-insight-mode] > .insight-mode-actions {
     display: none;
 }
 
 /* Insight's prompt template. */
-#insight-prompt-details,
 #analysis-prompt-details,
 #analysis-descriptive-details {
     margin-bottom: var(--space-s);
     font-size: var(--text-small);
 }
 
-#insight-prompt-details summary,
 #analysis-prompt-details summary,
-#analysis-descriptive-details summary,
-#physique-day-details summary,
-#physique-consumption-details summary,
-#physique-workout-details summary {
+#analysis-descriptive-details summary {
     cursor: pointer;
     color: var(--color-text-muted);
 }
 
-/* Matches .app-form label's own size/spacing, since these replace a label. */
-#physique-day-details,
-#physique-consumption-details,
-#physique-workout-details {
-    margin-bottom: var(--space-xs);
-}
-
-#physique-day-details summary,
-#physique-consumption-details summary,
-#physique-workout-details summary {
-    font-size: var(--text-small);
-}
-
 /* Prompts are paragraphs, so they wrap. */
-#insight-prompt-template,
 #analysis-prompt-template {
     white-space: pre-wrap;
 }
 
 .insight-question-label {
     margin-bottom: var(--space-m);
-}
-
-#insight-food-table {
-    margin-bottom: var(--space-l);
 }
 
 .export-date-range label {
@@ -2613,8 +2140,7 @@ html.home-hub .page-tiles,
         padding: var(--space-s);
     }
 
-    .chart-box,
-    .protein-rotation-charts .chart-box {
+    .chart-box {
         height: 240px;
     }
 
@@ -2789,202 +2315,14 @@ html.home-hub .page-tiles,
     text-decoration: underline;
 }
 
-/* A plain break between the calorie-solve rows and the journey block. */
-.formula-divider {
-    grid-column: 1 / -1;
-    margin: var(--space-s) 0;
-    border: none;
-    border-top: 1px solid var(--color-border);
-}
-
-.formula-solve-for {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-l);
-    margin: 0 0 var(--space-l);
-    padding: 0;
-    border: 0;
-}
-
-.formula-solve-for legend {
-    width: 100%;
-    margin-bottom: var(--space-xs);
-    padding: 0;
-    font-size: var(--text-small);
-    color: var(--color-text-muted);
-}
-
-.formula-solve-for label {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-    font-size: var(--text-small);
-}
-
-/* Tune's cards: Plan Choices, Equations, Variables, Calculations. */
-.formula-card {
-    margin-bottom: var(--space-l);
-}
-
-.card.formula-card > :last-child {
-    margin-bottom: 0;
-}
-
-/* A rate over its ceiling or a goal outside its band: a red warning. */
-.formula-row input.formula-pct-over,
-.formula-row input.formula-out-of-band {
-    border-color: var(--color-danger);
-    color: var(--color-danger);
-    font-weight: 600;
-}
-
-.formula-inputs {
-    margin-bottom: var(--space-l);
-    /* One grid shared by every row (subgrid); scrolls sideways when too wide. */
-    display: grid;
-    grid-template-columns: max-content max-content 8.45rem max-content;
-    column-gap: var(--space-s);
-    overflow-x: auto;
-}
-
-/* One variable per line: symbol, name, box, unit. */
-.formula-row {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: center;
-    /* The boxes' borders separate the rows. */
-    padding: 0;
-    font-size: var(--text-small);
-}
-
-/* Pattern's period length row: Tune's row without the symbol column. */
-#insight-pattern-period {
-    grid-template-columns: max-content 8.45rem max-content;
-}
-
-/* Contact's and Pattern's wide tables: content width, one line per cell. */
-#contacts-table,
-#insight-pattern-table {
+/* Contact's wide table: content width, one line per cell. */
+#contacts-table {
     width: max-content;
 }
 
 #contacts-table th,
-#contacts-table td,
-#insight-pattern-table th,
-#insight-pattern-table td {
+#contacts-table td {
     white-space: nowrap;
-}
-
-.formula-sym {
-    font-size: var(--text-body);
-    color: var(--color-text);
-    text-align: right;
-}
-
-.formula-name {
-    font-size: var(--text-small);
-    color: var(--color-text);
-    white-space: nowrap;
-}
-
-.formula-unit {
-    color: var(--color-text);
-    white-space: nowrap;
-}
-
-/* Thirty rows of boxes: no vertical padding, a tight line-height. */
-.formula-row input:not([type="checkbox"]),
-.formula-row select {
-    width: 100%;
-    /* Exactly its column: a date input's min-content would bulge past it. */
-    min-width: 0;
-    padding: 0 var(--space-s);
-    line-height: 1.2;
-}
-
-/* Tune's boxes and read-only figures: one compact 21px height. */
-#health-tune-panel .formula-row input:not([type="checkbox"]),
-#health-tune-panel .formula-row select,
-#health-tune-panel .formula-fixed {
-    height: 21px;
-    min-height: 0;
-}
-
-/* The read-only figure has no border; its text is centred in the 21px box. */
-#health-tune-panel .formula-fixed {
-    display: flex;
-    align-items: center;
-}
-
-.formula-fixed {
-    font-variant-numeric: tabular-nums;
-    font-size: var(--input-font-size);
-    padding: 0 var(--space-s);
-    line-height: 1.2;
-    color: var(--color-text-muted);
-}
-
-/* A phone keeps all four cells on one line, tightened. */
-@media (max-width: 560px) {
-    .formula-inputs {
-        grid-template-columns: max-content max-content 8.1rem max-content;
-        column-gap: var(--space-xs);
-    }
-
-    .formula-sym {
-        font-size: var(--text-small);
-    }
-
-    .formula-name,
-    .formula-unit {
-        font-size: var(--text-small);
-        line-height: 1.2;
-    }
-
-    .formula-row input:not([type="checkbox"]),
-    .formula-row select,
-    .formula-fixed {
-        padding: 0 var(--space-xs);
-    }
-
-    /* A native date box is wider and taller than the rest; no native appearance. */
-    .formula-row input[type="date"] {
-        -webkit-appearance: none;
-        appearance: none;
-        min-height: 0;
-        height: auto;
-        line-height: 1.2;
-    }
-
-    /* WebKit's inner value element carries its own margin. */
-    .formula-row input[type="date"]::-webkit-date-and-time-value {
-        margin: 0;
-    }
-
-    /* The picker glyph, kept but about a character wide. */
-    .formula-row input[type="date"]::-webkit-calendar-picker-indicator {
-        width: .85rem;
-        padding: 0;
-        margin: 0 0 0 var(--space-xs);
-        opacity: .5;
-    }
-
-    .formula-solve-for {
-        gap: var(--space-xs) var(--space-s);
-        font-size: var(--text-small);
-    }
-}
-
-.formula-substituted p {
-    margin: 0 0 var(--space-xs);
-    font-size: var(--text-small);
-    color: var(--color-text-muted);
-    line-height: 1.5;
-}
-
-.formula-substituted strong {
-    color: var(--color-text);
 }
 
 /* .status is an error slot; this greens a success in it. */
@@ -3180,16 +2518,12 @@ html.section-pages .panel.page-active .panel-toggle-icon {
 }
 
 /* A tile's tint says what it opens (TILE_KINDS). */
-.page-tile[data-kind="form"] {
-    --tile-tint: #34c759;
-}
-
 .page-tile[data-kind="chart"] {
     --tile-tint: #ff9500;
 }
 
 .page-tile[data-kind="ai"],
-:is(#insight-mode-actions, #financial-insight-mode-actions) .page-tile {
+#financial-insight-mode-actions .page-tile {
     --tile-tint: var(--color-other);
 }
 
@@ -3594,34 +2928,6 @@ html[data-action-bar] .app-form .modal-actions.action-bar {
     }
 }
 
-/* GYM's ✏️, on the figure's bottom-left corner, across from the tick. */
-.instruction-edit {
-    position: absolute;
-    bottom: .7rem;
-    left: .85rem;
-}
-
-/* GYM's tick, on the figure's bottom-right corner. */
-.instruction-check {
-    position: absolute;
-    bottom: .8rem;
-    right: .9rem;
-    width: 1.4rem;
-    height: 1.4rem;
-    margin: 0;
-    cursor: pointer;
-    accent-color: var(--color-income);
-}
-
-.instruction-activities li.instruction-logged {
-    cursor: default;
-}
-
-.instruction-activities li:has(.instruction-check:checked) {
-    outline: 1px solid var(--color-income);
-    outline-offset: -1px;
-}
-
 /* ───────────────────────────── Print ─────────────────────────────
    Fixed elements repeat per sheet, so the chrome goes. */
 @media print {
@@ -3673,11 +2979,6 @@ html[data-action-bar] .app-form .modal-actions.action-bar {
     /* max-width narrows a canvas but not its height; contain keeps donuts round. */
     .chart-box canvas {
         object-fit: contain;
-    }
-
-    /* A4 is under the 820px stack point; keep the 550px bar beside the donut. */
-    .protein-rotation-charts {
-        grid-template-columns: 550px minmax(0, 1fr);
     }
 
     /* Don't slice charts or cards (not .panel: a tall one left sheet 1 blank). */

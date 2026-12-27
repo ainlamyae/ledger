@@ -136,7 +136,7 @@ function parseBalance(balanceRows) {
   return balanceRows[0]?.[3] || 0;
 }
 
-const SHORTCUT_MODAL_IDS = ['tx-modal', 'tx-bulk-edit-modal', 'account-modal', 'breakdown-modal', 'work-time-modal', 'nutrition-modal', 'shortcuts-modal'];
+const SHORTCUT_MODAL_IDS = ['tx-modal', 'tx-bulk-edit-modal', 'account-modal', 'breakdown-modal', 'work-time-modal', 'shortcuts-modal'];
 
 function toggleShortcutsHelp() {
   const modal = document.getElementById('shortcuts-modal');
@@ -391,19 +391,10 @@ function getSetting(key, fallback) {
   return raw !== undefined && raw !== '' && !Number.isNaN(num) ? num : fallback;
 }
 
-// Same as getSetting(), but for non-numeric values (e.g. BIRTH_DATE).
+// Same as getSetting(), but for non-numeric values.
 function getSettingString(key, fallback) {
   const raw = currentSettings[key];
   return raw !== undefined && raw !== '' ? raw : fallback;
-}
-
-// First of `keys` that's set: a renamed setting's current name, then its old ones.
-function getSettingStringAny(keys, fallback) {
-  for (const key of keys) {
-    const value = getSettingString(key, null);
-    if (value !== null) return value;
-  }
-  return fallback;
 }
 
 // Monthly income and expenses over up to three months BEFORE the active one,
@@ -521,16 +512,9 @@ async function loadDashboard(forceRefresh = false) {
     const section = window.ledgerSectionPage?.section ?? null;
     const home = section === null;
     const shows = (id) => loadBlocks && (home || section === id);
-    const needsHealth = home || section === 'health';
     const needsReport = home || section === 'finance';
     const done = Promise.resolve();
 
-    // Activities lands BEFORE Physique, which memoizes each workout's category
-    // from it. allSettled: a bad Activities tab costs that split, not Physique.
-    const activitiesPromise = needsHealth ? initActivities(forceRefresh) : done;
-    const physiquePromise = needsHealth
-      ? Promise.allSettled([settingsPromise, activitiesPromise]).then(() => initPhysique(forceRefresh))
-      : done;
     const reportPromise = needsReport ? loadReport().then((report) => {
       currentReport = report;
       renderSummaryCards(report);
@@ -542,29 +526,7 @@ async function loadDashboard(forceRefresh = false) {
       renderReconciliationStatus(report.missingAmount);
     }) : done;
 
-    const nutritionPromise = shows('health') ? initNutrition(forceRefresh) : done;
     const detailPromises = [
-      ...(shows('health') ? [
-        nutritionPromise,
-        // Once, if missing: the glycogen swing as a saved setting from now on.
-        physiquePromise.then(() => seedGlycogenSwingSetting()).catch((err) => console.error('Saving GLYCOGEN_SWING_KG failed:', err)),
-        // Protein Rotation needs Physique (servings), Nutrition (per serving) and settings.
-        Promise.all([physiquePromise, nutritionPromise]).then(() => {
-          renderProteinRotationChart(healthDateRange());
-          renderProteinRotationChart(healthDateRange(), 'nutrition', PROTEIN_ROTATION_NUTRITION_IDS);
-          // Needs both tabs: the grams come from each food's Nutrition row.
-          convertPhysiqueBreakdownAmountsToGrams().then(fillPhysiqueMissingTef);
-        }),
-        // Activity Rotation needs Physique (Workout notes) and Activities (Group, Weekly Desired).
-        Promise.all([physiquePromise, activitiesPromise]).then(() => {
-          renderActivityRotationChart(healthDateRange());
-          // The GYM and Activity modals' copies rendered at boot, before this data.
-          renderActivityRotationChart(healthDateRange(), 'gym', ACTIVITY_ROTATION_GYM_IDS);
-          renderActivityRotationChart(healthDateRange(), 'activity', ACTIVITY_ROTATION_ACTIVITY_IDS);
-          renderActivityPlanTables();
-          renderInstructionList();
-        }),
-      ] : []),
       // Car Service (Track) is drawn from Transactions; home reads it for its tile badge.
       ...((shows('finance') || shows('track') || home) ? [initTransactions(forceRefresh)] : []),
       // Work Time and LeetCode (solves-owed) for their tile badges.
@@ -596,8 +558,6 @@ async function loadDashboard(forceRefresh = false) {
     const results = await Promise.allSettled([
       settingsPromise,
       reportPromise,
-      activitiesPromise,
-      physiquePromise,
       ...detailPromises,
     ]);
 
@@ -614,8 +574,6 @@ async function loadDashboard(forceRefresh = false) {
     console.error('Failed to load dashboard:', err);
     showDashboardError(err.message);
   }
-  // A Tune opened before the data arrived was seeded from nothing; reseed it.
-  if (!document.getElementById('health-tune-panel').classList.contains('collapsed')) openFormulaPlayground();
   routerDataLoaded();
 }
 
@@ -781,21 +739,15 @@ function setupScrollSpy() {
 const AUTH_GATED_SELECTOR = [
   '.panel-header-btn',            // every panel's Log / Add
   '.row-action-btn',              // ✏️ / 📋 / 🗑️ on every table row
-  '#physique-bulk-calc-btn',
-  '#nutrition-bulk-merge-btn',
   '#tx-bulk-edit-btn',
   '#tx-bulk-delete-btn',
   '#contacts-bulk-merge-btn',
   '#contacts-bulk-delete-btn',
   '#import-csv-btn',
-  '#formula-save-btn',            // Tune's Save
   '#portfolio-write-mv-btn',
   '#analysis-generate-btn',       // saves its read to the Analysis tab
   '#analysis-apply-alerts-btn',   // writes the AI's alerts to the Watchlist tab
 ].join(', ');
-
-// Reads but never writes: the Instruction modal is the Activities tab already in memory.
-const AUTH_GATE_EXEMPT_IDS = ['activity-instruction-btn'];
 
 // Gets a live token BEFORE a form opens, so an expired one can't fail a filled-in
 // Save. A capture-phase listener stops the click, awaits the token, then
@@ -803,7 +755,7 @@ const AUTH_GATE_EXEMPT_IDS = ['activity-instruction-btn'];
 function setupAuthGatedActions() {
   document.addEventListener('click', (event) => {
     const btn = event.target.closest(AUTH_GATED_SELECTOR);
-    if (!btn || AUTH_GATE_EXEMPT_IDS.includes(btn.id) || btn.dataset.noAuth === '1') return;
+    if (!btn || btn.dataset.noAuth === '1') return;
     // authChecked marks the re-dispatched click; authPending swallows the impatient
     // second click while the first one's token request is still open.
     if (btn.dataset.authChecked === '1' || btn.dataset.authPending === '1' || btn.disabled) return;
@@ -847,18 +799,9 @@ function bootDashboard() {
   setupAccountMenu();
   setupAuthGatedActions();
   initCsvControls();
-  initInsightPanel();
-  initFormulaPlayground();
-  initBmrCalibration();
-  // Before the panel below it: this fills the From/To pair every Health Chart
-  // chart reads, and its first render is one of the readers.
-  initHealthRangeControl();
   initPageScreenshots();
-  initProteinRotationPanel();
-  initActivityRotationPanel();
   initFinancialInsight();
   initStockAnalysis();
-  initWorkoutPlan();
   setupScrollSpy();
   // A section page has routed already (routeDashboard, before this boot step).
   if (!window.ledgerSectionPage) routeDashboard();

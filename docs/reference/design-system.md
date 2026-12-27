@@ -21,7 +21,6 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--color-danger` | `#FF3B30` | `#FF453A` | Red: bad, expense, destructive |
 | `--color-text` | `#1F2937` | `#E2E8F0` | Body text |
 | `--color-text-muted` | `#8E8E93` | `#8E8E93` | Muted text, gray tile tint |
-| `--color-muted` | `#64748B` | `#64748B` | Gray button background |
 | `--color-other` | `#7C3AED` | `#7C3AED` | Purple: AI tiles |
 | `--color-bg` | `#F2F2F7` | `#000000` | Page |
 | `--color-surface` | `#FFFFFF` | `#1C1C1E` | Cards, fields, buttons |
@@ -41,7 +40,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | blue | `--color-primary` | Links |
 
 - **No new shades:** a new state reuses one of these six.
-- **On glass:** text uses `--glass-text` and `--glass-text-muted`, which resolve to text and muted.
+- **On glass:** text uses `--glass-text`, which resolves to text.
 
 ## Surfaces
 
@@ -56,7 +55,6 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | Tile kind | `--tile-tint` | Opens |
 |---|---|---|
 | Default | `--color-text-muted` (gray) | A page of rows |
-| `form` | `#34C759` (green) | A form |
 | `chart` | `#FF9500` (orange) | A chart |
 | `ai` | `--color-other` (purple) | An AI view |
 
@@ -64,17 +62,14 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 | Token | Value | Use |
 |---|---|---|
-| `--chart-good` | `--color-income` | Desired met, within band |
-| `--chart-good-high` | `#166534` | Beat desired, protein over band |
-| `--chart-good-light` | `#4ADE80` | Fat over band |
-| `--chart-near` | `#A3E635` | Near desired |
-| `--chart-warn` | `#F59E0B` | Short of desired, Gaining zone |
-| `--chart-bad` | `--color-danger` | Missed desired, Too Fast zone |
+| `--chart-good` | `--color-income` | Desired met |
+| `--chart-warn` | `#F59E0B` | Short of desired |
+| `--chart-bad` | `--color-danger` | Missed desired |
 | `--chart-orange` | `#D97706` | Accent series |
 | `--chart-neutral` | `#9CA3AF` | Unscored (grey) |
 | `--chart-blue` | `--color-primary` | Accent series |
-| `--chart-purple` | `--color-other` | Unscored activity with no body mass |
-| `--chart-cyan` | `#0891B2` | Every desired mark on Health charts |
+| `--chart-purple` | `--color-other` | Accent series |
+| `--chart-cyan` | `#0891B2` | Accent series |
 | `--chart-indigo` | `#6366F1` | Accent series |
 
 - **Series hues:** `seriesColor` spreads categories evenly around the colour wheel at 65% saturation, 55% lightness.
@@ -91,7 +86,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--text-display` | 1.4rem | Phone tab-bar emoji, landing title, flags |
 | `--input-font-size` | 15px (16px on touch) | Every input, select and textarea |
 
-- **Family:** `system-ui` for pages, fields, Tune's formulas and charts.
+- **Family:** `system-ui` for pages, fields and charts.
 - **Weight:** 600 for bold; 400 otherwise.
 - **Line height:** 1.2 for text and controls, 1.5 for paragraphs.
 - **No zoom on iPhone:** 16px touch fields stop Safari zooming; pinch-zoom still works.
@@ -124,9 +119,8 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **In a card past 820px:** the table fills the card; only data columns grow, button and checkbox columns stay tight.
 - **Cells:** 2.5px side padding, so columns sit 5px apart in every table at every width.
 - **Lines:** one colour, `--color-border`: .5px between rows, 1px under the header, above a Total and at group breaks.
-- **Dashed line:** 1px dashed above a Desire or Ideal/day row.
 - **Compact:** `.table-compact` drops row lines, keeping the line under the header.
-- **Row buttons:** ✏️ 📋 🧬 🗑️ always stay side by side on one line.
+- **Row buttons:** ✏️ 📋 🗑️ always stay side by side on one line.
 
 | Row | Height |
 |---|---|
@@ -137,7 +131,6 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | Row tint | Meaning |
 |---|---|
 | Green (`rgba(52, 199, 89, .13)`) | Today's row, or logged today |
-| Orange (`rgba(255, 149, 0, .13)`) | Logged food not saved to Nutrition |
 | Indigo (`rgba(99, 102, 241, .07)`) | Work Time day off, weekend or holiday |
 
 ## Buttons
@@ -156,28 +149,23 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | Role | Class | Colour | Examples |
 |---|---|---|---|
 | Commit | `.btn-primary` | Blue | Set, Select my Ledger, Add Filter, active range |
-| Open an editor | `.btn-secondary` | Gray | 📍 Today, Tune |
+| Open an editor | `.btn-secondary` | Gray | Word buttons that open a form |
 | Destroy | `.btn-danger` | Red | Export filter's remove (word buttons only) |
 | Default | `.btn` | White | Everything else |
 
 | Emoji | Name | Emoji | Name |
 |---|---|---|---|
-| 💾 | Save | 🧲 | Complete (USDA) |
-| ➕ | Add | 📏 | Norm |
-| 📝 | Log | 💪 | Workouts |
-| 🔄 | Update | 🤖 | Send to AI |
-| 📷 | Scan | ♻️ | Reset |
-| 🧮 | Calculate | 📍 | Today |
-| 🧬 | Micronutrients | ❌ | Close |
-| 🔀 | Transfer | 🔠 | Capitalize Names |
-| 📥 | Import CSV | 📱 | Export for Google/Phone |
-| 📧 | Export for Outlook | 📤 | Screenshot |
+| 💾 | Save | ➕ | Add |
+| 📝 | Log | 🔄 | Update |
+| 🤖 | Send to AI | 🔀 | Transfer |
+| 📥 | Import CSV | 📤 | Screenshot |
+| 📱 | Export for Google/Phone | 📧 | Export for Outlook |
 | 🔔 | Alerts | 📌 | Apply suggested alerts |
 | 🖨️ | Print Cheat Sheet | 🔑 | Sign in |
-| ✏️ | Edit | 📋 | Duplicate |
-| 🗑️ | Delete | 🔗 | Merge Selected |
-| ↩️ | Undo | 📝 | Log ticked |
-| 🔁 | Make Pattern (day → Pattern) | 📅 | Make Day (Pattern → day) |
+| 🔠 | Capitalize Names | ✏️ | Edit |
+| 📋 | Duplicate | 🗑️ | Delete |
+| 🔗 | Merge Selected | ↩️ | Undo |
+| 🔁 | Track as recurring | ❌ | Close |
 
 - **Selection bars:** 🔗 Merge, ✏️ Edit, 🗑️ Delete, 📱 and 📧 exports, ❌ Clear selection.
   - **Placement:** the count and buttons lead the page's own in the bottom bar; ❌ still closes, so untick rows to clear.
@@ -185,18 +173,12 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 ## Charts
 
 - **Legends are switches:** each entry hides its series; a hidden entry stays dimmed and struck through so it can come back.
-  - **Graded series:** one entry named after the series, its swatch a gradient of every grade colour (`legendGroup`, charts-base.js), never one entry per grade.
 - **Axes refit:** hiding an entry refits the axes to what's left.
-- **Health legends:** entries in words (`Healthy Body Mass`), under each dated chart; hidden names last until reload.
-- **Grades:** Beat desired, Desired met, Near desired, Short of desired, Missed desired; bands use Within/Over/Under desired.
-- **Desired marks:** cyan on every Health chart.
-- **Trend line:** one solid neutral curve with monotone interpolation, so it can't overshoot the data.
-- **Health x axis:** 8 evenly spaced gridlines, first and last date on the edges.
-- **Health y axes:** one fixed width on every dated chart so plot areas line up.
+- **Dated x axis:** 8 evenly spaced gridlines, first and last date on the edges.
 - **Currency axes:** dollar ticks as currency; hours and percentages stay plain numbers.
 - **Hovers:** drawn over the page, beside the pointer and kept on screen; format in [Conventions](conventions.md).
 - **Flush:** every chart sits directly under its card heading.
-- **Screenshot:** 📤 on Health › Chart and Finance › Chart saves the page as a PNG.
+- **Screenshot:** 📤 on Finance › Chart saves the page as a PNG.
 
 ## Responsive breakpoints
 
@@ -207,10 +189,8 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | ≤ 1179px | No sidebar; wider field gaps |
 | ≤ 949px | Finance cards go two-up |
 | ≥ 821px | A card's table fills the card |
-| ≤ 820px | Phone layout: stacked cards, dropped columns (e.g. Muscle Group) |
+| ≤ 820px | Phone layout: stacked cards, dropped columns |
 | ≤ 800px | Narrower form-page gutter |
-| ≤ 640px | Tap (not hover) opens nutrient sources |
-| ≤ 560px | Tune keeps each formula row on one line, tightened |
 | ≤ 420px | Cards one per row (Market and Portfolio stay two-up); one field per line |
 | Touch | 16px fields |
 
@@ -234,6 +214,5 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 ## Related
 
 - [Conventions](conventions.md): names, units, dates and hover format.
-- [Health formulas](health-formulas.md): every Health formula, constant and default.
 - [Navigation](../guide/navigation.md): hubs, sidebar, tab bar, addresses, forms, motion, shortcuts, display switches.
 - [Site map](site-map.md): every address and its breadcrumb.

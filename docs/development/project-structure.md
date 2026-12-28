@@ -17,9 +17,9 @@ Every folder and file in the repository, one line each.
 | Path | What it is |
 |---|---|
 | `index.html` | The page shell: every block, form and modal, the CSP and the script order |
-| `finance/`, `track/`, `setting/` | Section pages; every sub-folder is a block, button or view address holding a stub `index.html` |
-| `404.html` | Serves row addresses (`/finance/watchlist/<symbol>/`); one inline script, allowed by hash |
-| `sw.js` | Retired service worker: clears old caches and unregisters itself |
+| `finance/`, `market/`, `track/`, `setting/` | Section pages; every sub-folder is a block, button or view address holding a stub `index.html` |
+| `404.html` | Serves row addresses (`/market/watchlist/<symbol>/`); one inline script, allowed by hash |
+| `sw.js` | Service worker, registered only while **Works offline** is on: network first, then the kept files |
 | `favicon.svg`, `manifest.json`, `robots.txt`, `sitemap.xml` | Icon, web app manifest, crawler rules, address list |
 | `.gitattributes` | Keeps `404.html` and `scripts/hooks/*` LF |
 | `assets/style/styles.css` | All styling |
@@ -32,21 +32,23 @@ Every folder and file in the repository, one line each.
 | File | Role |
 |---|---|
 | `motion.js` | Every animation, behind `window.Motion`: page and form moves, toast, confetti, warning pulse |
-| `theme-boot.js` | Before first paint on every page: theme and sidebar state |
+| `theme-boot.js` | Before first paint on every page: the system's theme and the sidebar state |
+| `page-boot.js` | Before first paint in `index.html`: hub/page classes, service worker registration or removal |
 | `config.js` | `CONFIG`: Client ID, template id, Picker key, tab names |
 | `auth.js` | Google sign-in and out, token storage, silent redirect renewal, quiet expiry, `ensureAccessToken` |
 | `drive.js` | Template copy link, Picker, chosen spreadsheet id, file name |
 | `sheets.js` | Sheets API wrapper: batched reads, 401 renew, 429 backoff, cell helpers, tab creation |
 | `cache.js` | Numeric-expression evaluator and **Clear cache** |
+| `offline.js` | **Works offline**: kept files, the sheet's copy, transactions waiting to be sent |
 | `ui-helpers.js` | Shared table, modal, row-button, busy-button, date and `safeHref` helpers |
 | `ai.js` | Chat client for Groq or OpenRouter |
 | `charts-base.js` | Chart theme, axes, legends, `htmlTooltip`, lazy `upsertChart`, 📤 export |
 | `csv.js` | CSV import and export, and the filter engine |
 | `gate.js` | Signed-out view, file gate and sign-in state changes |
 | `version.js` | `APP_VERSION`, written by `scripts/version.cjs` |
-| `app.js` | Boot, `loadDashboard`, summary cards, settings, menus, dark and privacy mode, shortcuts |
-| `router.js` | Block, button and row addresses, filters in the `#hash`, history steps |
-| `page-nav.js` | Hub tiles, breadcrumb and wide-screen sidebar |
+| `app.js` | Boot, `loadDashboard`, summary card, settings, menus, privacy mode, shortcuts |
+| `router.js` | Block, button and row addresses, filters in the `#hash`, history steps, drawing a block only once its page is open |
+| `page-nav.js` | Hub icons, breadcrumb, ❌ and wide-screen sidebar |
 | `section-page.js` | Section stubs only: rebuilds `index.html` and shows one group |
 
 ## Finance scripts
@@ -57,15 +59,20 @@ Every folder and file in the repository, one line each.
 | `finance-transaction.js` | Transaction log: filters, sorting, paging, edit, bulk actions |
 | `finance-account.js` | Account block, formula-preserving edits, transfers |
 | `finance-breakdown.js` | Breakdown block: Category and Type rows |
-| `finance-insight.js` | Finance Insight panel and AI call |
-| `finance-market-data.js` | Only caller of Twelve Data, Alpha Vantage and Finnhub; IndexedDB cache, rate limits |
-| `finance-market-math.js` | Pure indicators, trailing stop, risk measures, verdict, alerts |
-| `finance-portfolio-math.js` | Pure average-cost holdings and daily portfolio series |
-| `finance-market-chart.js` | Range buttons and price/gain line charts |
-| `finance-watchlist.js` | Watch List block and alerts |
-| `finance-portfolio.js` | Portfolio block: trades, holdings, gain charts, Market Value write |
 | `finance-recurring.js` | Recurring block: tracked names' next dates, reminder, 🔁 on the transaction form |
-| `finance-market.js` | Market block: chart, signals, news, AI read, Analysis history |
+
+## Market scripts
+
+| File | Role |
+|---|---|
+| `market-insight.js` | Insight panel and AI call |
+| `market-data.js` | Only caller of Twelve Data, Alpha Vantage and Finnhub; IndexedDB cache, rate limits |
+| `market-math.js` | Pure indicators, trailing stop, risk measures, verdict, alerts |
+| `market-portfolio-math.js` | Pure average-cost holdings and daily portfolio series |
+| `market-chart.js` | Range buttons and price/gain line charts |
+| `market-watchlist.js` | Watch List block and alerts |
+| `market-portfolio.js` | Portfolio block: trades, holdings, gain charts, Market Value write |
+| `market-stock.js` | Stock block: chart, signals, news, AI read, Analysis history |
 
 ## Track and Settings scripts
 
@@ -94,8 +101,8 @@ Every folder and file in the repository, one line each.
 | `hooks/commit-msg` | Strips trailer and attribution lines from commit messages |
 | `build_sitemap.py` | Writes `sitemap.xml` from the stub folders |
 | `build_template.py` | Builds a demo-data template workbook from a local export |
-| `test_market_math.mjs` | Node tests for `finance-market-math.js` |
-| `test_portfolio_math.mjs` | Node tests for `finance-portfolio-math.js` |
+| `test_market_math.mjs` | Node tests for `market-math.js` |
+| `test_portfolio_math.mjs` | Node tests for `market-portfolio-math.js` |
 
 ## Related
 

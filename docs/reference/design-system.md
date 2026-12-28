@@ -22,7 +22,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--color-text` | `#1F2937` | `#E2E8F0` | Body text |
 | `--color-text-muted` | `#8E8E93` | `#8E8E93` | Muted text, gray tile tint |
 | `--color-other` | `#7C3AED` | `#7C3AED` | Purple: AI tiles |
-| `--color-bg` | `#F2F2F7` | `#000000` | Page |
+| `--color-bg` | `#F4F4F4` | `#000000` | Page |
 | `--color-surface` | `#FFFFFF` | `#1C1C1E` | Cards, fields, buttons |
 | `--color-border` | `#C6C6C8` | `#38383A` | Every line and border |
 | `--color-error-bg` | `#FEF2F2` | `#422006` | Error box background |
@@ -44,13 +44,13 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 ## Surfaces
 
-- **Page:** `--color-bg` under two fixed soft washes (`--bg-wash-1` blue, `--bg-wash-2` violet); it never moves.
+- **Page:** plain `--color-bg`.
 - **Cards:** `--color-surface`, rounded `--radius-md` (8px), `--shadow-card`; every field sits in a titled card.
-- **Glass:** the floating layer only: header, sidebar, tab bar, action bars, account menu and wide-screen dialogs.
+- **Glass:** the floating layer only: header, sidebar, bottom bar, action bars, account menu and wide-screen dialogs.
 - **Glass tokens:** `--glass-bg`, `--glass-bg-strong`, `--glass-blur`, `--glass-border`, `--glass-highlight`.
 - **Phone bars:** lighter glass (40% surface, 12px blur); every glass turns solid without blur support or with reduced transparency.
-- **Page tiles:** liquid-glass capsules over a 15% wash of `--tile-tint`; lift on hover, shrink while pressed.
-- **Switches:** every show/hide setting is an iPhone switch (`.switch`), gray off, green on, label left.
+- **Page tiles:** home screen icons, four a row: an emoji (`TILE_ICONS`) on a flat square of `--tile-tint`, its name under it. Insight's own tiles are glass capsules, without blur, over a 15% wash of `--tile-tint`; lift on hover, shrink while pressed.
+- **Switches:** every on/off setting is an iPhone switch (`.switch`), gray off, green on, label left.
 
 | Tile kind | `--tile-tint` | Opens |
 |---|---|---|
@@ -73,7 +73,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--chart-indigo` | `#6366F1` | Accent series |
 
 - **Series hues:** `seriesColor` spreads categories evenly around the colour wheel at 65% saturation, 55% lightness.
-- **Lookup:** scripts read tokens through `chartColor` and `seriesColor` (`charts-base.js`), so dark mode needs no chart code.
+- **Lookup:** scripts read tokens through `chartColor` and `seriesColor` (`charts-base.js`), so a chart only has to be redrawn when the theme changes.
 - **Meaning:** green met, red missed, grey not scored either way.
 
 ## Typography
@@ -83,7 +83,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--text-small` | .8rem | Card content, table cells, word buttons, labels, hints, menus, badges, chart text |
 | `--text-body` | 13px | Body text, breadcrumb, sidebar links, status lines |
 | `--text-title` | 1.1rem | Every heading (`h1`–`h4`), emoji buttons |
-| `--text-display` | 1.4rem | Phone tab-bar emoji, landing title, flags |
+| `--text-display` | 1.4rem | Action-bar emoji, landing title, flags |
 | `--input-font-size` | 15px (16px on touch) | Every input, select and textarea |
 
 - **Family:** `system-ui` for pages, fields and charts.
@@ -143,7 +143,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 - **Square emoji:** emoji buttons are square and always white, whatever role class they carry.
 - **Alignment:** field text left-aligned, button text centred; the account menu is the one left-aligned list.
-- **Busy:** a slow action blocks re-clicks until it settles; a word button dims and shows `…`, an emoji button keeps full colour and only its emoji grows and pulses (the square stays put), then bounces back.
+- **Busy:** a slow action blocks re-clicks until it settles; a word button dims and shows `…`, an emoji button keeps full colour and only its emoji grows and glows (the square stays put), then bounces back. The signed-out 🔑 glows the same way.
 - **Names:** the word shows on hover, to screen readers and in the breadcrumb (`… / Add`).
 
 | Role | Class | Colour | Examples |
@@ -184,14 +184,13 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 | Width | Change |
 |---|---|
-| All | Bottom tab bar (a page's action bar replaces it), account button bottom-left |
-| ≥ 1180px | Sidebar navigation beside the tab bar |
+| All | Bottom bar (a page's action bar replaces it), account button bottom-left |
+| ≥ 1180px | Sidebar navigation beside the bottom bar |
 | ≤ 1179px | No sidebar; wider field gaps |
-| ≤ 949px | Finance cards go two-up |
 | ≥ 821px | A card's table fills the card |
 | ≤ 820px | Phone layout: stacked cards, dropped columns |
 | ≤ 800px | Narrower form-page gutter |
-| ≤ 420px | Cards one per row (Market and Portfolio stay two-up); one field per line |
+| ≤ 420px | Cards one per row (Stock and Portfolio stay two-up); one field per line |
 | Touch | 16px fields |
 
 ## Stacking order
@@ -214,5 +213,5 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 ## Related
 
 - [Conventions](conventions.md): names, units, dates and hover format.
-- [Navigation](../guide/navigation.md): hubs, sidebar, tab bar, addresses, forms, motion, shortcuts, display switches.
+- [Navigation](../guide/navigation.md): hubs, sidebar, bottom bar, addresses, forms, motion, shortcuts, offline use.
 - [Site map](site-map.md): every address and its breadcrumb.

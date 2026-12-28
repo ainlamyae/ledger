@@ -1,8 +1,8 @@
-# Finance — Market
+# Market — Stock
 
-[Docs](../../README.md) › Guide › Finance
+[Docs](../../README.md) › Guide › Market
 
-Market (`/finance/market/`) analyses one stock: a rule-based verdict, a chart, risk signals, news and an AI read.
+Stock (`/market/stock/`, in the Market section) analyses one stock: a rule-based verdict, a chart, risk signals, news and an AI read.
 
 ## At a glance
 
@@ -10,7 +10,7 @@ Market (`/finance/market/`) analyses one stock: a rule-based verdict, a chart, r
 - **Verdict:** Favourable, Mixed or Unfavourable from four research-backed price checks.
 - **Built for holds of 1 week to 6 months;** nothing here is close to certain, and every report says it isn't financial advice.
 - **🤖 Send to AI** writes a read that is saved to the Analysis tab, and can suggest alerts.
-- **Where:** its tile sits on Finance Insight's page, beside Snapshot.
+- **Where:** its tile sits on Insight's page, beside Snapshot.
 
 ## What it shows
 
@@ -85,10 +85,10 @@ Market (`/finance/market/`) analyses one stock: a rule-based verdict, a chart, r
 
 | File | Role |
 |---|---|
-| `assets/script/finance-market.js` | Page, AI read and the Analysis tab |
-| `assets/script/finance-market-math.js` | Signals, verdict, stops and alert parsing (`computeSignals`) |
-| `assets/script/finance-market-chart.js` | Chart and ranges |
-| `assets/script/finance-market-data.js` | Prices, news, caching and rate limits |
+| `assets/script/market-stock.js` | Page, AI read and the Analysis tab |
+| `assets/script/market-math.js` | Signals, verdict, stops and alert parsing (`computeSignals`) |
+| `assets/script/market-chart.js` | Chart and ranges |
+| `assets/script/market-data.js` | Prices, news, caching and rate limits |
 
 ## Related
 

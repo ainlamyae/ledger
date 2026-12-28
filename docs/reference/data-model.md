@@ -7,7 +7,8 @@ Every tab of the Google Sheet behind Ledger, column by column.
 ## At a glance
 
 - **One sheet per user:** cloned from the template; tab names live only in `CONFIG.SHEETS` (`config.js`).
-- **Finance:** Transaction, Account, Statement, Breakdown, Watchlist, Trade, Analysis.
+- **Finance:** Transaction, Account, Statement, Breakdown.
+- **Market:** Watchlist, Trade, Analysis.
 - **Track and Settings:** eTimeSheet, Travel, Application, LeetCode, Contact, Setting.
 - **Read and write rules:** typed text stays as typed, columns found by header, appends after the last data row; see [Data access](../development/data-access.md).
 
@@ -16,7 +17,7 @@ Every tab of the Google Sheet behind Ledger, column by column.
 | `CONFIG.SHEETS` key | Tab | Created by | Used by |
 |---|---|---|---|
 | `TRANSACTIONS` | `Transaction` | Template | Finance › Transaction, Chart, Car Service |
-| `REPORT` | `Statement` | Template (formulas) | Finance summary cards and charts |
+| `REPORT` | `Statement` | Template (formulas) | Finance summary card and charts |
 | `BALANCE`, `ACCOUNTS` | `Account` | Template | Finance › Account, net worth |
 | `INSIGHT` | `Breakdown` | Template (formulas) | Finance › Breakdown, Type donuts, category list |
 | `WORK_TIME` | `eTimeSheet` | Template | Track › Work Time |
@@ -25,9 +26,9 @@ Every tab of the Google Sheet behind Ledger, column by column.
 | `TRAVEL` | `Travel` | Template | Track › Travel |
 | `APPLICATIONS` | `Application` | Template | Track › Application |
 | `LEETCODE` | `LeetCode` | The app | Track › LeetCode |
-| `WATCHLIST` | `Watchlist` | The app | Finance › Watch List, Market's stock picker |
-| `TRADES` | `Trade` | The app | Finance › Portfolio |
-| `STOCK_ANALYSIS` | `Analysis` | The app | Finance › Market |
+| `WATCHLIST` | `Watchlist` | The app | Market › Watch List, Stock's picker |
+| `TRADES` | `Trade` | The app | Market › Portfolio |
+| `STOCK_ANALYSIS` | `Analysis` | The app | Market › Stock |
 
 ## Transaction
 
@@ -76,7 +77,7 @@ Every tab of the Google Sheet behind Ledger, column by column.
 
 - **Category columns:** matched by name; `Income` and `Expenses` are skipped even if Breakdown lists them.
 - **Saved and Cumulative:** always the last two columns, so a new category column can't break them.
-- **Quarter average:** the summary cards average the 3 rows before the active month.
+- **Quarter average:** the summary card's hovers average the 3 rows before the active month.
 
 ## Breakdown
 
@@ -113,7 +114,6 @@ Every tab of the Google Sheet behind Ledger, column by column.
 ## Contact
 
 - **Rows:** one per contact, data from row 2 (`A2:U`), written `RAW`.
-- **Starting point:** `scripts/merge_contacts.py` builds a deduplicated list to paste in.
 
 | Columns | Fields |
 |---|---|
@@ -203,7 +203,7 @@ Every tab of the Google Sheet behind Ledger, column by column.
 
 ## Analysis
 
-- **Append-only:** the newest row per Symbol is the one Market shows.
+- **Append-only:** the newest row per Symbol is the one Stock shows.
 
 | Column | Notes |
 |---|---|

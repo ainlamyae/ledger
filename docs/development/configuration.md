@@ -55,7 +55,7 @@ The `Setting` tab holds every personal preference; the list is in [Settings](../
 | `MARKET_RISK_FREE_PCT` | 0 | Yearly risk-free rate for Sharpe and Sortino |
 | `PORTFOLIO_WRITE_MARKET_VALUE` | 0 | 1 shows Portfolio's 🔄 **Update Market Value** |
 
-- **Masking:** any key ending `_API_KEY`, `_TOKEN` or `_SECRET` is masked in Settings, with a per-row reveal.
+- **Masking:** any key ending `_API_KEY`, `_TOKEN` or `_SECRET` is hidden in Settings until its 👁️.
 - **Where to get keys:** see [Getting started](getting-started.md).
 
 ## Browser storage
@@ -71,16 +71,21 @@ The `Setting` tab holds every personal preference; the list is in [Settings](../
 | `ledger_auth_redirect` | `auth.js` | `sessionStorage`: `{ state, returnTo, silent, startedAt }` for the redirect in flight |
 | `ledger_silent_renew_at` | `auth.js` | `sessionStorage`: when this tab last tried a silent renewal (loop guard) |
 | `ledger_spreadsheet_id` | `drive.js` | The chosen spreadsheet's Drive id; cleared on sign-out |
-| `ledger_theme` | `app.js` | `'dark'` when dark mode is on |
 | `ledger_side_nav` | `page-nav.js` | `'closed'` when the wide-screen sidebar is collapsed |
+| `ledger_switches` | `app.js` | Last known Amounts switch, for use before settings load |
+| `ledger_offline` | `offline.js` | `'1'` while **Works offline** is on; cleared on sign-out |
+| `ledger_offline_transactions` | `offline.js` | Transactions waiting to be sent; cleared on sign-out |
+| `ledger_offline_files` | `offline.js` | `{ version, at }` of the kept app files |
+| `ledger_offline_reload_at` | `offline.js` | `sessionStorage`: last automatic reload after coming back online (loop guard) |
+| `ledger-app`, `ledger-sheet` | `offline.js` | Cache Storage: the app's files and the sheet's copy, only while **Works offline** is on |
 | `ledger_last_reminder_notified` | `track-work-time.js` | Date the Work Time notification last fired |
 | `ledger_last_car_service_notified` | `track-car-service.js` | Date the car-service notification last fired |
 | `ledger_last_recurring_notified` | `finance-recurring.js` | Date the Recurring notification last fired |
-| `ledger_market_symbol` | `finance-watchlist.js`, `finance-market.js` | The stock last shown on Market |
-| `ledger_portfolio_range`, `ledger_analysis_range` | `finance-portfolio.js`, `finance-market.js` | Last chart range on Portfolio and Market |
-| `ledger_market_quota` | `finance-market-data.js` | Today's call counts per stock service; cleared with the price cache |
+| `ledger_market_symbol` | `market-watchlist.js`, `market-stock.js` | The stock last shown on Stock |
+| `ledger_portfolio_range`, `ledger_analysis_range` | `market-portfolio.js`, `market-stock.js` | Last chart range on Portfolio and Market |
+| `ledger_market_quota` | `market-data.js` | Today's call counts per stock service; cleared with the price cache |
 | `ledger_motion_from` | `motion.js` | `sessionStorage`: the page just left, for the page-change motion |
-| `ledger-market` | `finance-market-data.js` | IndexedDB database of stock prices and news; cleared on sign-out and **Clear cache** |
+| `ledger-market` | `market-data.js` | IndexedDB database of stock prices and news; cleared on sign-out and **Clear cache** |
 
 ## Related
 

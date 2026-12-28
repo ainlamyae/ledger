@@ -1,8 +1,8 @@
-# Finance — Portfolio
+# Market — Portfolio
 
-[Docs](../../README.md) › Guide › Finance
+[Docs](../../README.md) › Guide › Market
 
-Portfolio (`/finance/portfolio/`) is your trade log and what your holdings are worth today, in CAD.
+Portfolio (`/market/portfolio/`) is your trade log and what your holdings are worth today, in CAD.
 
 ## At a glance
 
@@ -25,7 +25,7 @@ Portfolio (`/finance/portfolio/`) is your trade log and what your holdings are w
 
 ## Actions
 
-- **📝 Log** (`/finance/portfolio/log/`): Date, Account, Symbol, Action, Quantity, Price, Fees, Currency, Notes, FX to CAD.
+- **📝 Log** (`/market/portfolio/log/`): Date, Account, Symbol, Action, Quantity, Price, Fees, Currency, Notes, FX to CAD.
 - **Row buttons:** ✏️ edit, 🗑️ delete with Undo.
 - **Range:** 1m, 3m, 6m, 1y, 2y, 5y, 10y, All (default) for both charts; the legend hides lines.
 - **🔄 Update Market Value:** writes each account's Holdings into its Market Value on the Account tab, after a confirm.
@@ -56,11 +56,11 @@ Portfolio (`/finance/portfolio/`) is your trade log and what your holdings are w
 
 | File | Role |
 |---|---|
-| `assets/script/finance-portfolio.js` | Page, form, charts and tables |
-| `assets/script/finance-portfolio-math.js` | Average cost and daily series (`computeHoldings`, `buildPortfolioSeries`) |
+| `assets/script/market-portfolio.js` | Page, form, charts and tables |
+| `assets/script/market-portfolio-math.js` | Average cost and daily series (`computeHoldings`, `buildPortfolioSeries`) |
 
 ## Related
 
-- [Finance — Overview](overview.md): the Account page.
-- [Watch List](watchlist.md) and [Market](market.md): prices and analysis.
+- [Finance — Overview](../finance/overview.md): the Account page.
+- [Watch List](watchlist.md) and [Stock](stock.md): prices and analysis.
 - [Data model](../../reference/data-model.md): every sheet tab, column by column.

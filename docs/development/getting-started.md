@@ -27,7 +27,7 @@ How to set up your own copy of Ledger once: the template sheet, Google Cloud cre
 
 ## Running locally
 
-- **Why `serve.py`:** it answers unknown paths with `404.html`, as GitHub Pages does, so row addresses like `/finance/watchlist/aapl/` load.
+- **Why `serve.py`:** it answers unknown paths with `404.html`, as GitHub Pages does, so row addresses like `/market/watchlist/aapl/` load.
 - **Plain `http.server` fails:** `python -m http.server` shows a 404 page for those row addresses.
 - **No stale files:** `serve.py` sends `Cache-Control: no-cache`, so an edited file shows on the next reload.
 - **No `python`:** use `python3` (e.g. on WSL).
@@ -39,11 +39,11 @@ Each key is added as a row in **Settings → ➕**; a key ending `_API_KEY` is m
 
 | Setting key | Service | Used for | Free limits |
 |---|---|---|---|
-| `GROQ_API_KEY` | [Groq](https://groq.com) | AI Insight and Market reads when `AI_PROVIDER` is `groq` | Per Groq's free tier |
+| `GROQ_API_KEY` | [Groq](https://groq.com) | AI Insight and Stock reads when `AI_PROVIDER` is `groq` | Per Groq's free tier |
 | `OPENROUTER_API_KEY` | [OpenRouter](https://openrouter.ai) | The same AI features when `AI_PROVIDER` is `openrouter` | Per model |
 | `TWELVE_DATA_API_KEY` | [Twelve Data](https://twelvedata.com) | US stock prices, symbol search, the USD/CAD rate | 8 calls/min, 800/day |
 | `ALPHA_VANTAGE_API_KEY` | [Alpha Vantage](https://www.alphavantage.co/support/#api-key) | TSX and TSXV stocks (`.TO`, `.V`) | 5 calls/min, 25/day |
-| `FINNHUB_API_KEY` | [Finnhub](https://finnhub.io) | Company news on Market | 60 calls/min (the app keeps to 50) |
+| `FINNHUB_API_KEY` | [Finnhub](https://finnhub.io) | Company news on Stock | 60 calls/min (the app keeps to 50) |
 
 - **Stock keys:** Twelve Data alone covers US stocks, Alpha Vantage alone covers TSX; without Finnhub, Market has no news.
 - **First stock:** open Finance → **Watch List** and add one with ➕ (e.g. `AAPL` or `SHOP.TO`); this creates the `Watchlist` tab.
@@ -58,4 +58,4 @@ Each key is added as a row in **Settings → ➕**; a key ending `_API_KEY` is m
 - [Deployment](deployment.md): GitHub Pages, OAuth origin, CSP upkeep.
 - [Security](security.md): scopes, secrets, what leaves the browser, CSP, pinned libraries.
 - [Data model](../reference/data-model.md): every sheet tab, column by column.
-- [Finance watch list](../guide/finance/watchlist.md): followed stocks, latest moves and price alerts.
+- [Watch list](../guide/market/watchlist.md): followed stocks, latest moves and price alerts.

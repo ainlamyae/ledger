@@ -10,7 +10,7 @@ Every address in Ledger, with the breadcrumb step that names it.
 - **One build:** every address loads the same `index.html`; a page folder holds only a stub.
 - **Row addresses:** have no stub; GitHub Pages serves `404.html`, which loads the app and opens the row.
 - **Breadcrumbs:** each node's name is its step, as in `Ledger / Finance / Transaction / 2026-10-05-grocer / Duplicate`.
-- **Order:** sections, pages and views follow the menu, tile and button order; it also sets the slide direction.
+- **Order:** sections, pages and views follow the sidebar, tile and button order; it also sets the slide direction.
 
 ## Levels
 
@@ -19,7 +19,7 @@ Every address in Ledger, with the breadcrumb step that names it.
 | 0 | Home, the Ledger hub | Ledger | `/` |
 | 1 | Section, a hub of page tiles | Ledger / Finance | `/finance/` |
 | 2 | Page, one block of a section | … / Finance / Transaction | `/finance/transaction/` |
-| 3 | View, a page's own tile or tab | … / Insight / Snapshot | `/finance/insight/snapshot/` |
+| 3 | View, a page's own tile or tab | … / Insight / Snapshot | `/market/insight/snapshot/` |
 | 3 | Form, opened by a header button | … / Transaction / Log | `/finance/transaction/log/` |
 | 3 | Row, a table row's own form | … / Transaction / 2026-10-05-grocer | `/finance/transaction/2026-10-05-grocer/` |
 | 4 | Sub-page, inside a row | … / 2026-10-05-grocer / Duplicate | `/finance/transaction/2026-10-05-grocer/duplicate/` |
@@ -35,41 +35,52 @@ Every address in Ledger, with the breadcrumb step that names it.
 
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
-| Ledger | Home | `/` | Logo, tab bar |
+| Ledger | Home | `/` | Logo, breadcrumb |
 
 ## Finance
 
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
-| Finance | Section | `/finance/` | Menu |
+| Finance | Section | `/finance/` | Breadcrumb, sidebar |
 | Chart | Page | `/finance/chart/` | Tile |
 | Transaction | Page | `/finance/transaction/` | Tile |
 | Log | Form | `/finance/transaction/log/` | 📝 |
 | Bulk Edit | Form | `/finance/transaction/bulk-edit/` | ✏️ Edit Selected (no stub) |
 | `<date>-<payee>` | Row | `/finance/transaction/<row>/` | Row ✏️ |
 | Duplicate | Sub-page | `/finance/transaction/<row>/duplicate/` | Row 📋 |
+| Recurring | Page | `/finance/recurring/` | Tile |
+| Add | Form | `/finance/recurring/add/` | ➕ |
+| `<description>` | Row | `/finance/recurring/<description>/` | Row ✏️ |
 | Account | Page | `/finance/account/` | Tile |
 | Transfer | Form | `/finance/account/transfer/` | 🔀 |
 | Add | Form | `/finance/account/add/` | ➕ |
 | `<account>` | Row | `/finance/account/<account>/` | Row ✏️ |
-| Breakdown | Page | `/finance/breakdown/` | Tile |
+| Breakdown | Page | `/finance/breakdown/` | Address only |
 | Add | Form | `/finance/breakdown/add/` | ➕ |
 | `<category>-<type>` | Row | `/finance/breakdown/<row>/` | Row ✏️ |
-| Portfolio | Page | `/finance/portfolio/` | Tile |
-| Log | Form | `/finance/portfolio/log/` | 📝 |
-| `<date>-<action>-<symbol>` | Row | `/finance/portfolio/<row>/` | Row ✏️ |
-| Watch List | Page | `/finance/watchlist/` | Tile |
-| Add | Form | `/finance/watchlist/add/` | ➕ |
-| `<symbol>` | Row | `/finance/watchlist/<symbol>/` | Row ✏️ |
-| Market | Page | `/finance/market/` | Tile in Insight's card |
-| Insight | Page | `/finance/insight/` | Tile |
-| Snapshot | View | `/finance/insight/snapshot/` | Mode tile |
+
+## Market
+
+| Breadcrumb | Kind | Address | Opened by |
+|---|---|---|---|
+| Market | Section | `/market/` | Breadcrumb, sidebar |
+| Portfolio | Page | `/market/portfolio/` | Tile |
+| Log | Form | `/market/portfolio/log/` | 📝 |
+| `<date>-<action>-<symbol>` | Row | `/market/portfolio/<row>/` | Row ✏️ |
+| Watch List | Page | `/market/watchlist/` | Tile |
+| Add | Form | `/market/watchlist/add/` | ➕ |
+| `<symbol>` | Row | `/market/watchlist/<symbol>/` | Row ✏️ |
+| Stock | Page | `/market/stock/` | Tile in Insight's card |
+| Insight | Page | `/market/insight/` | Tile |
+| Snapshot | View | `/market/insight/snapshot/` | Mode tile |
+
+- **Old addresses:** `/finance/watchlist/`, `/finance/portfolio/`, `/finance/insight/` and `/finance/market/` redirect here.
 
 ## Track
 
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
-| Track | Section | `/track/` | Menu |
+| Track | Section | `/track/` | Breadcrumb, sidebar |
 | LeetCode | Page | `/track/leetcode/` | Tile |
 | LeetCode, filtered | Page | `/track/leetcode/#type=<type>&difficulty=<difficulty>&status=<status>` | Problems filter or roadmap node; each part optional |
 | Log | Form | `/track/leetcode/log/` | 📝 |
@@ -94,14 +105,9 @@ A section with one block, so its addresses skip the block slug.
 
 | Breadcrumb | Kind | Address | Opened by |
 |---|---|---|---|
-| Settings | Section | `/setting/` | Account menu (no tab); opens on AI & Keys |
-| AI & Keys | View | `/setting/ai/` | Tab |
-| AI Responses | View | `/setting/responses/` | Tab |
-| General | View | `/setting/general/` | Tab |
-| Display | View | `/setting/display/` | Tab |
-| All | View | `/setting/all/` | Tab |
-| Add | Form | `/setting/add/` | ➕ |
-| `<key>` | Row | `/setting/<key>/` | Row ✏️; key in lowercase |
+| Settings | Section | `/setting/` | Tile on the home page, sidebar |
+| Add | Form | `/setting/add/` | Address only |
+| `<key>` | Row | `/setting/<key>/` | Address only; key in lowercase |
 
 ## Not in the tree
 
@@ -116,7 +122,7 @@ A section with one block, so its addresses skip the block slug.
 
 ## Related
 
-- [Navigation](../guide/navigation.md): hubs, sidebar, tab bar, addresses, forms, motion, shortcuts, display switches.
+- [Navigation](../guide/navigation.md): hubs, sidebar, bottom bar, addresses, forms, motion, shortcuts, offline use.
 - [Architecture](../development/architecture.md): system, section pages, boot order, modules, tech stack.
 - [Deployment](../development/deployment.md): GitHub Pages, OAuth origin, CSP upkeep.
 - [Design system](design-system.md): colours, type, spacing, tables, buttons, charts.

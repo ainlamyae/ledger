@@ -23,16 +23,17 @@ What Ledger can reach, what leaves the browser, and how the pages guard against 
 | `TWELVE_DATA_API_KEY`, `ALPHA_VANTAGE_API_KEY`, `FINNHUB_API_KEY` | Yes | Same; sent as a query parameter, as those services require |
 
 - **Redirect renewal:** the token comes back in the URL fragment, which never reaches a server; `auth.js` removes it from the address and history at once and accepts it only with the random `state` this tab sent, so a crafted link can't plant another account's token. Its scopes are the same as the popup's.
-- **Masking:** Settings masks any key ending `_API_KEY`, `_TOKEN` or `_SECRET`; a per-row reveal resets on reload.
+- **Masking:** Settings masks any key ending `_API_KEY`, `_TOKEN` or `_SECRET`, until its 👁️; it hides again on reload.
+- **Works offline:** keeps the sheet's rows unencrypted in this browser, so it is opt-in; API keys are left out, and sign-out or turning it off deletes it.
 - **Privacy mode:** hides amounts on screen only; it changes nothing stored or sent.
 
 ## What leaves the browser
 
 | Service | When | What is sent |
 |---|---|---|
-| AI: Finance Insight | **Send to AI** | Net worth, cash flow, category spend and account snapshot |
-| AI: Market read | **Send to AI** | One stock's signals, levels, recent and month-end closes, headlines; shares and cost only with **Include my position** |
-| Twelve Data, Alpha Vantage, Finnhub | Watch List, Market, Portfolio, and alert checks on Finance and home loads | Ticker symbols, dates and the key; no amounts, shares or account names |
+| AI: Insight | **Send to AI** | Net worth, cash flow, category spend and account snapshot |
+| AI: Stock read | **Send to AI** | One stock's signals, levels, recent and month-end closes, headlines; shares and cost only with **Include my position** |
+| Twelve Data, Alpha Vantage, Finnhub | Watch List, Stock, Portfolio, and alert checks on Market and home loads | Ticker symbols, dates and the key; no amounts, shares or account names |
 
 - **LeetCode:** sends nothing; the NeetCode list ships in the code and 🎥📄🔗 only open youtube.com, neetcode.io or leetcode.com in a new tab.
 

@@ -2,15 +2,15 @@
 
 [Docs](../../README.md) › Guide › Finance
 
-The Finance section tracks money: summary cards, charts, transactions, accounts, transfers, spending breakdown and an AI snapshot.
+The Finance section tracks money: a summary card, charts, transactions, accounts, transfers and a spending breakdown.
 
 ## At a glance
 
-- **Hub:** `/finance/` shows the summary cards, then tiles for Chart, Watch List, Insight, Transaction, Recurring, Account and Portfolio.
+- **Hub:** `/finance/` shows the summary card, then tiles for Chart, Transaction, Recurring and Account.
 - **Transactions drive everything:** each row is one money movement; the sheet's own formulas turn them into monthly figures.
 - **Accounts hold balances:** a transaction can move its account's Balance as it saves; 🔀 moves money between two accounts.
 - **Checks on the tiles:** red badges flag a stale log, a balance that doesn't match the transactions, and a missed payment.
-- **Stocks:** [Watch List](watchlist.md), [Market](market.md) and [Portfolio](portfolio.md) have their own guides.
+- **Stocks and AI:** [Watch List](../market/watchlist.md), [Portfolio](../market/portfolio.md), [Insight](../market/insight.md) and [Stock](../market/stock.md) are in the Market section.
 - **Recurring:** [bills, medicines and groceries](recurring.md) predicted from past transactions.
 
 ## Summary
@@ -21,7 +21,7 @@ The Finance section tracks money: summary cards, charts, transactions, accounts,
 - **Monthly Cash Flow:** this month's income less expenditure; green at or above 0, red below.
 - **Monthly Income** and **Monthly Expenditure:** this month's figures alone.
   - **Hover:** the average of the previous 3 months (fewer early on); the current month never benchmarks itself.
-- **Cumulative Net Worth:** a full-width line of every month, under the four cards.
+- **Cumulative Net Worth:** a full-width line of every month, under the summary card.
 
 ## Chart
 
@@ -143,27 +143,6 @@ The Finance section tracks money: summary cards, charts, transactions, accounts,
 
 - **Money is never written:** the amount columns are the sheet's formulas; the Chart page computes its own from Transaction.
 
-## Insight
-
-### What it shows
-
-- **Snapshot tile:** loads net worth, total Market Value, monthly cash flow, income and expenditure.
-  - **Categories:** Previous Month and Quarter, Year and Lifelong averages; **Accounts:** each open account's Balance and Market Value.
-- **Response:** Overview, Going well, Needs attention, Investment Outlook and Suggestions.
-- **Market tile:** sits here too and opens [Market](market.md).
-- **Badge:** `31d` on the Snapshot tile once its last run is over 30 days old.
-
-### Actions
-
-- **Snapshot** (`/finance/insight/snapshot/`): builds the preview; nothing is computed before this click.
-- **Ask:** an optional question.
-- **🤖 Send to AI:** sends the preview and question to your AI provider; the answer is kept in Settings.
-
-### Rules & calculations
-
-- **Partial month:** an in-progress month's figures are flagged so the AI doesn't read them as a decline.
-- **Left out:** closed or empty accounts and institution names are not sent.
-
 ## Data
 
 | Tab | Used for |
@@ -172,7 +151,7 @@ The Finance section tracks money: summary cards, charts, transactions, accounts,
 | Account | Account Name, Institution, Type, Balance, Market Value, Payment Day; D1 is Net Worth |
 | Statement | Monthly income, expenditure and net worth (sheet formulas) |
 | Breakdown | Category, Type, then the four period totals (sheet formulas) |
-| Setting | `TAX_RATE_PCT`, `INSIGHT_FINANCE_JSON` |
+| Setting | `TAX_RATE_PCT` |
 
 - **Columns in full:** see the [data model](../../reference/data-model.md).
 
@@ -180,16 +159,15 @@ The Finance section tracks money: summary cards, charts, transactions, accounts,
 
 | File | Role |
 |---|---|
-| `assets/script/app.js` | Summary cards and the reconciliation badge |
+| `assets/script/app.js` | Summary card and the reconciliation badge |
 | `assets/script/finance-chart.js` | Chart page: builds every figure from Transaction, then draws each chart |
 | `assets/script/finance-transaction.js` | Transaction table, form and bulk actions |
 | `assets/script/csv.js` | Advanced filters and CSV export |
 | `assets/script/finance-account.js` | Accounts, payment badge and Transfer |
 | `assets/script/finance-breakdown.js` | Breakdown table |
-| `assets/script/finance-insight.js` | Insight Snapshot |
 
 ## Related
 
-- [Watch List](watchlist.md), [Market](market.md), [Portfolio](portfolio.md).
+- [Watch List](../market/watchlist.md), [Portfolio](../market/portfolio.md), [Insight](../market/insight.md), [Stock](../market/stock.md).
 - [Navigation](../navigation.md): shortcuts, forms and exports.
 - [Data model](../../reference/data-model.md) and [Configuration](../../development/configuration.md).

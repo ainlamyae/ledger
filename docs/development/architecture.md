@@ -57,14 +57,14 @@ flowchart TD
 
 ## Section pages
 
-- **Addresses:** `/finance/`, `/track/`, `/setting/`, and blocks or buttons below them such as `/finance/transaction/log/`; Settings, a one-block section (`data-solo`), skips the block: `/setting/ai/`.
+- **Addresses:** `/finance/`, `/market/`, `/track/`, `/setting/`, and blocks or buttons below them such as `/finance/transaction/log/`; Settings, a one-block section (`data-solo`), skips the block: `/setting/add/`.
 - **Stubs:** each address is a folder with a small `index.html` (CSP, `<base>`, title, `theme-boot.js`, `motion.js`, `section-page.js`); only `<base>` and `<title>` differ.
 - **Loader:** `section-page.js` fetches `index.html`, replays its head, body and scripts into the stub, and hides every group but the one named.
 - **Sections come from the nav:** the first path segment is matched against `index.html`'s `<nav>` links, so a new group needs a nav link, a `<section>` and stubs.
 - **Hidden, not removed:** the other groups stay in the DOM, so every renderer finds its elements.
 - **Routing:** `router.js` reads the rest of the path from `ledgerSectionPage.route`, opens that block or form, and keeps the address in step.
 - **Filters:** `router.js` keeps a page's filter as its address's `#hash` (`routeHash`, `setRouteHash`); forms and views carry none. Only LeetCode uses it.
-- **Row addresses:** `/finance/watchlist/<symbol>/`, `/track/work-time/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
+- **Row addresses:** `/market/watchlist/<symbol>/`, `/track/work-time/<date>/` and similar have no folder; GitHub Pages serves `404.html`, which sets `<base>` and loads the loader.
 - **Slugs:** lowercase with hyphens ("Home Rent" → `home-rent`), set by `data-route` on panels and buttons.
 - **Stacked forms:** each form is a history step, so Back closes the innermost one.
 - **Sitemap:** `scripts/build_sitemap.py` lists the home page and every stub folder; rerun it after adding a stub; row addresses stay out.
@@ -92,8 +92,11 @@ flowchart TD
     Idle -- "Refresh" --> Load
 ```
 
+- **Before first paint:** `theme-boot.js` (every page) sets the system's theme and the sidebar; `page-boot.js` (`index.html`) sets hub/page classes, and registers the service worker while **Works offline** is on, or removes it.
 - **Start-up hooks:** on a section page `app.js` registers `routeDashboard` with `onRoute()` and `bootDashboard` with `onBoot()`; on the home page it runs on `DOMContentLoaded`.
 - **Route first:** `html[data-routing]` hides content until the route step runs, so a reload never shows the whole section before the page.
+- **Drawn when shown:** lists and charts go through `renderInBlock(block, name, render)` (`router.js`): a hidden page only remembers its latest render and does it when it opens. A chart whose page has been closed for 30 s gives its canvas back.
+- **Loaded on first use:** the map library (Travel), Google's Picker and html2canvas.
 
 ## Sign-in
 
@@ -118,7 +121,8 @@ Every page reads the `Setting` tab first. Reads are batched (see [Data access](d
 | Page | Tabs read |
 |---|---|
 | Home | Statement, Account, Breakdown, Transaction, eTimeSheet, LeetCode, Watchlist, Analysis (glance cards and tile badges) |
-| Finance | Statement, Account, Breakdown, Transaction, Watchlist, Analysis, Trade |
+| Finance | Statement, Account, Breakdown, Transaction |
+| Market | Statement, Account, Breakdown, Transaction, Watchlist, Analysis, Trade |
 | Track | Transaction (Car Service), eTimeSheet, Travel, Application, LeetCode, Contact |
 | Settings | Setting |
 
@@ -134,17 +138,17 @@ Scripts load in this order; [Project structure](project-structure.md) has one li
 |---|---|
 | Head (before paint) | `motion.js`, `theme-boot.js`, `page-boot.js` |
 | External | Google sign-in and Picker (async), Chart.js and chartjs-chart-geo (deferred) |
-| Core | `config.js`, `auth.js`, `drive.js`, `sheets.js`, `cache.js`, `ui-helpers.js`, `ai.js` |
+| Core | `config.js`, `auth.js`, `drive.js`, `sheets.js`, `cache.js`, `offline.js`, `ui-helpers.js`, `ai.js` |
 | Chart base | `charts-base.js` |
 | Charts | `finance-chart.js`, `track-work-time-chart.js`, `track-travel-chart.js` |
-| Stock data | `finance-market-data.js`, `finance-market-math.js`, `finance-portfolio-math.js`, `finance-market-chart.js` |
-| Blocks | `finance-*`, `track-*`, `csv.js`, `settings.js` |
-| Insight | `finance-insight.js` |
+| Stock data | `market-data.js`, `market-math.js`, `market-portfolio-math.js`, `market-chart.js` |
+| Blocks | `finance-*`, `market-*`, `track-*`, `csv.js`, `settings.js` |
+| Insight | `market-insight.js` |
 | Shell | `gate.js`, `version.js`, `app.js`, `router.js`, `page-nav.js` |
 | Section stubs only | `section-page.js` |
 
 - **Order matters:** a file may use globals from any file above it at load time, and from any file once boot runs.
-- **Pure math:** `finance-market-math.js` and `finance-portfolio-math.js` have no DOM code; both have Node tests in `scripts/`.
+- **Pure math:** `market-math.js` and `market-portfolio-math.js` have no DOM code; both have Node tests in `scripts/`.
 - **Animation:** only `motion.js` animates, behind `window.Motion`.
 
 ## Related
@@ -154,4 +158,4 @@ Scripts load in this order; [Project structure](project-structure.md) has one li
 - [Security](security.md): scopes, secrets, what leaves the browser, CSP, pinned libraries.
 - [Configuration](configuration.md): `CONFIG`, `Setting` keys and browser storage.
 - [Site map](../reference/site-map.md): every address and its breadcrumb.
-- [Navigation](../guide/navigation.md): hubs, sidebar, tab bar, addresses, forms, motion, shortcuts, display switches.
+- [Navigation](../guide/navigation.md): hubs, sidebar, bottom bar, addresses, forms, motion, shortcuts, offline use.

@@ -1,21 +1,23 @@
 # Ledger
 
-A private, serverless dashboard for money, work, travel, applications, LeetCode practice and contacts, backed by a Google Sheet you own.
+A private, serverless dashboard for money, work, travel, applications, LeetCode practice and contacts, backed by a Google Sheet you own. It works in any browser, on a phone's home screen, and without internet if you turn that on.
 
 ## At a glance
 
 - **Your data, your sheet:** every record lives in your own copy of the template Google Sheet; there is no backend or database.
 - **Narrow access:** Google's `drive.file` scope lets the app touch only the sheet you copied or picked.
 - **No build step:** plain HTML, CSS and JavaScript served by GitHub Pages.
+- **Works offline (opt-in):** pages open from a copy on your device, and new transactions are sent when you reconnect.
 - **Opt-in services:** AI and stock data run only once you add their API keys.
 
 ## Sections
 
 | Section | What it holds |
 |---|---|
-| **Finance** | Transactions, accounts, spending breakdown, recurring bills and restocks, watch list, market analysis and portfolio |
+| **Finance** | Summary, charts, transactions, accounts, spending breakdown, and recurring bills and restocks |
+| **Market** | Watch list with price alerts, portfolio, an AI insight on your money, and analysis of one stock |
 | **Track** | LeetCode progress and a filterable problem list, work time, car service, travel, applications and contacts |
-| **Settings** | Every preference and API key, from the account menu |
+| **Settings** | Every preference and API key, from its tile on the home page |
 
 ## Quick start
 

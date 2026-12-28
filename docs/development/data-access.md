@@ -51,15 +51,17 @@ How Ledger reads and writes Google Sheets, stays under Google's quota, and what 
 
 ## Caching
 
-- **Sheet data:** never cached; a change in the sheet shows on the next load.
+- **Sheet data:** always read live; a change in the sheet shows on the next load. A range asked for twice at once is downloaded once.
+- **Works offline** (off by default): each read is also kept in Cache Storage and answers only when Google can't be reached. While a page shows that copy, `sheetsWrite` refuses, since row numbers may have moved.
+- **Unsent transactions:** sent one at a time under a lock shared by every tab; before a resend, the sheet is checked for the row, so a lost answer can't add it twice.
 - **Stock prices:** kept in IndexedDB (`ledger-market`) and only topped up after the first fetch.
   - Daily bars are rechecked at most every 30 minutes, or 4 hours for the background alert check.
   - Intraday bars stay fresh 5 minutes (5-minute bars) or 15 minutes (30-minute bars); news for an hour; month-end bars for a day.
   - The day's call counts sit in `localStorage` (`ledger_market_quota`).
   - Both are cleared on sign-out and by **Clear cache**, since they show which stocks you follow.
-- **Service worker:** none; `sw.js` and `page-boot.js` remove one left from older installs.
+- **Service worker:** only while **Works offline** is on; otherwise `page-boot.js` removes one left behind.
 - **Clear cache** (account menu): clears Cache Storage, service workers, old `ledger_cache_*` keys and the stock cache, re-fetches own scripts and styles with `cache: 'reload'`, then reloads.
-- **Kept by Clear cache:** sign-in and preferences.
+- **Kept by Clear cache:** sign-in, preferences and unsent transactions.
 
 ## Related
 

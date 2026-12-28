@@ -1,15 +1,15 @@
-# Finance — Watch List
+# Market — Watch List
 
-[Docs](../../README.md) › Guide › Finance
+[Docs](../../README.md) › Guide › Market
 
-Watch List (`/finance/watchlist/`) holds the stocks you follow, their latest moves and your price alerts.
+Watch List (`/market/watchlist/`) holds the stocks you follow, their latest moves and your price alerts.
 
 ## At a glance
 
 - **One row per stock:** Close and its 1d, 1m and 1y change.
 - **➕ Add** a stock by symbol; the form searches as you type.
 - **Alerts:** per-stock rules checked on each daily close; a met one turns red and badges the tile.
-- **🔬** opens the stock on [Market](market.md) for its chart, verdict and AI read.
+- **🔬** opens the stock on [Stock](stock.md) for its chart, verdict and AI read.
 - **Needs keys:** `TWELVE_DATA_API_KEY` for US stocks, `ALPHA_VANTAGE_API_KEY` for TSX.
 
 ## What it shows
@@ -17,26 +17,26 @@ Watch List (`/finance/watchlist/`) holds the stocks you follow, their latest mov
 - **Watching table:** Symbol, Name, Close, 1d, 1m, 1y, Alert, then the row's buttons.
 - **Changes:** green up, red down; a sign only on negatives.
   - **1d:** since the previous close; **1m:** 21 trading days; **1y:** 252 trading days.
-- **Current stock:** the one last opened on Market is tinted.
+- **Current stock:** the one last opened on Stock is tinted.
 - **Alert column:** each rule's label, gray while waiting, red when met.
   - **Hover:** the numbers behind it, e.g. "close $19.80 is below $20.16 (2026-10-10)".
-- **Badge:** a red `AC.TO<20.16` on the Watch List and Market tiles; `+N` when more rules are met, all listed on hover.
+- **Badge:** a red `AC.TO<20.16` on the Watch List and Stock tiles; `+N` when more rules are met, all listed on hover.
 - **Privacy:** prices are public, so the Amounts switch doesn't hide them.
 
 ## Actions
 
-- **➕ Add** (`/finance/watchlist/add/`): type a symbol; picking a search result fills Name, Exchange and Currency.
+- **➕ Add** (`/market/watchlist/add/`): type a symbol; picking a search result fills Name, Exchange and Currency.
 - **Row buttons:**
 
 | Button | Does |
 |---|---|
 | ✅ | Dismisses a met alert until it clears (shown only when one is met) |
-| 🔬 | Opens the stock on Market |
-| ✏️ | Edits the stock and its alerts (`/finance/watchlist/<symbol>/`) |
+| 🔬 | Opens the stock on Stock |
+| ✏️ | Edits the stock and its alerts (`/market/watchlist/<symbol>/`) |
 | 🗑️ | Removes it, with Undo |
 
 - **Sort:** click the Symbol or Name header.
-- **Alerts from AI:** Market's 📌 applies the AI's suggested alerts here (see [Market](market.md)).
+- **Alerts from AI:** Stock's 📌 applies the AI's suggested alerts here (see [Stock](stock.md)).
 
 ## Rules & calculations
 
@@ -79,13 +79,13 @@ Watch List (`/finance/watchlist/`) holds the stocks you follow, their latest mov
 
 | File | Role |
 |---|---|
-| `assets/script/finance-watchlist.js` | Table, form, alerts and badge |
-| `assets/script/finance-market-data.js` | Price fetching, caching and symbol search (`normalizeSymbol`) |
-| `assets/script/finance-market-math.js` | Alert checks (`checkAlerts`) and the trailing stop |
+| `assets/script/market-watchlist.js` | Table, form, alerts and badge |
+| `assets/script/market-data.js` | Price fetching, caching and symbol search (`normalizeSymbol`) |
+| `assets/script/market-math.js` | Alert checks (`checkAlerts`) and the trailing stop |
 
 ## Related
 
-- [Market](market.md): one stock in depth and suggested alerts.
+- [Stock](stock.md): one stock in depth and suggested alerts.
 - [Portfolio](portfolio.md): your trades and holdings.
 - [Getting started](../../development/getting-started.md): getting the stock data keys.
 - [Data access](../../development/data-access.md): price caching.

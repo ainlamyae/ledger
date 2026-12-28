@@ -15,14 +15,15 @@ Every Ledger doc, grouped by what you need: using a page, looking up a fact, or 
 
 | Page | Covers |
 |---|---|
-| [Navigation](guide/navigation.md) | Hubs, sidebar, tab bar, addresses, forms, motion, shortcuts, display switches |
-| [Finance — Overview](guide/finance/overview.md) | Summary, Chart, Transactions, Account, Transfer, Breakdown, Insight |
-| [Finance — Watch List](guide/finance/watchlist.md) | Followed stocks, latest moves and price alerts |
-| [Finance — Market](guide/finance/market.md) | One stock's verdict, chart, risk, news and AI read |
-| [Finance — Portfolio](guide/finance/portfolio.md) | Trade log, holdings at average cost, gain/loss in CAD |
+| [Navigation](guide/navigation.md) | Hubs, icons, sidebar, bottom bar, ❌, addresses, forms, motion, shortcuts, working offline |
+| [Finance — Overview](guide/finance/overview.md) | Summary, Chart, Transactions, Account, Transfer, Breakdown |
 | [Finance — Recurring](guide/finance/recurring.md) | Bills, medicines and groceries: next dates and reminders |
+| [Market — Watch List](guide/market/watchlist.md) | Followed stocks, latest moves and price alerts |
+| [Market — Portfolio](guide/market/portfolio.md) | Trade log, holdings at average cost, gain/loss in CAD |
+| [Market — Insight](guide/market/insight.md) | Snapshot of your money and an AI read |
+| [Market — Stock](guide/market/stock.md) | One stock's verdict, chart, risk, news and AI read |
 | [Track](guide/track.md) | LeetCode, Work Time, Car Service, Travel, Applications, Contacts |
-| [Settings](guide/settings.md) | Every key on the Setting tab |
+| [Settings](guide/settings.md) | A box for every setting, on one page |
 
 ## Reference
 

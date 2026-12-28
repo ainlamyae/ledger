@@ -200,10 +200,10 @@ async function refreshWorkTime(forceRefresh = false) {
 
   setDefaultWorkTimeDateRange();
   populateWorkTimeCompanyOptions();
-  renderWorkTimeList();
-  renderWorkTimeDistributionCharts(allTimeEntries);
-  renderWorkTimeDailyAverageChart(allTimeEntries);
-  renderWorkTimeOvertimeSummary(entriesForLastCompany(allTimeEntries));
+  renderInBlock('work-time', 'list', renderWorkTimeList);
+  renderInBlock('work-time', 'overtime', () => renderWorkTimeOvertimeSummary(entriesForLastCompany(allTimeEntries)));
+  renderInBlock('work-time', 'distribution', () => renderWorkTimeDistributionCharts(allTimeEntries));
+  renderInBlock('work-time', 'average', () => renderWorkTimeDailyAverageChart(allTimeEntries));
   checkWorkTimeReminder();
 }
 

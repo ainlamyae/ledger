@@ -50,9 +50,10 @@ async function refreshTravel(forceRefresh = false) {
     })
     .filter((t) => t.countryCity || t.port);
 
-  renderTravelList();
-  renderCountryDaysList(computeCountryDays(allTravel, getSettingString('BIRTH_DATE', '')));
-  renderWorldMapChart(getVisitedCountries(allTravel));
+  renderInBlock('travel', 'list', renderTravelList);
+  renderInBlock('travel', 'days', () => renderCountryDaysList(computeCountryDays(allTravel, getSettingString('BIRTH_DATE', ''))));
+  renderInBlock('travel', 'map', () => renderWorldMapChart(getVisitedCountries(allTravel))
+    .catch((err) => console.warn('World map failed:', err)));
 }
 
 // Older rows were USER_ENTERED, so Date/Time may read in a display format.

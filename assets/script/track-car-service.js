@@ -346,15 +346,17 @@ function renderCarService() {
   const records = parseCarServiceTransactions();
   const today = isoFromDate(new Date());
   if (!records.length) {
-    renderCarServiceTable([], []);
-    if (carServiceChart) carServiceChart.destroy();
-    carServiceChart = null;
+    renderInBlock('car-service', 'tables', () => renderCarServiceTable([], []));
+    renderInBlock('car-service', 'chart', () => {
+      carServiceChart?.destroy();
+      carServiceChart = null;
+    });
     updateCarServiceReminder([], today);
     return;
   }
   const fit = carOdometerFit(records);
   const predictions = predictCarServices(records, fit, today);
-  renderCarServiceTable(records, predictions);
-  renderCarServiceChart(records, predictions, fit, today);
+  renderInBlock('car-service', 'tables', () => renderCarServiceTable(records, predictions));
+  renderInBlock('car-service', 'chart', () => renderCarServiceChart(records, predictions, fit, today));
   updateCarServiceReminder(predictions, today);
 }

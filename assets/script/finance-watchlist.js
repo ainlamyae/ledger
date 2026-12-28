@@ -69,7 +69,7 @@ async function refreshWatchlist() {
       alerts: parseAlerts(row[5]),
     })).filter((w) => w.symbol);
   }
-  renderWatchlist();
+  renderInBlock('watchlist', 'list', renderWatchlist);
   syncAnalysisSymbolOptions();
 }
 
@@ -252,7 +252,7 @@ async function checkWatchlistAlerts() {
   }
   if (token !== alertCheckToken) return;
   await clearStaleDismissals(alerted);
-  renderWatchlist();
+  renderInBlock('watchlist', 'list', renderWatchlist);
   updateWatchlistAlertBadges();
 }
 

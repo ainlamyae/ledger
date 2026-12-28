@@ -242,9 +242,43 @@ function showSectionPage(panel, view) {
     const heading = p.querySelector('h2');
     if (heading) setPanelCollapsed(p, heading, !active);
   });
+  renderMissed(panel);
   updatePageNav(panel);
   Motion.playPage(panel, section, motion);
   runPageShow(panel);
+}
+
+// A block's lists and charts are built while its page is open; a hidden page only
+// remembers the latest build it missed, and does it when it shows. The home page shows no
+// block, so it builds none.
+const missedRenders = new Map(); // block slug -> Map(name -> render)
+const latestRenders = new Map(); // "block/name" -> [blockSlug, name, render]
+
+function renderInBlock(blockSlug, name, render) {
+  if (!window.ledgerSectionPage) return;
+  latestRenders.set(`${blockSlug}/${name}`, [blockSlug, name, render]);
+  if (currentRoutedPanel()?.dataset.route === blockSlug) {
+    missedRenders.get(blockSlug)?.delete(name);
+    render();
+    return;
+  }
+  if (!missedRenders.has(blockSlug)) missedRenders.set(blockSlug, new Map());
+  missedRenders.get(blockSlug).set(name, render);
+}
+
+// One at a time, so a page of charts opens at the tap; the rest wait if it closes.
+function renderMissed(panel) {
+  const renders = missedRenders.get(panel?.dataset.route);
+  if (!renders?.size || panel !== currentRoutedPanel()) return;
+  const [name, render] = renders.entries().next().value;
+  renders.delete(name);
+  setTimeout(() => renderMissed(panel));
+  render();
+}
+
+// Everything again from the data in memory, e.g. in a new theme's colours.
+function redrawBlocks() {
+  [...latestRenders.values()].forEach((args) => renderInBlock(...args));
 }
 
 // A block's on-open work (Market's price fetch), run when its page shows, not on load.

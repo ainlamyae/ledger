@@ -70,7 +70,7 @@ async function refreshApplications() {
   applicationsSheetId = null;
   const resp = await getValues(APPLICATIONS_RANGE, VALUE_PARAMS);
   allApplications = parseApplications(resp.values || []);
-  renderApplicationsList();
+  renderInBlock('application', 'list', renderApplicationsList);
 }
 
 // Unparseable dates sort as oldest.

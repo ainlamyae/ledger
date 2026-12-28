@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **4.1.0** | feat(settings): edit AI keys in boxes and store the Insight answer as JSON |
+| (this commit) | 4.1.1 | perf: draw pages when opened and load libraries on demand |
+| `8f650f9` | **4.1.0** | feat(settings): edit AI keys in boxes and store the Insight answer as JSON |
 | `b52ff8e` | **4.0.0** | feat!: remove the Health section, now a separate app |
 | `f55422f` | **3.58.0** | feat(ui): keep the page centred beside the sidebar and match the bottom bar to the cards |
 | `5859718` | **3.57.0** | feat(leetcode): separate categories in the problems table with a line |

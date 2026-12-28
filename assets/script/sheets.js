@@ -144,9 +144,11 @@ async function flushReads(key) {
     getValuesNow(items[0].range, params).then(items[0].resolve, items[0].reject);
     return;
   }
+  // A range asked for twice is downloaded once; both share the rows, which nobody changes.
+  const ranges = [...new Set(items.map((item) => item.range))];
   try {
-    const { valueRanges = [] } = await batchGetValues(items.map((item) => item.range), params);
-    items.forEach((item, i) => item.resolve(valueRanges[i] || { range: item.range, values: [] }));
+    const { valueRanges = [] } = await batchGetValues(ranges, params);
+    items.forEach((item) => item.resolve(valueRanges[ranges.indexOf(item.range)] || { range: item.range, values: [] }));
   } catch (err) {
     console.warn(`[sheets] batched read of ${items.length} ranges failed (${err.message}); reading each on its own`);
     items.forEach((item) => getValuesNow(item.range, params).then(item.resolve, item.reject));

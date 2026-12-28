@@ -66,7 +66,7 @@ async function refreshBreakdown(forceRefresh = false) {
     // A row with no category is spacing on the sheet, not data.
     .filter((b) => b.category);
 
-  renderBreakdownList();
+  renderInBlock('breakdown', 'list', renderBreakdownList);
 }
 
 function getFilteredBreakdownRows() {

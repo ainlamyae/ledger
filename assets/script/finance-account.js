@@ -1,6 +1,8 @@
 const ACCOUNTS_RANGE = sheetRange(CONFIG.SHEETS.ACCOUNTS, 'A3:F');
 // Reads a cell as its formula text rather than its computed value.
 const ACCOUNT_FORMULA_PARAMS = { valueRenderOption: 'FORMULA' };
+// Which balances are formulas (loadAccountBalanceCells).
+const ACCOUNT_BALANCE_CELLS_RANGE = sheetRange(CONFIG.SHEETS.ACCOUNTS, 'A3:D');
 
 // Every box on the form, in the sheet's column order, so a row read back lines up by index.
 const ACCOUNT_FIELD_IDS = [
@@ -93,9 +95,9 @@ async function refreshAccountsList(forceRefresh = false) {
 
   accountsDataLoaded = true;
   renderAccountPaymentBadge();
-  renderAccountsList();
+  renderInBlock('account', 'list', renderAccountsList);
   renderRecurring();
-  renderAccountCompositionChart(allAccounts);
+  renderInBlock('chart', 'accounts', () => renderAccountCompositionChart(allAccounts));
 }
 
 // 1–31, or null. 31 means the month's last day in a shorter month.
@@ -358,7 +360,7 @@ async function submitAccountForm(event) {
 async function loadAccountBalanceCells() {
   if (accountBalanceCells) return accountBalanceCells;
 
-  const resp = await getValues(sheetRange(CONFIG.SHEETS.ACCOUNTS, 'A3:D'), ACCOUNT_FORMULA_PARAMS);
+  const resp = await getValues(ACCOUNT_BALANCE_CELLS_RANGE, ACCOUNT_FORMULA_PARAMS);
 
   accountBalanceCells = new Map();
   (resp.values || []).forEach((row) => {

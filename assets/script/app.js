@@ -1,7 +1,6 @@
 // To ZZ: past ~21 categories Statement's Saved/Cumulative columns pass Z.
 const REPORT_RANGE = sheetRange(CONFIG.SHEETS.REPORT, 'A1:ZZ149');
 const BALANCE_RANGE = sheetRange(CONFIG.SHEETS.BALANCE, 'A1:D1');
-const REPORT_TRANSACTIONS_RANGE = sheetRange(CONFIG.SHEETS.TRANSACTIONS, 'A2:F');
 // Breakdown's Category and Type names only; the amounts come from Transaction.
 const REPORT_TYPE_NAMES_RANGE = sheetRange(CONFIG.SHEETS.INSIGHT, 'A2:B');
 const SETTINGS_RANGE = sheetRange(CONFIG.SHEETS.SETTINGS, 'A2:C');
@@ -319,11 +318,9 @@ function setupAccountMenu() {
 }
 
 async function loadReport() {
-  const { valueRanges } = await batchGetValues(
-    [REPORT_RANGE, BALANCE_RANGE, REPORT_TRANSACTIONS_RANGE, REPORT_TYPE_NAMES_RANGE],
-    VALUE_PARAMS
-  );
-  const [reportRows, balanceRows, transactionRows, typeNameRows] = valueRanges.map((r) => r.values || []);
+  const responses = await Promise.all([REPORT_RANGE, BALANCE_RANGE, TRANSACTIONS_RANGE, REPORT_TYPE_NAMES_RANGE]
+    .map((range) => getValues(range, VALUE_PARAMS)));
+  const [reportRows, balanceRows, transactionRows, typeNameRows] = responses.map((r) => r.values || []);
 
   // Row 1 names the columns: Income, Expenses, one per category, Saved, Cumulative.
   const monthlyHeader = reportRows[0] || [];
@@ -518,10 +515,10 @@ async function loadDashboard(forceRefresh = false) {
     const reportPromise = needsReport ? loadReport().then((report) => {
       currentReport = report;
       renderSummaryCards(report);
-      renderSpendingTrendChart(report.categoryComparison, report.lifelongMonths);
-      renderSpendingBreakdownCharts(report.categoryComparison);
-      renderTypeBreakdownCharts(report.typeBreakdown);
-      renderFinanceTrendCharts(report);
+      renderInBlock('chart', 'trends', () => renderFinanceTrendCharts(report));
+      renderInBlock('chart', 'spending', () => renderSpendingTrendChart(report.categoryComparison, report.lifelongMonths));
+      renderInBlock('chart', 'categories', () => renderSpendingBreakdownCharts(report.categoryComparison));
+      renderInBlock('chart', 'types', () => renderTypeBreakdownCharts(report.typeBreakdown));
       renderFinanceGlanceNetWorthChart(report.netWorthDays);
       renderReconciliationStatus(report.missingAmount);
     }) : done;

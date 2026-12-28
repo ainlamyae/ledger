@@ -73,7 +73,7 @@ async function initLeetcode() {
       options.appendChild(option);
     });
     setupLeetcodeFilters();
-    renderLeetcodeCheatsheet();
+    renderInBlock('leetcode', 'cheatsheet', renderLeetcodeCheatsheet);
   }
   await refreshLeetcode();
 }
@@ -121,7 +121,8 @@ async function refreshLeetcode() {
       };
     }).filter((l) => l.slug);
   }
-  renderLeetcode();
+  checkLeetcodeBadge();
+  renderInBlock('leetcode', 'solves', renderLeetcode);
 }
 
 function renderLeetcodeCheatsheet() {
@@ -185,7 +186,6 @@ function renderLeetcode() {
 
   renderLeetcodeProgress(solves);
   renderLeetcodeHeatmap();
-  checkLeetcodeBadge();
   renderLeetcodeFiltered();
 }
 

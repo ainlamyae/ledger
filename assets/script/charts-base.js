@@ -6,6 +6,9 @@ function applyChartTheme() {
   // The page's own font, not Chart.js's Helvetica/Arial.
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 
+  // Sharp enough on a phone's 3x screen, at under half the memory.
+  Chart.defaults.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
   // Tooltips drawn over the page, so a tall one isn't cut at the canvas.
   Chart.defaults.plugins.tooltip.enabled = false;
   Chart.defaults.plugins.tooltip.external = htmlTooltip;
@@ -99,11 +102,13 @@ function htmlTooltip({ chart, tooltip }) {
   el.style.top = `${Math.max(gap, Math.min(top, window.innerHeight - height - gap))}px`;
 }
 
-// Destroy-then-construct, lazily: a chart builds once its .chart-box nears the viewport.
+// Destroy-then-construct, lazily: a chart builds once its .chart-box nears the viewport,
+// and gives its canvas's memory back CHART_KEEP_MS after its page closes.
 // A panel collapsing at boot can read as visible mid-transition, so it waits that out.
 // Returns a Proxy that forwards to the Chart once built; before that, mutators no-op.
 const PANEL_COLLAPSE_TRANSITION_MS = 400;
 const CHART_BUILD_ROOT_MARGIN = '400px';
+const CHART_KEEP_MS = 30 * 1000;
 
 const CHART_PRE_BUILD_DEFAULTS = {
   isDatasetVisible: () => true,
@@ -127,15 +132,29 @@ function upsertChart(existingChart, ctx, config) {
 
   const canvas = ctx.canvas || ctx;
   const box = canvas.closest('.chart-box') || canvas;
-  const state = { chart: null, observer: null, timer: null };
+  const state = { chart: null, observer: null, timer: null, release: null, hidden: [] };
 
   const build = () => {
     pendingChartBuilds.delete(forceBuild);
     state.chart = new Chart(ctx, config);
+    if (state.hidden.length) {
+      state.hidden.forEach((i) => state.chart.setDatasetVisibility(i, false));
+      state.chart.update('none');
+    }
+  };
+  const release = () => {
+    if (!state.chart) return;
+    state.hidden = state.chart.data.datasets.map((_, i) => i).filter((i) => !state.chart.isDatasetVisible(i));
+    state.chart.destroy();
+    state.chart = null;
+    // Back as it was, without playing its entrance again.
+    config.options = { ...config.options, animation: false };
+    pendingChartBuilds.set(forceBuild, canvas);
   };
   const stopWaiting = () => {
     state.observer?.disconnect();
     clearTimeout(state.timer);
+    clearTimeout(state.release);
   };
   const forceBuild = () => {
     stopWaiting();
@@ -146,9 +165,12 @@ function upsertChart(existingChart, ctx, config) {
 
   const startObserving = () => {
     state.observer = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
-        build();
-        state.observer.disconnect();
+      clearTimeout(state.release);
+      if (entries.at(-1).isIntersecting) {
+        if (!state.chart) build();
+      } else if (state.chart && !box.getClientRects().length) {
+        // Its page closed, not just scrolled past.
+        state.release = setTimeout(release, CHART_KEEP_MS);
       }
     }, { rootMargin: CHART_BUILD_ROOT_MARGIN });
     state.observer.observe(box);
@@ -307,16 +329,24 @@ let html2canvasPromise = null;
 // What body's system-ui resolves to on each platform; html2canvas can't draw system-ui itself.
 const SCREENSHOT_FONT_STACK = '"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif';
 
-function loadHtml2canvas() {
-  html2canvasPromise ??= new Promise((resolve, reject) => {
+// A pinned library, loaded on first use.
+function loadLibrary(src, integrity) {
+  return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = HTML2CANVAS_URL;
-    script.integrity = HTML2CANVAS_INTEGRITY;
-    script.crossOrigin = 'anonymous';
-    script.onload = () => resolve(window.html2canvas);
-    script.onerror = () => { html2canvasPromise = null; reject(new Error('html2canvas failed to load')); };
+    Object.assign(script, { src, integrity, crossOrigin: 'anonymous', onload: resolve });
+    script.onerror = () => {
+      script.remove();
+      reject(new Error(`${src} failed to load`));
+    };
     document.head.appendChild(script);
   });
+}
+
+function loadHtml2canvas() {
+  html2canvasPromise ??= loadLibrary(HTML2CANVAS_URL, HTML2CANVAS_INTEGRITY).then(
+    () => window.html2canvas,
+    (err) => { html2canvasPromise = null; throw err; },
+  );
   return html2canvasPromise;
 }
 

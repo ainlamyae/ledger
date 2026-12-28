@@ -85,8 +85,8 @@ async function refreshTrades() {
       };
     }).filter((t) => t.symbol && t.date);
   }
-  renderTrades();
-  renderPortfolio();
+  renderInBlock('portfolio', 'trades', renderTrades);
+  renderInBlock('portfolio', 'holdings', renderPortfolio);
 }
 
 function heldSymbols() {

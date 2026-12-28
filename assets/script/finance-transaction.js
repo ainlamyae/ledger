@@ -88,15 +88,17 @@ function transactionPageSlice(list) {
 }
 
 async function initTransactions(forceRefresh = false) {
-  const [meta, listsResp] = await Promise.all([
+  // The rows are asked for now, so loadReport's read of them is the same download.
+  const [meta, lists, rows] = await Promise.all([
     getSpreadsheetMetadata(),
-    batchGetValues(TRANSACTION_OPTION_RANGES, VALUE_PARAMS),
+    readTransactionOptionLists(),
+    getValues(TRANSACTIONS_RANGE, VALUE_PARAMS),
   ]);
 
   const sheetId = findSheetId(meta, CONFIG.SHEETS.TRANSACTIONS);
-  applyTransactionOptionLists(listsResp.valueRanges);
+  applyTransactionOptionLists(lists);
   transactionsSheetId = sheetId;
-  await refreshTransactions(forceRefresh);
+  await refreshTransactions(forceRefresh, rows);
 
   if (listenersAttached) return;
   listenersAttached = true;
@@ -112,6 +114,9 @@ async function initTransactions(forceRefresh = false) {
   });
   document.getElementById('tx-cancel-btn').addEventListener('click', closeTransactionForm);
   document.getElementById('tx-tax-btn').addEventListener('click', applyTaxToAmount);
+  document.addEventListener('focusin', (e) => {
+    if (e.target.getAttribute?.('list')?.startsWith('tx-')) populateAutocompleteOptions();
+  });
   setupRecurring();
   onFormSubmit('tx-form', submitTransactionForm);
 
@@ -155,8 +160,8 @@ function updateBulkActionsUI() {
     selected.length > 0 ? `${selected.length} selected — total ${formatCurrency(total)}` : '';
 }
 
-async function refreshTransactions(forceRefresh = false) {
-  const resp = await getValues(TRANSACTIONS_RANGE, VALUE_PARAMS);
+async function refreshTransactions(forceRefresh = false, read = null) {
+  const resp = read ?? await getValues(TRANSACTIONS_RANGE, VALUE_PARAMS);
   const values = resp.values || [];
 
   allTransactions = values.map((row, i) => ({
@@ -172,13 +177,13 @@ async function refreshTransactions(forceRefresh = false) {
   // Overdue payments need the transactions to see whether one was paid.
   if (accountsDataLoaded) {
     renderAccountPaymentBadge();
-    renderAccountsList();
+    renderInBlock('account', 'list', renderAccountsList);
   }
-  renderTransactions();
+  renderInBlock('transaction', 'list', renderTransactions);
   updateTransactionStaleBadge();
   renderCarService();
   renderRecurring();
-  populateAutocompleteOptions();
+  autocompleteStale = true;
   syncExportAccountOptions();
 }
 
@@ -193,8 +198,12 @@ function updateTransactionStaleBadge() {
     : null);
 }
 
-// Past values as suggestions.
+// Past values as suggestions, listed once a box that offers them is entered.
+let autocompleteStale = false;
+
 function populateAutocompleteOptions() {
+  if (!autocompleteStale) return;
+  autocompleteStale = false;
   fillFrequencyDatalist('tx-payee-options', allTransactions.map((t) => t.payee));
   fillFrequencyDatalist('tx-description-options', allTransactions.map((t) => t.description));
   // Breakdown's list plus whatever was typed on past rows (e.g. "Income").
@@ -202,9 +211,12 @@ function populateAutocompleteOptions() {
 }
 
 async function refreshAccountOptions() {
-  const { valueRanges } = await batchGetValues(TRANSACTION_OPTION_RANGES, VALUE_PARAMS);
-  applyTransactionOptionLists(valueRanges);
+  applyTransactionOptionLists(await readTransactionOptionLists());
   syncExportAccountOptions();
+}
+
+function readTransactionOptionLists() {
+  return Promise.all(TRANSACTION_OPTION_RANGES.map((range) => getValues(range, VALUE_PARAMS)));
 }
 
 // Reads TRANSACTION_OPTION_RANGES' result into the option lists and their filters.

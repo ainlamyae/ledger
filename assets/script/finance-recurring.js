@@ -259,12 +259,12 @@ function renderRecurring() {
   const alerts = predicted.filter((p) => p.kind !== 'restock').sort(bySoonest);
   const restock = predicted.filter((p) => p.kind === 'restock').sort(bySoonest);
   const shortfalls = accountsDataLoaded ? recurringShortfalls(alerts.filter((a) => !a.status)) : new Map();
-  renderRecurringTable('recurring-alert-body', alerts, {
+  renderInBlock('recurring', 'alerts', () => renderRecurringTable('recurring-alert-body', alerts, {
     shortfalls, error, empty: 'Nothing tracked as an alert yet — click ➕, or 🔁 on a transaction.',
-  });
-  renderRecurringTable('recurring-restock-body', restock, {
+  }));
+  renderInBlock('recurring', 'restock', () => renderRecurringTable('recurring-restock-body', restock, {
     shortfalls: new Map(), error, empty: 'Nothing tracked as a restock yet — click ➕, or 🔁 on a transaction.', stacked: true,
-  });
+  }));
   updateRecurringReminder(alerts.filter((a) => !a.status), shortfalls, today);
 }
 

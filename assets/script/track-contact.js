@@ -83,7 +83,7 @@ async function refreshContacts(forceRefresh = false) {
     }))
     .filter((c) => c.first || c.last);
 
-  renderContactsList();
+  renderInBlock('contact', 'list', renderContactsList);
 }
 
 function getFilteredContacts() {

@@ -148,11 +148,19 @@ const WORLD_TOPOLOGY_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/count
 // The pinned file's hash: the browser rejects any other bytes.
 const WORLD_TOPOLOGY_INTEGRITY = 'sha384-yOCJ+8ShBm8UDqtAVtAvxTDDf4gXo5edxl/YG0FmVC5OTmqVLl7utuVGBDEeZWHf';
 
+// Chart.js's map type, needed on this page alone.
+const CHART_GEO_URL = 'https://cdn.jsdelivr.net/npm/chartjs-chart-geo@4.3.6/build/index.umd.min.js';
+const CHART_GEO_INTEGRITY = 'sha384-EW6qTcZh7bPyECHRcIzVvefbUO37nGjPkmDFEdcdAe7ex44EjBA0GWnoleczHbC/';
+
 // Fetched once per page session; only which countries are visited changes.
 function loadWorldTopology() {
   if (!worldTopologyPromise) {
-    worldTopologyPromise = fetch(WORLD_TOPOLOGY_URL, { integrity: WORLD_TOPOLOGY_INTEGRITY })
-      .then((res) => res.json());
+    worldTopologyPromise = Promise.all([
+      fetch(WORLD_TOPOLOGY_URL, { integrity: WORLD_TOPOLOGY_INTEGRITY }).then((res) => res.json()),
+      loadLibrary(CHART_GEO_URL, CHART_GEO_INTEGRITY),
+    ]).then(([topology]) => topology);
+    // A failed load isn't kept: the next try starts again.
+    worldTopologyPromise.catch(() => { worldTopologyPromise = null; });
   }
   return worldTopologyPromise;
 }

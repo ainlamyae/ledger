@@ -1,6 +1,4 @@
 ﻿const SETTINGS_PANEL_RANGE = sheetRange(CONFIG.SHEETS.SETTINGS, 'A2:C');
-// Notes | Key | Value | actions.
-const SETTING_COLUMN_COUNT = 4;
 
 let allSettingRows = [];
 let settingsSheetId = null;
@@ -21,16 +19,17 @@ async function initSettingsPanel(forceRefresh = false) {
   const sheet = spreadsheet.sheets.find((s) => s.properties.title === CONFIG.SHEETS.SETTINGS);
   settingsSheetId = sheet ? sheet.properties.sheetId : null;
   settingsSheetMissing = settingsSheetId === null;
-  // Before the first render, so a /settings/<tab>/ load draws that tab at once.
-  initSettingTabs();
 
   document.getElementById('add-setting-btn').disabled = settingsSheetMissing;
 
   if (settingsSheetMissing) {
-    const tbody = document.getElementById('settings-body');
-    tbody.innerHTML = '';
-    tbody.appendChild(renderEmptyRow(SETTING_COLUMN_COUNT, missingSettingsTabMessage('use this panel')));
+    renderSettingBoxes();
+    // On the page, not a toast: there is nothing else to show.
+    const status = document.getElementById('setting-status');
+    status.textContent = missingSettingsTabMessage('use this page');
+    status.hidden = false;
   } else {
+    clearFieldError('setting-status');
     await refreshSettingsList(forceRefresh);
     if (!usingOfflineCopy()) {
       await removeRetiredSettings();
@@ -44,9 +43,8 @@ async function initSettingsPanel(forceRefresh = false) {
     document.getElementById('add-setting-btn').addEventListener('click', () => openSettingForm());
     document.getElementById('setting-cancel-btn').addEventListener('click', closeSettingForm);
     onFormSubmit('setting-form', submitSettingForm);
-    document.getElementById('setting-ai').addEventListener('input', () => { aiSettingsEdited = true; });
-    document.getElementById('setting-reset-btn').addEventListener('click', fillAiSettings);
-    onAsyncClick('setting-save-btn', saveAiSettings);
+    document.getElementById('setting-boxes').addEventListener('input', () => { settingBoxesEdited = true; });
+    onAsyncClick('setting-save-btn', saveSettingBoxes);
     // <section>/settings/<key in lowercase>/ opens that setting's Edit.
     registerRecordRoute('settings', (slug, sub) => {
       const setting = allSettingRows.find((s) => settingRouteSlug(s) === slug && isLedgerSettingKey(s.key));
@@ -62,52 +60,6 @@ async function initSettingsPanel(forceRefresh = false) {
 function isLedgerSettingKey(key) {
   const name = key.trim();
   return Object.hasOwn(SETTING_DEFAULT_NOTES, name) || /^(MARKET|PORTFOLIO)_/.test(name);
-}
-
-// Slugs match the #settings-tabs buttons. General takes every key no other tab claims.
-const SETTING_TABS = [
-  { slug: 'ai', pattern: /^AI_|(API_KEY|_TOKEN|_SECRET|_MODELS)$/i },
-  { slug: 'responses', pattern: /^INSIGHT_/i },
-  { slug: 'general' },
-  { slug: 'display', pattern: /^SHOW_/i },
-  { slug: 'all' },
-];
-
-let activeSettingTab = SETTING_TABS[0].slug;
-let settingTabsAttached = false;
-
-function settingTabIncludes(slug, key) {
-  if (slug === 'all') return true;
-  const tab = SETTING_TABS.find((t) => t.slug === slug);
-  if (tab.pattern) return tab.pattern.test(key);
-  return !SETTING_TABS.some((t) => t.pattern && t.pattern.test(key));
-}
-
-// Current tab is .btn-primary, as in the Market range row.
-function renderSettingTabs() {
-  document.querySelectorAll('#settings-tabs [data-route]').forEach((btn) => {
-    const active = btn.dataset.route === activeSettingTab;
-    btn.classList.toggle('btn-primary', active);
-    btn.setAttribute('aria-pressed', String(active));
-  });
-}
-
-function showSettingTab(slug) {
-  activeSettingTab = slug;
-  renderSettingsList();
-}
-
-// Each tab is at /setting/<tab>/; the bare address is the first tab.
-function initSettingTabs() {
-  if (settingTabsAttached) return;
-  settingTabsAttached = true;
-  const panel = document.getElementById('settings-tabs').closest('.panel');
-  const view = currentRouteView(panel);
-  if (view) activeSettingTab = view.dataset.route;
-  document.querySelectorAll('#settings-tabs [data-route]').forEach((btn) => {
-    btn.addEventListener('click', () => showSettingTab(btn.dataset.route));
-  });
-  registerViewReset(panel, () => showSettingTab(SETTING_TABS[0].slug));
 }
 
 // The key in lowercase, underscores kept (AI_PROVIDER -> ai_provider).
@@ -127,17 +79,7 @@ async function refreshSettingsList(forceRefresh = false) {
     notes: cellText(row[2]),
   }));
 
-  renderSettingsList();
-}
-
-// A Value cell can hold a whole saved AI report; the table shows a stub, the full
-// text is in the title and the edit form.
-const SETTING_VALUE_DISPLAY_MAX = 32;
-
-function truncateSettingValue(value) {
-  return value.length > SETTING_VALUE_DISPLAY_MAX
-    ? `${value.slice(0, SETTING_VALUE_DISPLAY_MAX)}…`
-    : value;
+  renderSettingBoxes();
 }
 
 // Credential keys, masked even with privacy mode off (that toggle hides amounts,
@@ -148,69 +90,9 @@ function isSecretSettingKey(key) {
   return SECRET_SETTING_KEY_PATTERN.test(key);
 }
 
-// Secret keys revealed this session; in memory only.
-const revealedSettingKeys = new Set();
+// --- The page: a box per setting, a card per subject, one 💾 ---------------------
 
-// Not makeRowActionButton: reveal never writes the sheet, so it skips the sign-in gate.
-function makeSecretRevealButton(key, revealed) {
-  const btn = document.createElement('button');
-  btn.className = 'btn';
-  btn.textContent = revealed ? '🙈' : '👁️';
-  btn.title = revealed ? 'Hide value' : 'Reveal value';
-  btn.setAttribute('aria-label', btn.title);
-  btn.addEventListener('click', () => {
-    if (revealed) revealedSettingKeys.delete(key); else revealedSettingKeys.add(key);
-    renderSettingsList();
-  });
-  return btn;
-}
-
-function renderSettingsList() {
-  renderSettingTabs();
-  renderAiSettings();
-  const tbody = document.getElementById('settings-body');
-  tbody.innerHTML = '';
-
-  // Alphabetical by key, not the sheet's row order, so a key is found where you'd look.
-  const ledgerRows = allSettingRows.filter((setting) => isLedgerSettingKey(setting.key));
-  const rows = ledgerRows
-    .filter((setting) => settingTabIncludes(activeSettingTab, setting.key))
-    .sort((a, b) => a.key.localeCompare(b.key));
-  if (rows.length === 0) {
-    tbody.appendChild(renderEmptyRow(SETTING_COLUMN_COUNT, ledgerRows.length ? 'No settings in this tab.' : 'No settings yet — add your first one above.'));
-  }
-
-  rows.forEach((setting) => {
-    const tr = document.createElement('tr');
-
-    const isSecret = isSecretSettingKey(setting.key);
-    const revealed = revealedSettingKeys.has(setting.key);
-
-    const actionsCell = document.createElement('td');
-    if (isSecret) actionsCell.appendChild(makeSecretRevealButton(setting.key, revealed));
-    actionsCell.append(
-      makeRowActionButton({ emoji: '✏️', title: 'Edit', onClick: () => {
-        routeRecordEdit('settings', { slug: settingRouteSlug(setting), label: setting.key });
-        openSettingForm(setting);
-      } }),
-      makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => deleteSetting(setting.row) }),
-    );
-
-    // Values are fully masked (they include keys and city names); the Key column
-    // stays visible. No hover-reveal of a masked value.
-    const shouldMask = privacyMode || (isSecret && !revealed);
-    const shown = truncateSettingValue(shouldMask ? maskText(setting.value) : setting.value);
-    const fullTitle = (!shouldMask && shown !== setting.value) ? setting.value : undefined;
-
-    const note = truncateSettingValue(setting.notes);
-    tr.append(makeCell(note, note !== setting.notes ? setting.notes : undefined), makeCell(setting.key), makeCell(shown, fullTitle), actionsCell);
-    tbody.appendChild(tr);
-  });
-}
-
-// --- AI & Keys ----------------------------------------------------------------
-
-const AI_KEY_LINKS = {
+const SETTING_KEY_LINKS = {
   GROQ_API_KEY: 'https://console.groq.com/keys',
   OPENROUTER_API_KEY: 'https://openrouter.ai/keys',
   TWELVE_DATA_API_KEY: 'https://twelvedata.com/account/api-keys',
@@ -218,16 +100,32 @@ const AI_KEY_LINKS = {
   FINNHUB_API_KEY: 'https://finnhub.io/dashboard',
 };
 
-// Something typed and not saved: a refresh leaves the boxes alone.
-let aiSettingsEdited = false;
+// The cards after AI's. `fallback` is what a blank box means. Not here: Recurring's list
+// and Amounts have their own controls, and Insight's answer is the app's.
+const SETTING_CARDS = [
+  ['Stock Prices', [
+    { key: 'TWELVE_DATA_API_KEY', name: 'Twelve Data key', title: 'For US stock prices, symbol search and the USD/CAD rate' },
+    { key: 'ALPHA_VANTAGE_API_KEY', name: 'Alpha Vantage key', title: 'For TSX and TSXV stocks' },
+    { key: 'FINNHUB_API_KEY', name: 'Finnhub key', title: 'For company news on Stock' },
+  ]],
+  ['Market', [
+    { key: 'MARKET_RISK_PCT', name: 'Risk per trade', unit: '%', fallback: '1', title: 'Share of your Investment accounts risked on one trade (Position Size)' },
+    { key: 'MARKET_ATR_MULT', name: 'Trailing stop', unit: '× ATR', fallback: '4', title: 'Distance below the 22-day highest close, in ATR14s' },
+    { key: 'MARKET_RISK_FREE_PCT', name: 'Risk-free rate', unit: '% a year', fallback: '0', title: 'For Sharpe and Sortino' },
+    { key: 'PORTFOLIO_WRITE_MARKET_VALUE', name: 'Market Value', choices: { 0: 'Typed by hand', 1: 'Updated from Portfolio' }, title: "Shows Portfolio's 🔄 Update Market Value" },
+  ]],
+  ['Personal', [
+    { key: 'BIRTH_DATE', name: 'Birth date', type: 'date', title: 'Travel counts days per country from it' },
+    { key: 'TAX_RATE_PCT', name: 'Sales tax', unit: '%', fallback: '13', title: 'Added to Amount on the transaction form' },
+  ]],
+];
 
-// AI & Keys shows its boxes, 💾 and ♻️; the other tabs the table and ➕.
-function renderAiSettings() {
-  const onBoxes = activeSettingTab === 'ai' && !settingsSheetMissing;
-  ['setting-ai', 'setting-save-btn', 'setting-reset-btn'].forEach((id) => { document.getElementById(id).hidden = !onBoxes; });
-  document.getElementById('add-setting-btn').hidden = onBoxes;
-  document.getElementById('settings-table').parentElement.hidden = onBoxes;
-  if (!aiSettingsEdited) fillAiSettings();
+// Something typed and not saved: a refresh leaves the boxes alone.
+let settingBoxesEdited = false;
+
+function renderSettingBoxes() {
+  ['setting-boxes', 'setting-save-btn'].forEach((id) => { document.getElementById(id).hidden = settingsSheetMissing; });
+  if (!settingBoxesEdited) fillSettingBoxes();
 }
 
 function savedSettings() {
@@ -243,99 +141,117 @@ function parseJsonObject(text) {
   }
 }
 
-// One line: name, box, unit (elements).
-function settingBoxRow({ name, unit = [], title }, control) {
+// One line: name, box, unit (text or elements).
+function settingBoxRow({ name, unit = '', title }, control) {
   const row = document.createElement('label');
   row.className = 'setting-box-row';
   row.title = title;
   const unitCell = document.createElement('span');
-  unitCell.append(...unit);
+  unitCell.append(...[unit].flat());
   row.append(Object.assign(document.createElement('span'), { textContent: name }), control, unitCell);
   return row;
 }
 
 // `dataset.saved` is what the box opened with, so only changes are written.
-function settingBox(value, data) {
-  const input = Object.assign(document.createElement('input'), { type: 'text', autocomplete: 'off', spellcheck: false, value: value ?? '' });
-  Object.assign(input.dataset, data, { saved: input.value });
-  return input;
+function settingBox(value, { choices, type = 'text', fallback = '' } = {}) {
+  const box = document.createElement(choices ? 'select' : 'input');
+  if (choices) {
+    box.append(...Object.entries(choices).map(([id, label]) => new Option(label, id)));
+    box.value = Object.hasOwn(choices, value) ? value : Object.keys(choices)[0];
+  } else {
+    // Amounts off hides every value here too.
+    Object.assign(box, { type: privacyMode ? 'password' : type, autocomplete: 'off', spellcheck: false, placeholder: fallback, value: value ?? '' });
+  }
+  box.dataset.saved = box.value;
+  return box;
 }
 
 // A key's box, hidden until 👁️, with where to get one.
-function secretKeyRow(key, name, title, saved) {
-  const input = settingBox(saved[key], { key });
+function secretKeyRow({ key, name, title }, saved) {
+  const box = settingBox(saved[key]);
+  box.dataset.key = key;
   const reveal = Object.assign(document.createElement('button'), { type: 'button', className: 'btn' });
   const show = (shown) => {
-    input.type = shown ? 'text' : 'password';
+    box.type = shown ? 'text' : 'password';
     reveal.textContent = shown ? '🙈' : '👁️';
     reveal.title = shown ? 'Hide' : 'Show';
     reveal.setAttribute('aria-label', `${reveal.title} ${name}`);
   };
   show(false);
-  reveal.addEventListener('click', () => show(input.type === 'password'));
-  const link = Object.assign(document.createElement('a'), { href: AI_KEY_LINKS[key], target: '_blank', rel: 'noopener', textContent: 'get a key' });
-  return settingBoxRow({ name, title, unit: [reveal, ' ', link] }, input);
+  reveal.addEventListener('click', () => show(box.type === 'password'));
+  const link = Object.assign(document.createElement('a'), { href: SETTING_KEY_LINKS[key], target: '_blank', rel: 'noopener', textContent: 'get a key' });
+  return settingBoxRow({ name, title, unit: [reveal, ' ', link] }, box);
 }
 
-// Only the chosen provider's boxes show; the other's stay as saved.
-function showAiProviderRows() {
-  const chosen = document.getElementById('setting-ai-provider').value;
-  document.querySelectorAll('#setting-ai [data-provider]').forEach((row) => { row.hidden = row.dataset.provider !== chosen; });
+function settingRow(field, saved) {
+  if (isSecretSettingKey(field.key)) return secretKeyRow(field, saved);
+  const box = settingBox(saved[field.key], field);
+  box.dataset.key = field.key;
+  if (!field.choices && !field.type) {
+    box.inputMode = 'decimal';
+    Object.assign(box.dataset, { number: field.name });
+  }
+  return settingBoxRow(field, box);
 }
 
-function fillAiSettings() {
-  aiSettingsEdited = false;
-  clearFieldError('setting-ai-status');
-  const saved = savedSettings();
-  const provider = document.createElement('select');
-  provider.id = 'setting-ai-provider';
-  provider.append(...Object.entries(AI_PROVIDERS).map(([id, { name }]) => new Option(name, id)));
+function aiSettingRows(saved) {
   const savedProvider = String(saved.AI_PROVIDER ?? '').trim().toLowerCase();
-  provider.value = Object.hasOwn(AI_PROVIDERS, savedProvider) ? savedProvider : 'groq';
+  const provider = settingBox(savedProvider, { choices: Object.fromEntries(Object.entries(AI_PROVIDERS).map(([id, { name }]) => [id, name])) });
   // The raw saved value, so a missing or unknown one is written on 💾.
   Object.assign(provider.dataset, { key: 'AI_PROVIDER', saved: savedProvider });
-  provider.addEventListener('change', showAiProviderRows);
-
   const rows = Object.entries(AI_PROVIDERS).flatMap(([id, { name, keySetting, modelsSetting }]) => {
-    const model = settingBox(parseJsonObject(saved[modelsSetting])?.text, { models: modelsSetting });
+    const model = settingBox(parseJsonObject(saved[modelsSetting])?.text);
+    model.dataset.models = modelsSetting;
     const lines = [
-      secretKeyRow(keySetting, 'API key', 'For Insight and Market\'s AI reads', saved),
-      settingBoxRow({ name: 'model', title: `Writes the AI's answers. The model's id, as ${name} lists it` }, model),
+      secretKeyRow({ key: keySetting, name: 'API key', title: "For Insight and Stock's AI reads" }, saved),
+      settingBoxRow({ name: 'Text model', title: `Writes the AI's answers. The model's id, as ${name} lists it` }, model),
     ];
     lines.forEach((row) => { row.dataset.provider = id; });
     return lines;
   });
-  document.getElementById('setting-ai').replaceChildren(
-    settingBoxRow({ name: 'AI provider', title: 'Who answers Insight and Market\'s AI reads' }, provider), ...rows,
-    secretKeyRow('TWELVE_DATA_API_KEY', 'Twelve Data key', 'For US stock prices, symbol search and the USD/CAD rate', saved),
-    secretKeyRow('ALPHA_VANTAGE_API_KEY', 'Alpha Vantage key', 'For TSX and TSXV stocks', saved),
-    secretKeyRow('FINNHUB_API_KEY', 'Finnhub key', 'For company news on Market', saved),
-  );
-  showAiProviderRows();
+  // Only the chosen provider's boxes show; the other's stay as saved.
+  const showChosen = () => rows.forEach((row) => { row.hidden = row.dataset.provider !== provider.value; });
+  provider.addEventListener('change', showChosen);
+  showChosen();
+  return [settingBoxRow({ name: 'AI provider', title: "Who answers Insight and Stock's AI reads" }, provider), ...rows];
 }
 
-async function saveAiSettings() {
+function fillSettingBoxes() {
+  settingBoxesEdited = false;
+  const saved = savedSettings();
+  const cards = [['AI', aiSettingRows(saved)], ...SETTING_CARDS.map(([title, fields]) => [title, fields.map((field) => settingRow(field, saved))])];
+  document.getElementById('setting-boxes').replaceChildren(...cards.map(([title, rows]) => {
+    const card = document.createElement('div');
+    card.className = 'panel-section card setting-card';
+    card.append(Object.assign(document.createElement('h3'), { textContent: title }), ...rows);
+    return card;
+  }));
+}
+
+async function saveSettingBoxes() {
+  clearFieldError('setting-status');
   const saved = savedSettings();
   const values = {};
-  document.querySelectorAll('#setting-ai :is(input, select)').forEach((box) => {
-    const typed = box.value.trim();
-    const { key, models } = box.dataset;
-    if (typed === box.dataset.saved) return;
-    if (key) {
-      values[key] = typed;
-      return;
-    }
-    // Any other model in the row (Health's "vision", same sheet) is kept.
-    const { text, ...others } = parseJsonObject(saved[models]) ?? {};
-    const next = typed ? { text: typed, ...others } : others;
-    values[models] = Object.keys(next).length ? JSON.stringify(next) : '';
-  });
   try {
+    document.querySelectorAll('#setting-boxes :is(input, select)').forEach((box) => {
+      const typed = box.value.trim();
+      const { key, models, number } = box.dataset;
+      if (typed === box.dataset.saved) return;
+      if (number && !(Number(typed) >= 0)) throw new Error(`${number} must be a number, 0 or more.`);
+      if (key) {
+        values[key] = typed;
+        return;
+      }
+      // Any other model in the row (Health's "vision", same sheet) is kept.
+      const { text, ...others } = parseJsonObject(saved[models]) ?? {};
+      const next = typed ? { text: typed, ...others } : others;
+      values[models] = Object.keys(next).length ? JSON.stringify(next) : '';
+    });
     if (Object.keys(values).length) await saveSettingValues(values);
-    fillAiSettings();
-    showFormSaved('setting-ai-status');
+    fillSettingBoxes();
+    showToast('Saved');
   } catch (err) {
-    showFieldError('setting-ai-status', err.message);
+    showFieldError('setting-status', err.message);
   }
 }
 
@@ -448,7 +364,6 @@ const SETTING_DEFAULT_NOTES = {
   OPENROUTER_API_KEY: 'OpenRouter API key for AI (Insight, Market) when AI_PROVIDER is openrouter',
   OPENROUTER_MODELS: 'JSON naming the "text" model for OpenRouter',
   SHOW_AMOUNTS: '1 shows amounts; 0 turns on privacy mode, masking amounts',
-  SHOW_BULBS: '1 or blank shows the home page bulbs, 0 hides them (account menu: Hide bulbs)',
   TWELVE_DATA_API_KEY: 'Twelve Data API key for Market and Portfolio prices',
   TAX_RATE_PCT: 'Sales tax (%) the transaction form adds to Amount, default 13',
 };
@@ -502,7 +417,7 @@ async function writeSettingValues(values) {
 }
 
 // Keys the app no longer reads. Any row still holding one is deleted on load.
-const RETIRED_SETTING_KEYS = ['SHOW_BLOCKS'];
+const RETIRED_SETTING_KEYS = ['SHOW_BLOCKS', 'SHOW_BULBS'];
 
 // Insight's last answer: {"LAST_GENERATED_AT", "LAST_RESULT"}, as in the Health app.
 const INSIGHT_FINANCE_KEY = 'INSIGHT_FINANCE_JSON';
@@ -546,12 +461,4 @@ async function removeRetiredSettings() {
   await batchUpdate(rows.map((row) => sheetRowDeleteRequest(settingsSheetId, row)));
   console.info(`[settings] removed retired keys: ${RETIRED_SETTING_KEYS.join(', ')}`);
   await refreshSettingsList(true);
-}
-
-async function deleteSetting(row) {
-  await confirmAndDelete('Delete this setting?', async () => {
-    await batchUpdate([sheetRowDeleteRequest(settingsSheetId, row)]);
-    await refreshSettingsList(true);
-    currentSettings = await loadSettings(true);
-  });
 }

@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **4.6.0** | feat(nav): use icon tiles and a close button on every page |
+| (this commit) | **4.7.0** | feat(settings): show every setting in one page of boxes |
+| `e5b6386` | **4.6.0** | feat(nav): use icon tiles and a close button on every page |
 | `16e7e6c` | **4.5.0** | feat(market): give Watch List, Portfolio and Insight their own section |
 | `fff04a2` | **4.4.0** | feat(ui): add glowing icons, a fixed breadcrumb and top messages |
 | `617c967` | **4.3.0** | feat(ui): follow the system theme and always show the home cards |

@@ -1088,38 +1088,14 @@
             <div class="panel-header">
                 <h2>Settings</h2>
                 <button type="button" id="export-transactions-btn" class="btn panel-header-btn" title="Download every transaction as CSV">Export Transactions</button>
-                <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add">➕</button>
-                <button type="button" id="setting-reset-btn" class="btn btn-icon panel-header-btn" data-no-auth="1" title="Reset" aria-label="Reset" hidden>♻️</button>
+                <!-- Not shown: every setting has a box. Its address, /setting/add/, still opens the form. -->
+                <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add" hidden>➕</button>
                 <button type="button" id="setting-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
             </div>
 
-            <div class="panel-section card">
-                <h3>Settings</h3>
-                <!-- Tabs: Market range buttons, each an address. -->
-                <div class="pagination panel-range" id="settings-tabs">
-                    <button type="button" class="btn" data-route="ai" data-route-view aria-pressed="false">AI &amp; Keys</button>
-                    <button type="button" class="btn" data-route="responses" data-route-view aria-pressed="false">AI Responses</button>
-                    <button type="button" class="btn" data-route="general" data-route-view aria-pressed="false">General</button>
-                    <button type="button" class="btn" data-route="display" data-route-view aria-pressed="false">Display</button>
-                    <button type="button" class="btn" data-route="all" data-route-view aria-pressed="false">All</button>
-                </div>
-                <!-- AI & Keys: a box per setting instead of the table. -->
-                <div id="setting-ai" hidden></div>
-                <p id="setting-ai-status" class="status" hidden></p>
-                <div class="table-responsive">
-                    <table id="settings-table" class="table-compact">
-                        <thead>
-                            <tr>
-                                <th>Note</th>
-                                <th>Key</th>
-                                <th>Value</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="settings-body"></tbody>
-                    </table>
-                </div>
-            </div>
+            <p id="setting-status" class="status" hidden></p>
+            <!-- A box per setting (settings.js). -->
+            <div id="setting-boxes" hidden></div>
         </div>
     </section>
 

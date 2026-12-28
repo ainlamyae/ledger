@@ -971,7 +971,6 @@ td:has(.btn) {
 .recurring-table thead th,
 #travel-table thead th,
 #contacts-table thead th,
-#settings-table thead th,
 #work-time-table thead th,
 #transactions-table thead th,
 #accounts-table thead th,
@@ -1036,8 +1035,7 @@ td:has(.btn) {
 #transactions-table th:nth-child(3),
 #transactions-table td:nth-child(3),
 #breakdown-table th:last-child,
-#breakdown-table td:last-child,
-#settings-table td {
+#breakdown-table td:last-child {
     white-space: nowrap;
 }
 
@@ -2261,14 +2259,14 @@ html.home-hub .page-tiles {
 }
 
 .site-footer a,
-#setting-ai a,
+#setting-boxes a,
 .hint a {
     color: var(--color-primary);
     text-decoration: none;
 }
 
 .site-footer a:hover,
-#setting-ai a:hover,
+#setting-boxes a:hover,
 .hint a:hover {
     text-decoration: underline;
 }
@@ -3034,11 +3032,15 @@ html.print-cheatsheet .leetcode-cheatsheet :is(th, td, code) {
     margin: 0.25in;
 }
 
-/* Settings → AI & Keys: name, box, unit; one grid shared by every row. */
-#setting-ai {
+/* Settings: name, box, unit; one name width, so boxes line up over the cards. */
+.setting-card {
     display: grid;
-    grid-template-columns: max-content minmax(0, 22rem) max-content;
+    grid-template-columns: 8rem minmax(0, 22rem) minmax(max-content, 1fr);
     column-gap: var(--space-s);
+}
+
+.setting-card > h3 {
+    grid-column: 1 / -1;
 }
 
 .setting-box-row {
@@ -3075,10 +3077,28 @@ html.print-cheatsheet .leetcode-cheatsheet :is(th, td, code) {
     padding: 0 var(--space-xs);
 }
 
+/* Phone: a name and its unit over a box as wide as the card. */
 @media (max-width: 560px) {
-    #setting-ai {
-        grid-template-columns: max-content minmax(0, 1fr) max-content;
-        column-gap: var(--space-xs);
+    .setting-card {
+        grid-template-columns: minmax(0, 1fr) max-content;
+        row-gap: var(--space-m);
+    }
+
+    .setting-box-row {
+        row-gap: var(--space-xs);
+    }
+
+    .setting-box-row > :last-child {
+        grid-area: 1 / 2;
+    }
+
+    .setting-box-row :is(input, select) {
+        grid-area: 2 / 1 / auto / -1;
+        height: 2.2rem;
+    }
+
+    .setting-box-row .btn {
+        height: 1.7rem;
     }
 }
 

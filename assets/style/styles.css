@@ -844,9 +844,7 @@ html:not(.section-pages) .panel-group + .panel-group {
     margin-top: var(--space-s);
 }
 
-/* "Hide bulbs" (set before first paint), home's blocks (tiles
-   only), and group titles (kept for routeTitle). */
-html[data-bulbs-pref="hidden"] #dashboard .panel-group > .cards,
+/* Home's blocks (tiles only), and group titles (kept for routeTitle). */
 html.home-hub #dashboard .panel-group > .panel[data-route],
 .panel-group-title {
     display: none;

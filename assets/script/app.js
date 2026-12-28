@@ -36,14 +36,8 @@ function saveSwitchSetting(values) {
   });
 }
 
-// Amounts show unless SHOW_AMOUNTS is 0; bulbs start off until set to 1.
-let privacyMode;
-let bulbsVisible;
-{
-  const cached = readCachedSwitches();
-  privacyMode = cached.SHOW_AMOUNTS === 0;
-  bulbsVisible = cached.SHOW_BULBS === 1;
-}
+// Amounts show unless SHOW_AMOUNTS is 0.
+let privacyMode = readCachedSwitches().SHOW_AMOUNTS === 0;
 
 // Keeps the symbol, sign and separators: "$1,234.56" -> "$*,***.**".
 function maskDigits(str) {
@@ -503,7 +497,6 @@ async function loadDashboard(forceRefresh = false) {
       VISIBILITY_SWITCHES.forEach((s) => {
         s.set(getSetting(s.key, 1) !== 0);
         syncSwitch(s);
-        s.apply?.();
       });
       cacheSwitches();
       renderInsightAgeBadges();
@@ -644,45 +637,20 @@ function setupPanelToggles() {
   });
 }
 
-function setupThemeToggle() {
-  const toggle = document.getElementById('theme-toggle');
-  toggle.checked = document.documentElement.dataset.theme === 'dark';
-
-  toggle.addEventListener('change', () => {
-    if (toggle.checked) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('ledger_theme', 'dark');
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      localStorage.removeItem('ledger_theme');
-    }
-
+// The page's colours change by themselves (theme-boot.js); charts are drawn with theirs,
+// so they are drawn again. Nothing typed in a form is lost.
+function setupThemeChange() {
+  systemDark.addEventListener('change', () => {
     applyChartTheme();
-
-    if (!document.getElementById('dashboard').hidden) loadDashboard(false);
+    if (currentReport) renderFinanceGlanceNetWorthChart(currentReport.netWorthDays);
+    redrawBlocks();
+    if (analysisLoaded) drawAnalysisChart();
   });
 }
 
-// Mirrors the head script's pre-paint guess on <html>, so a stale cache corrects itself at once.
-function setVisibilityPref(name, visible) {
-  if (visible) {
-    document.documentElement.removeAttribute(`data-${name}-pref`);
-  } else {
-    document.documentElement.setAttribute(`data-${name}-pref`, 'hidden');
-  }
-}
-
-// Home page only; section pages keep their cards.
-function applyBulbsVisibility() {
-  if (window.ledgerSectionPage) return;
-  setVisibilityPref('bulbs', bulbsVisible);
-}
-
-// The Amounts and Bulbs switches, in this order everywhere (cache,
-// Settings load, setup). `apply` shows the change; Amounts re-renders instead.
+// The account menu's switches, kept in Settings and this browser.
 const VISIBILITY_SWITCHES = [
-  { id: 'privacy-toggle', key: 'SHOW_AMOUNTS', isOn: () => !privacyMode, set: (on) => { privacyMode = !on; }, remasks: true },
-  { id: 'bulbs-toggle', key: 'SHOW_BULBS', isOn: () => bulbsVisible, set: (on) => { bulbsVisible = on; }, apply: applyBulbsVisibility },
+  { id: 'privacy-toggle', key: 'SHOW_AMOUNTS', isOn: () => !privacyMode, set: (on) => { privacyMode = !on; } },
 ];
 
 function syncSwitch(s) {
@@ -695,9 +663,8 @@ function setupVisibilitySwitches() {
     document.getElementById(s.id).addEventListener('change', (e) => {
       s.set(e.target.checked);
       syncSwitch(s);
-      s.apply?.();
       // Re-render masked or not; signed out there are no amounts yet.
-      if (s.remasks && isSignedIn() && !document.getElementById('dashboard').hidden) loadDashboard(false);
+      if (isSignedIn() && !document.getElementById('dashboard').hidden) loadDashboard(false);
       saveSwitchSetting({ [s.key]: s.isOn() ? 1 : 0 });
     });
   });
@@ -811,7 +778,7 @@ function bootDashboard() {
   setupScrollSpy();
   // A section page has routed already (routeDashboard, before this boot step).
   if (!window.ledgerSectionPage) routeDashboard();
-  setupThemeToggle();
+  setupThemeChange();
   setupVisibilitySwitches();
   setupNotificationsButton();
   initOffline();

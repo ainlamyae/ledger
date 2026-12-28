@@ -779,6 +779,20 @@ body {
     text-align: right;
 }
 
+.widget-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-s);
+    font-size: var(--card-text-size);
+    padding: var(--space-xs) 0;
+}
+
+/* A value too long for its line wraps whole, never mid-value. */
+.widget-row > span:last-child {
+    white-space: nowrap;
+}
+
 .panel-header h2,
 .filters input[type="text"],
 .filters select,
@@ -1363,13 +1377,6 @@ th.sortable:hover {
     margin-top: var(--space-s);
 }
 
-/* Finance's cards go two-up before the general breakpoint: their figures are wider. */
-@media (max-width: 949px) {
-    #finance > .cards {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
 .chart-box.chart-box-map {
     height: auto;
     aspect-ratio: 3 / 2;
@@ -1762,7 +1769,8 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     --meter-tone: color-mix(in srgb, var(--color-income) calc(var(--fill-pct, 0) * 1%), var(--color-danger));
 }
 
-/* Finance's Cumulative Net Worth card, full width under its four cards. */
+/* Finance's Cumulative Net Worth card, full width under the summary card. */
+.finance-summary-card,
 .finance-trend-card {
     grid-column: 1 / -1;
 }

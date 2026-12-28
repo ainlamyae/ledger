@@ -60,7 +60,7 @@ textarea {
     --space-l: 1rem;
     --space-xl: 1.5rem;
     --space-xxl: 2rem;
-    /* Both phone bottom bars (tab bar, action bar). */
+    /* Both bottom bars (plain, action bar). */
     --bottom-bar-height: 3.75rem;
     /* Their gap from the screen's sides, so the corners show. */
     --bottom-bar-inset: .4rem;
@@ -266,7 +266,7 @@ header h1 {
     display: none;
 }
 
-/* The section links as a bottom tab bar, every width. */
+/* The bottom bar, every width: the account button sits on it. */
 .nav {
     position: fixed;
     left: var(--bottom-bar-inset);
@@ -274,13 +274,7 @@ header h1 {
     /* Floats above the home indicator rather than growing to cover it. */
     bottom: calc(var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
     z-index: 10;
-    display: flex;
-    justify-content: space-between;
-    min-width: 0;
-    padding-left: var(--bottom-bar-start);
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: none;
+    height: var(--bottom-bar-height);
     /* A pill: half circles at both ends, as the action bar that replaces it. */
     border-radius: 999px;
     background: var(--glass-bg);
@@ -289,40 +283,6 @@ header h1 {
     border: 1px solid var(--glass-border);
     /* Lifts the bar off the content under it. */
     box-shadow: var(--glass-highlight), var(--glass-shadow);
-}
-
-.nav::-webkit-scrollbar {
-    display: none;
-}
-
-/* Each tab fills the bar's height; one colour, the current page isn't marked. */
-.nav a {
-    position: relative;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: var(--bottom-bar-height);
-    padding: 0 var(--space-xs);
-    color: var(--glass-text);
-    text-decoration: none;
-    font-size: var(--text-body);
-    font-weight: 600;
-    line-height: 1.2;
-}
-
-/* A faded divider before each visible tab after the first. */
-.nav a:not([hidden]) ~ a:not([hidden])::after {
-    content: '';
-    position: absolute;
-    top: 20%;
-    bottom: 20%;
-    left: 0;
-    width: 1px;
-    background: var(--color-text-muted);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, black 35%, black 65%, transparent);
-    mask-image: linear-gradient(to bottom, transparent, black 35%, black 65%, transparent);
 }
 
 /* Lighter glass than the rest. */
@@ -338,7 +298,7 @@ header h1 {
     }
 }
 
-/* The avatar, bottom left over the tab bar or the action bar that replaces it. */
+/* The avatar, bottom left over the bottom bar or the action bar that replaces it. */
 .header-actions {
     position: fixed;
     left: calc(var(--bottom-bar-inset) + var(--bottom-bar-edge));
@@ -1634,8 +1594,7 @@ td .btn,
 button,
 .btn,
 .page-tile,
-.country-tile,
-.nav a {
+.country-tile {
     text-align: center !important;
 }
 
@@ -2085,7 +2044,7 @@ html.home-hub .page-tiles {
 }
 
 @media (max-width: 1179px) {
-    /* No top bar: tab bar and avatar pin to the bottom; the breadcrumb replaces the logo. */
+    /* No top bar: bottom bar and avatar pin to the bottom; the breadcrumb replaces the logo. */
     header {
         display: contents;
     }
@@ -2437,14 +2396,12 @@ html.section-pages .panel.page-active .panel-toggle-icon {
     min-height: 42px;
     /* Narrow sides, for long names. */
     padding: var(--space-s) var(--space-xs);
-    /* Liquid glass over a 15% --tile-tint wash, with a rim (::before). */
+    /* Glass over a 15% --tile-tint wash, with a rim (::before). No blur: the card behind is plain. */
     --tile-tint: var(--color-text-muted);
     isolation: isolate;
     background:
         radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 60%),
         color-mix(in srgb, var(--tile-tint) 15%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(200%) brightness(1.05);
-    backdrop-filter: blur(14px) saturate(200%) brightness(1.05);
     box-shadow:
         inset 1px 1px 0 rgba(255, 255, 255, .9),
         inset -1px -1px 0 rgba(255, 255, 255, .25),
@@ -2507,13 +2464,6 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         0 8px 20px rgba(0, 0, 0, .45);
 }
 
-@media (prefers-reduced-transparency: reduce) {
-    .page-tile {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-    }
-}
-
 /* A block's badge (setPageBadge): on its tile's corner and after its breadcrumb. */
 .page-badge {
     padding: var(--space-xs);
@@ -2553,7 +2503,59 @@ html.section-pages .panel.page-active .panel-toggle-icon {
     --tile-tint: var(--color-other);
 }
 
-/* The wide-screen sidebar; below 1180px the tab bar and tiles do its job. */
+/* A tile with an emoji (TILE_ICONS) is a home screen icon: a flat tinted square, its name
+   under it, four a row. :root outweighs the glass capsule above, dark theme included. */
+html.home-hub .page-tiles.icon-tiles,
+html.section-pages[data-page="hub"] .page-tiles.icon-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m) var(--space-xs);
+}
+
+:root .page-tile.icon-tile,
+:root .page-tile.icon-tile:hover,
+:root .page-tile.icon-tile:focus-visible {
+    justify-content: flex-start;
+    container-type: inline-size;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border-radius: var(--radius-lg);
+}
+
+.page-tile.icon-tile::before {
+    content: none;
+}
+
+.page-tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: .85rem;
+    background: color-mix(in srgb, var(--tile-tint) 16%, transparent);
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.icon-tile:hover .page-tile-icon {
+    background: color-mix(in srgb, var(--tile-tint) 26%, transparent);
+}
+
+.icon-tile .page-tile-title {
+    font-size: .7rem;
+    font-weight: 500;
+}
+
+/* On the square's corner, not the tile's. */
+.icon-tile .page-badge {
+    right: auto;
+    left: calc(50% + .9rem);
+    /* A long one moves left to end with its tile. */
+    translate: min(0px, calc(50cqw - .9rem - 100%));
+}
+
+/* The wide-screen sidebar; below 1180px tiles and the breadcrumb do its job. */
 .side-nav {
     display: none;
 }
@@ -2753,7 +2755,7 @@ html.section-pages[data-form-page] body.modal-open {
         margin-left: var(--content-left);
     }
 
-    /* Clear of the tab bar. */
+    /* Clear of the bottom bar. */
     html.section-pages[data-form-page] .modal.form-page {
         margin-bottom: calc(var(--form-page-gutter) + var(--bottom-bar-height));
     }
@@ -2801,7 +2803,7 @@ html.section-pages .panel.page-active:hover {
 }
 
 /* --- One bottom bar at a time (page-nav.js) -------------------------------------
-   A page's .action-bar replaces the tab bar at every width; ❌ stays in view. */
+   A page's .action-bar replaces the plain bar at every width; ❌ stays in view. */
 .panel-actions .page-action-close {
     float: none;
     margin-left: auto;
@@ -2830,7 +2832,7 @@ html[data-action-bar] .app-form .modal-actions.action-bar {
     gap: var(--bottom-bar-gap);
     overflow-x: auto;
     margin: 0;
-    /* The tab bar's height. */
+    /* The plain bar's height. */
     box-sizing: border-box;
     height: calc(var(--bottom-bar-height) + 1px);
     /* Room at the left for the account avatar. */

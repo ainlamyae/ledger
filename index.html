@@ -63,26 +63,14 @@
 <header>
     <h1><a href="." class="logo-link" title="All sections"><span class="logo-text">Ledger</span></a><!-- Wide screens: sidebar toggle (initSideNavToggle). --><button type="button" id="side-nav-toggle" class="side-nav-toggle" title="Hide sidebar" aria-label="Hide sidebar" aria-controls="side-nav" aria-expanded="true"><svg class="side-nav-toggle-icon" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/></svg></button></h1>
 
-    <!-- Real addresses (section-page.js); data-section names each wrapper. -->
-    <nav id="main-nav" class="nav">
-        <!-- Home: the phone tab bar's first tab. -->
-        <a href="." class="nav-home">
-            <span class="nav-label">Ledger</span>
-        </a>
-        <a href="finance/" data-section="finance">
-            <span class="nav-label">Finance</span>
-        </a>
-        <a href="market/" data-section="market">
-            <span class="nav-label">Market</span>
-        </a>
-        <a href="track/" data-section="track">
-            <span class="nav-label">Track</span>
-        </a>
-        <!-- Hidden: opened from the account menu. -->
-        <a href="setting/" data-section="setting" hidden>
-            <span class="nav-label">Settings</span>
-        </a>
-    </nav>
+    <!-- The bottom bar: the account button sits on it. Its links only list the sections
+         (pageNavSections, section-page.js); tiles, breadcrumb and sidebar lead to them. -->
+    <div id="main-nav" class="nav">
+        <a href="finance/" data-section="finance" hidden>Finance</a>
+        <a href="market/" data-section="market" hidden>Market</a>
+        <a href="track/" data-section="track" hidden>Track</a>
+        <a href="setting/" data-section="setting" hidden>Settings</a>
+    </div>
     <div class="header-actions">
         <button id="signin-btn" class="btn" title="Sign in" aria-label="Sign in">🔑</button>
 
@@ -107,7 +95,6 @@
                 <div class="settings-switches">
                     <button id="refresh-btn" class="account-menu-item" hidden>Refresh data</button>
                     <button id="clear-cache-btn" class="account-menu-item" title="Re-download the app's own files and reload — for when the browser is still running an older version">Clear cache</button>
-                    <a href="setting/" class="account-menu-item">Settings</a>
                     <label class="switch-row" title="Open the app and log transactions without internet"><span>Works offline</span><input type="checkbox" role="switch" id="offline-switch" class="switch"></label>
                     <button id="offline-send-btn" class="account-menu-item" hidden></button>
                     <label class="switch-row" id="privacy-toggle-row"><span>Amounts</span><input type="checkbox" role="switch" id="privacy-toggle" class="switch"></label>

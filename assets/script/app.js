@@ -670,41 +670,6 @@ function setupVisibilitySwitches() {
   });
 }
 
-function setupScrollSpy() {
-  const navLinks = [...document.querySelectorAll('#main-nav a[data-section]')];
-  // The Ledger tab is current on the home page, a section's tab on its pages.
-  document.querySelector('#main-nav .nav-home')?.classList.toggle('active', !window.ledgerSectionPage);
-
-  const setActive = (id) => {
-    navLinks.forEach((link) => link.classList.toggle('active', link.dataset.section === id));
-  };
-
-  // A section page has one section, so its tab simply stays active.
-  const onlySection = document.documentElement.dataset.section;
-  if (onlySection) {
-    setActive(onlySection);
-    return;
-  }
-
-  const sections = navLinks
-    .map((link) => document.getElementById(link.dataset.section))
-    .filter(Boolean);
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) setActive(entry.target.id);
-    });
-  }, { rootMargin: '-50% 0px -50% 0px' });
-
-  sections.forEach((section) => observer.observe(section));
-
-  // The first section's midpoint can sit below the centre
-  // line near the top, so the observer never fires for it there.
-  window.addEventListener('scroll', () => {
-    if (window.scrollY < sections[0].offsetTop) setActive(navLinks[0].dataset.section);
-  });
-}
-
 // Anything that opens a form or edits the sheet. Read-only actions are left
 // out: a sign-in popup just to look something up would be worse.
 const AUTH_GATED_SELECTOR = [
@@ -775,7 +740,6 @@ function bootDashboard() {
   initPageScreenshots();
   initFinancialInsight();
   initStockAnalysis();
-  setupScrollSpy();
   // A section page has routed already (routeDashboard, before this boot step).
   if (!window.ledgerSectionPage) routeDashboard();
   setupThemeChange();

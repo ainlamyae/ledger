@@ -610,10 +610,10 @@ async function submitTransactionForm(event) {
         if (!change) continue;
         try {
           const result = await addToAccountBalance(name, change);
-          if (!result.writable) alert(`Transaction saved. ${name}'s balance was left as it is: ${result.reason}`);
+          if (!result.writable) showToast(`Transaction saved. ${name}'s balance was left as it is: ${result.reason}`);
         } catch (err) {
           console.error('Failed to update account balance:', err);
-          alert(`Transaction saved, but ${name}'s balance couldn't be updated: ${err.message}`);
+          showToast(`Transaction saved, but ${name}'s balance couldn't be updated: ${err.message}`, true);
         }
       }
     }
@@ -713,7 +713,7 @@ async function restoreBulkEdit(snapshots, fields) {
     await batchUpdateValues(transactionFieldUpdates(snapshots, fields));
     await refreshTransactions(true);
   } catch (err) {
-    alert(`Failed to restore: ${err.message}`);
+    showToast(`Failed to restore: ${err.message}`, true);
   }
 }
 
@@ -775,6 +775,6 @@ async function restoreTransactions(txs) {
     await appendValues(TRANSACTIONS_RANGE, txs.map(transactionRowValues));
     await refreshTransactions(true);
   } catch (err) {
-    alert(`Failed to restore: ${err.message}`);
+    showToast(`Failed to restore: ${err.message}`, true);
   }
 }

@@ -387,7 +387,7 @@ async function deleteRecurringEntry(entry) {
         await saveSettingValues({ [RECURRING_KEY]: previous });
         renderRecurring();
       } catch (err) {
-        alert(`Failed to restore: ${err.message}`);
+        showToast(`Failed to restore: ${err.message}`, true);
       }
     });
   }, "Couldn't remove it");

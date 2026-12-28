@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **4.3.0** | feat(ui): follow the system theme and always show the home cards |
+| (this commit) | **4.4.0** | feat(ui): add glowing icons, a fixed breadcrumb and top messages |
+| `617c967` | **4.3.0** | feat(ui): follow the system theme and always show the home cards |
 | `bb8ca59` | **4.2.0** | feat(offline): add an opt-in Works offline mode |
 | `8d112bf` | 4.1.1 | perf: draw pages when opened and load libraries on demand |
 | `8f650f9` | **4.1.0** | feat(settings): edit AI keys in boxes and store the Insight answer as JSON |

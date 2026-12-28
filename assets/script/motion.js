@@ -131,23 +131,20 @@ html.section-pages .panel.page-active:hover {
   transition: none;
 }
 
-/* The breadcrumb stays over whatever moves (under the bars, 9+). */
-.page-crumb { position: relative; z-index: 8; }
-
-/* Busy icon button: grows and pulses, then bounces back (iconBusy/iconSettle) */
-.btn.btn-icon.icon-busy, .btn.row-action-btn.icon-busy {
-  animation: icon-busy-grow .25s ease-out forwards, icon-busy-pulse 1s ease-in-out .25s infinite;
+/* Busy emoji button: bounces and glows like the sign-in key (signin-glow, styles.css),
+   then settles (iconBusy/iconSettle) */
+.btn.icon-busy {
+  animation: signin-glow 1.1s ease-in-out infinite;
 }
-.btn.btn-icon.icon-settle, .btn.row-action-btn.icon-settle {
+.btn.icon-settle {
   animation: icon-busy-settle .4s cubic-bezier(.34, 1.56, .64, 1);
 }
-/* In front of its neighbours while enlarged. */
-.btn.btn-icon:is(.icon-busy, .icon-settle), .btn.row-action-btn:is(.icon-busy, .icon-settle) {
+/* Round, as the key is, and in front of its neighbours while enlarged. */
+.btn:is(.icon-busy, .icon-settle) {
+  border-radius: 50%;
   position: relative;
   z-index: 5;
 }
-@keyframes icon-busy-grow { from { transform: scale(1); } to { transform: scale(1.4); } }
-@keyframes icon-busy-pulse { 0%, 100% { transform: scale(1.4); } 50% { transform: scale(1.5); } }
 @keyframes icon-busy-settle {
   0% { transform: scale(1.4); } 45% { transform: scale(.85); }
   72% { transform: scale(1.15); } 100% { transform: scale(1); }
@@ -366,7 +363,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   }
 
   const STILL = '.page-crumb, .action-bar';
-  const GHOST_Z = '5'; // over the page, under the breadcrumb (8) and the bars (9+)
+  const GHOST_Z = '5'; // over the page, under the breadcrumb (6), sidebar (7) and bars (9+)
 
   // What moves in root: everything but STILL. Ancestors of a STILL element are
   // split into their children, so no transform ever carries the fixed bar.
@@ -579,12 +576,12 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     return () => closeCard(modal, g);
   }
 
-  // ── 6. Toast: springs up from the bottom, sinks away ──────────────────────
+  // ── 6. Toast: springs down from under the breadcrumb, rises away ──────────────────────
 
   function beforeToast(toast, show) {
     if (show) {
       return () => toast.animate([
-        { transform: 'translate(-50%, 140%) scale(.9)', opacity: 0 },
+        { transform: 'translate(-50%, -140%) scale(.9)', opacity: 0 },
         { opacity: 1, offset: .3 },
         { transform: 'translate(-50%, 0) scale(1)', opacity: 1 },
       ], POP);
@@ -592,11 +589,11 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     if (!toast.getBoundingClientRect().width) return null;
     const ghost = inertCopy(toast);
     ghost.hidden = false;
-    Object.assign(ghost.style, { pointerEvents: 'none', bottom: getComputedStyle(toast).bottom });
+    Object.assign(ghost.style, { pointerEvents: 'none', top: getComputedStyle(toast).top });
     document.body.appendChild(ghost);
     return () => removeOnFinish(ghost.animate([
       { transform: 'translate(-50%, 0) scale(1)', opacity: 1 },
-      { transform: 'translate(-50%, 60%) scale(.94)', opacity: 0 },
+      { transform: 'translate(-50%, -60%) scale(.94)', opacity: 0 },
     ], { ...SINK, fill: 'forwards' }), ghost);
   }
 
@@ -704,16 +701,23 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     el.addEventListener('animationend', () => el.classList.remove(name), { once: true });
   }
 
-  // An emoji button grows while its action runs, then bounces back. The bottom bar clips
-  // what passes its edges, so there an emoji-only copy grows over the button, whose
-  // square stays put with its own emoji hidden.
+  // An emoji button bounces in a round glow while its action runs, then settles. Its bar or
+  // table would clip that, so an emoji-only copy does it over the page: the button stays
+  // put with its own emoji hidden.
   const iconFloats = new WeakMap();
   const FLOAT_STYLE = ['box-sizing', 'display', 'align-items', 'justify-content', 'padding',
     'font-family', 'font-size', 'font-weight', 'line-height', 'color', 'border-width', 'opacity'];
 
+  // When each busy button started: a quick action still shows one whole bounce.
+  const busySince = new WeakMap();
+  const BOUNCE_MS = 1100;
+
+  const isIconButton = (btn) => !/[a-z]/i.test(btn.textContent);
+
   function iconBusy(btn) {
+    busySince.set(btn, performance.now());
     dropIconFloat(btn);
-    const target = floatOverBar(btn) || btn;
+    const target = floatIcon(btn);
     target.classList.remove('icon-settle');
     target.classList.add('icon-busy');
   }
@@ -724,6 +728,14 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   const SETTLE_FALLBACK_MS = 700;
 
   function iconSettle(btn) {
+    const since = busySince.get(btn);
+    const left = since + BOUNCE_MS - performance.now();
+    // Gone with its form or page: nothing left to bounce.
+    if (left > 0 && btn.checkVisibility()) {
+      setTimeout(() => { if (busySince.get(btn) === since) iconSettle(btn); }, left);
+      return;
+    }
+    busySince.delete(btn);
     const target = iconFloats.get(btn) || btn;
     target.classList.remove('icon-busy');
     playClass(target, 'icon-settle');
@@ -742,10 +754,26 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     setTimeout(drop, SETTLE_FALLBACK_MS);
   }
 
-  function floatOverBar(btn) {
-    const bar = btn.closest('.action-bar');
-    if (!bar || getComputedStyle(bar).position !== 'fixed') return null;
-    const r = btn.getBoundingClientRect();
+  // Every other emoji button bounces once when pressed. After its own handlers, which
+  // may have started it already.
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest?.('button.btn');
+    if (!btn || !isIconButton(btn)) return;
+    setTimeout(() => {
+      if (busySince.has(btn) || !btn.checkVisibility()) return;
+      iconBusy(btn);
+      iconSettle(btn);
+    });
+  }, true);
+
+  // One above each layer the button is in.
+  function layers(btn) {
+    const above = [];
+    for (let el = btn; el; el = el.parentElement) above.push((Number(getComputedStyle(el).zIndex) || 0) + 1);
+    return above;
+  }
+
+  function floatIcon(btn) {
     const cs = getComputedStyle(btn);
     const copy = btn.cloneNode(true);
     copy.removeAttribute('id');
@@ -753,8 +781,9 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     copy.setAttribute('aria-hidden', 'true');
     FLOAT_STYLE.forEach((prop) => copy.style.setProperty(prop, cs.getPropertyValue(prop)));
     Object.assign(copy.style, {
-      position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`,
-      height: `${r.height}px`, margin: '0', zIndex: '21', pointerEvents: 'none',
+      position: 'fixed', margin: '0', minWidth: '0', minHeight: '0', pointerEvents: 'none',
+      // Over the page, or over the dialog the button is in.
+      zIndex: String(Math.max(21, ...layers(btn))),
       background: 'none', borderColor: 'transparent', boxShadow: 'none',
       backdropFilter: 'none', webkitBackdropFilter: 'none',
     });
@@ -762,6 +791,20 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     // Not `color`: .btn fades that, leaving the button blank once the copy goes.
     btn.style.webkitTextFillColor = 'transparent';
     iconFloats.set(btn, copy);
+    // On the button's middle wherever it scrolls to, as wide as tall.
+    const follow = () => {
+      if (iconFloats.get(btn) !== copy) return;
+      const r = btn.getBoundingClientRect();
+      const size = Math.max(r.width, r.height);
+      if (size) {
+        Object.assign(copy.style, {
+          left: `${r.left + (r.width - size) / 2}px`, top: `${r.top + (r.height - size) / 2}px`,
+          width: `${size}px`, height: `${size}px`,
+        });
+      }
+      requestAnimationFrame(follow);
+    };
+    follow();
     return copy;
   }
 
@@ -870,6 +913,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     enterPage,
     arm() { armed = true; },
     moveIn,
+    isIconButton,
     iconBusy,
     iconSettle,
     enterPanel,

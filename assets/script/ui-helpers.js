@@ -16,7 +16,7 @@ async function confirmAndDelete(message, deleteFn, errorPrefix = 'Failed to dele
   try {
     await deleteFn();
   } catch (err) {
-    alert(`${errorPrefix}: ${err.message}`);
+    showToast(`${errorPrefix}: ${err.message}`, true);
   }
 }
 
@@ -43,7 +43,7 @@ async function withButtonBusy(btn, run) {
   if (!btn) return run();
   if (btn.dataset.busy) return undefined;
 
-  const isIcon = btn.classList.contains('btn-icon') || btn.classList.contains('row-action-btn');
+  const isIcon = Motion.isIconButton(btn);
   const label = btn.textContent;
   btn.dataset.busy = '1';
   btn.setAttribute('aria-busy', 'true');

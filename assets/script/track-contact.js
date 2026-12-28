@@ -395,7 +395,7 @@ const CONTACT_CSV_FORMATS = {
 
 function exportContactsCSV(format, contacts, label = '') {
   if (contacts.length === 0) {
-    alert('No contacts to export.');
+    showToast('No contacts to export.', true);
     return;
   }
   const { header, row } = CONTACT_CSV_FORMATS[format];

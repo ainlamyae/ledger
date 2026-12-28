@@ -187,6 +187,20 @@ function createCrumb(className, id = null) {
   return crumb;
 }
 
+function crumbIcon() {
+  const link = document.createElement('a');
+  link.className = 'page-crumb-icon';
+  link.href = routerRoot;
+  const icon = document.createElement('img');
+  icon.src = 'favicon.svg';
+  icon.alt = '';
+  icon.width = 20;
+  icon.height = 20;
+  link.appendChild(icon);
+  setupCrumbIcon(link);
+  return link;
+}
+
 function crumbHomeLink() {
   const home = document.createElement('a');
   home.href = routerRoot;
@@ -207,7 +221,7 @@ function buildHomeCrumb() {
   const current = document.createElement('span');
   current.className = 'page-crumb-current';
   current.textContent = 'Ledger';
-  crumb.appendChild(current);
+  crumb.append(crumbIcon(), current);
   const dashboard = document.getElementById('dashboard');
   dashboard.insertBefore(crumb, dashboard.firstChild);
 }
@@ -233,6 +247,7 @@ function buildPageCrumb(section) {
   // A solo section's block is the section, so it isn't named twice.
   if (group.hasAttribute('data-solo')) crumb.append(crumbHomeLink(), crumbSeparator(), block, blockSeparator, current);
   else crumb.append(crumbHomeLink(), crumbSeparator(), back, crumbSeparator('page-crumb-back'), block, blockSeparator, current);
+  crumb.prepend(crumbIcon());
   group.insertBefore(crumb, group.firstChild);
 }
 
@@ -247,7 +262,7 @@ function buildSideNav(sections) {
   aside.appendChild(links);
   sections.filter((s) => !s.inMenu).forEach((section) => {
     const heading = document.createElement('a');
-    heading.className = 'side-nav-section';
+    heading.className = 'side-nav-page side-nav-section';
     heading.href = section.href;
     heading.dataset.section = section.id;
     heading.textContent = section.label;
@@ -256,7 +271,8 @@ function buildSideNav(sections) {
     // Same entries and order as the section's tiles.
     sectionEntries(section).forEach((entry) => {
       const link = document.createElement('a');
-      link.className = 'side-nav-page';
+      link.className = 'side-nav-page side-nav-child';
+      link.style.setProperty('--depth', 1);
       setEntryLink(link, section, entry);
       link.textContent = entry.label;
       links.appendChild(link);
@@ -267,8 +283,10 @@ function buildSideNav(sections) {
   initSideNavToggle();
 }
 
-// The logo row's toggle, remembered in this browser (index.html's head reads it too).
+// The logo row's toggle, remembered in this browser (theme-boot.js reads it too).
 const SIDE_NAV_KEY = 'ledger_side_nav';
+// The width from which there is a sidebar (styles.css).
+const SIDE_NAV_WIDE_QUERY = '(min-width: 1180px)';
 
 function setSideNavOpen(open) {
   const toggle = document.getElementById('side-nav-toggle');
@@ -294,9 +312,30 @@ function initSideNavToggle() {
   // Ctrl+. (⌘. on a Mac).
   document.addEventListener('keydown', (event) => {
     if (event.key !== '.' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
-    if (!window.matchMedia('(min-width: 1180px)').matches) return;
+    if (!window.matchMedia(SIDE_NAV_WIDE_QUERY).matches) return;
     event.preventDefault();
     toggle.click();
+  });
+}
+
+// The app icon leading a breadcrumb: with a sidebar (wide screens) it opens or closes it;
+// without one it is a link to the main page, which `goHome` may handle in place.
+function setupCrumbIcon(link, goHome = null) {
+  const wide = window.matchMedia(SIDE_NAV_WIDE_QUERY);
+  const label = () => {
+    link.title = wide.matches ? 'Show or hide the sidebar' : 'Ledger';
+    link.setAttribute('aria-label', link.title);
+  };
+  label();
+  wide.addEventListener('change', label);
+  link.addEventListener('click', (event) => {
+    if (!wide.matches) {
+      goHome?.(event);
+      return;
+    }
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    document.getElementById('side-nav-toggle').click();
   });
 }
 
@@ -380,7 +419,7 @@ function updateFormCrumb(panel, steps) {
   const section = navSection(window.ledgerSectionPage?.section);
   if (!crumb || !section) return;
   crumb.textContent = '';
-  crumb.append(crumbHomeLink(), crumbSeparator(), formCrumbLink(section.label, section.href, () => closeFormPages(null)));
+  crumb.append(crumbIcon(), crumbHomeLink(), crumbSeparator(), formCrumbLink(section.label, section.href, () => closeFormPages(null)));
   const blockHref = panel && pageHref(section, panel);
   if (panel) {
     crumb.append(crumbSeparator(), formCrumbLink(routedHeadingText(panel), blockHref, () => closeFormPages(panel)));

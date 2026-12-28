@@ -189,7 +189,7 @@ function downloadRecordsCsv(prefix, columns, records, emptyMessage) {
     .map((record) => columns.map(([, key]) => record[key]));
 
   if (rows.length === 0) {
-    alert(emptyMessage);
+    showToast(emptyMessage, true);
     return;
   }
 
@@ -253,7 +253,7 @@ async function importTransactionsCSV(file) {
   const text = await file.text();
   const rows = parseCSV(text);
   if (!rows.length) {
-    alert('The CSV file is empty.');
+    showToast('The CSV file is empty.', true);
     return;
   }
 
@@ -266,13 +266,13 @@ async function importTransactionsCSV(file) {
     .map((r) => transactionRowValues({ date: r[0], account: r[1], payee: r[2], category: r[3], description: r[5], amount: Number(r[4]) || 0 }));
 
   if (!values.length) {
-    alert('No valid transaction rows found in the CSV.');
+    showToast('No valid transaction rows found in the CSV.', true);
     return;
   }
 
   await appendValues(TRANSACTIONS_RANGE, values);
   await refreshTransactions(true);
-  alert(`Imported ${values.length} transaction(s).`);
+  showToast(`Imported ${values.length} transaction(s).`);
 }
 
 function initCsvControls() {
@@ -294,7 +294,7 @@ function initCsvControls() {
     try {
       await importTransactionsCSV(file);
     } catch (err) {
-      alert(`Import failed: ${err.message}`);
+      showToast(`Import failed: ${err.message}`, true);
     } finally {
       event.target.value = '';
     }

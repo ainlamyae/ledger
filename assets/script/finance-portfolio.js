@@ -475,7 +475,7 @@ async function deleteTrade(trade) {
         await appendValues(TRADES_RANGE(), [tradeRowValues(trade)], 'RAW');
         await refreshTrades();
       } catch (err) {
-        alert(`Failed to restore: ${err.message}`);
+        showToast(`Failed to restore: ${err.message}`, true);
       }
     });
   }, "Couldn't delete the trade");

@@ -40,7 +40,7 @@ textarea {
     --color-danger-hover: #d70015;
     --color-income: #34c759;
     --color-other: #7c3aed;
-    --color-bg: #f2f2f7;
+    --color-bg: #f4f4f4;
     --color-surface: #ffffff;
     --color-border: #c6c6c8;
     --color-text: #1f2937;
@@ -102,13 +102,18 @@ textarea {
     --glass-blur: blur(20px) saturate(180%);
     --glass-shadow: 0 8px 32px rgba(15, 23, 42, .12);
     --glass-text: var(--color-text);
-    /* The page's two colour washes, for the glass to blur. */
-    --bg-wash-1: rgba(0, 122, 255, .10);
-    --bg-wash-2: rgba(124, 58, 237, .08);
     /* The gap between paired fields (From/To); wider on a phone. */
     --field-pair-gap: var(--space-s);
     /* The copyright strip's height. */
     --phone-footer-height: 1.3rem;
+    /* The breadcrumb's gap from the top edge, at rest and while the page scrolls. */
+    --page-top: var(--space-xxl);
+}
+
+@media (max-width: 1179px) {
+    :root {
+        --page-top: calc(var(--space-l) + env(safe-area-inset-top, 0px));
+    }
 }
 
 /* iOS Safari zooms into any field under 16px on tap. */
@@ -138,8 +143,6 @@ textarea {
     --glass-border: rgba(255, 255, 255, .12);
     --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, .10);
     --glass-shadow: 0 8px 32px rgba(0, 0, 0, .45);
-    --bg-wash-1: rgba(10, 132, 255, .18);
-    --bg-wash-2: rgba(124, 58, 237, .14);
 }
 
 /* No blur support, or Reduce Transparency: solid glass. */
@@ -184,6 +187,8 @@ th.sortable:focus-visible {
 html {
     font-size: 15px;
     scroll-behavior: smooth;
+    /* Anything scrolled to stops under the fixed breadcrumb. */
+    scroll-padding-top: calc(var(--page-top) + 2.5rem);
     /* Stops iOS Safari enlarging text in wide blocks (Car Service's Basis). */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -204,15 +209,12 @@ b {
     font-weight: 600;
 }
 
-/* The wash on its own layer, never moved by motion.js. */
+/* The background on its own layer, never moved by motion.js. */
 #app-backdrop {
     position: fixed;
     inset: 0;
     z-index: -2;
-    background:
-        radial-gradient(60rem 40rem at 0% 0%, var(--bg-wash-1), transparent 70%),
-        radial-gradient(60rem 40rem at 100% 100%, var(--bg-wash-2), transparent 70%),
-        var(--color-bg);
+    background: var(--color-bg);
 }
 
 body {
@@ -257,12 +259,6 @@ header h1 {
     gap: var(--space-s);
     color: inherit;
     text-decoration: none;
-}
-
-.logo-icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    flex-shrink: 0;
 }
 
 /* The wide-screen sidebar's toggle (page-nav.js); shown from 1180px. */
@@ -681,8 +677,9 @@ header .btn:hover {
 
 .toast {
     position: fixed;
+    /* Every message shows here: centred, right under the breadcrumb. */
     left: 50%;
-    bottom: var(--space-xl);
+    top: calc(var(--page-top) + 2.5rem);
     transform: translateX(-50%);
     display: flex;
     align-items: center;
@@ -706,9 +703,11 @@ header .btn:hover {
     border-color: var(--color-danger);
 }
 
-/* Above the bottom tab/action bar, not over it. */
-.toast {
-    bottom: calc(var(--bottom-bar-bottom) + var(--bottom-bar-height) + var(--space-m) + env(safe-area-inset-bottom, 0px));
+/* Beside a sidebar, the middle of the cards rather than of the window. */
+@media (min-width: 821px) {
+    .toast {
+        left: calc(var(--content-left) + var(--content-width) / 2);
+    }
 }
 
 /* htmlTooltip (charts-base.js): Chart.js's default tooltip look, over the page. */
@@ -777,7 +776,7 @@ body {
     width: 100%;
     max-width: 1000px;
     margin: auto;
-    padding: var(--space-xxl);
+    padding: var(--page-top) var(--space-xxl) var(--space-xxl);
 }
 
 .cards {
@@ -2119,7 +2118,7 @@ html.home-hub .page-tiles {
 
     /* The page clears the bar and the strip under it. */
     .container {
-        padding: var(--space-l) var(--space-l) calc(var(--space-l) + var(--bottom-bar-height) + var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
+        padding: var(--page-top) var(--space-l) calc(var(--space-l) + var(--bottom-bar-height) + var(--bottom-bar-bottom) + env(safe-area-inset-bottom, 0px));
     }
 
     .btn {
@@ -2356,14 +2355,30 @@ html.section-pages[data-page="block"] .panel.page-active > .panel-header > .pane
     display: none;
 }
 
-/* One breadcrumb look for hub, page and form page. */
+/* One breadcrumb look for hub, page and form page. It stays at the top while the
+   page scrolls under it: over the content, under the sidebar (7) and the bars (9+). */
 .page-crumb {
+    position: sticky;
+    top: var(--page-top);
+    z-index: 6;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-xs);
     padding: var(--space-xs);
     font-size: var(--text-body);
     color: var(--color-text-muted);
+}
+
+/* The footer's strip upside down, screen wide: solid behind the breadcrumb, so what
+   scrolls under it never shows through its text, then see-through by the first card. */
+.page-crumb::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--page-top)) 0 calc(-1 * var(--space-s));
+    z-index: -1;
+    pointer-events: none;
+    /* A border image reaches past both sides without widening the page. */
+    border-image: linear-gradient(var(--color-bg), color-mix(in srgb, var(--color-bg) 96%, transparent) calc(100% - var(--space-l)), transparent) fill 0 / 0 / 0 100vw;
 }
 
 /* The home page's sits above the sections, with their gap. */
@@ -2384,6 +2399,17 @@ html.home-hub .page-crumb {
 
 .page-crumb a:hover {
     text-decoration: underline;
+}
+
+/* The app icon leading the crumb (crumbIcon). */
+.page-crumb .page-crumb-icon {
+    display: inline-flex;
+    align-self: center;
+}
+
+.page-crumb-icon img {
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 .page-crumb-current {
@@ -2549,7 +2575,7 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         backdrop-filter: var(--glass-blur);
         border-right: 1px solid var(--glass-border);
         box-shadow: var(--glass-highlight);
-        z-index: 5;
+        z-index: 7;
     }
 
     .side-nav-links {
@@ -2587,18 +2613,6 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         color: #fff;
     }
 
-    .side-nav-section {
-        margin: var(--space-l) 0 var(--space-xs);
-        font-weight: 600;
-        font-size: var(--text-small) !important;
-        color: var(--color-text) !important;
-    }
-
-    /* White on the blue bar, as a selected page link. */
-    .side-nav-section.active {
-        color: #fff !important;
-    }
-
     /* Glass dialogs on a wide screen only; a .form-page sits on the page. */
     .modal:not(.form-page) {
         background: rgba(15, 23, 42, .25);
@@ -2616,6 +2630,15 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         padding-left: var(--space-l) !important;
     }
 
+    /* A page under the one above it. */
+    .side-nav-child {
+        padding-left: calc(var(--space-l) + var(--depth) * 1.1rem) !important;
+    }
+
+    .side-nav-child:not(.active) {
+        color: var(--color-text-muted);
+    }
+
     /* No top bar: Ledger tops the sidebar, the avatar sits at its foot. */
     header {
         display: contents;
@@ -2625,7 +2648,7 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         position: fixed;
         top: 0;
         left: 0;
-        z-index: 6;
+        z-index: 8;
         width: 13rem;
         box-sizing: border-box;
         padding: var(--space-l);
@@ -2654,47 +2677,17 @@ html.section-pages .panel.page-active .panel-toggle-icon {
         color: var(--color-text);
     }
 
-    .side-nav-toggle-logo {
-        display: none;
-        width: 1.25rem;
-        height: 1.25rem;
-    }
-
-    /* Closed: the toggle shows the logo until hovered. */
+    /* Closed: gone with its heading; the breadcrumb's icon opens it. */
     html[data-side-nav="closed"] .side-nav {
         transform: translateX(-100%);
         visibility: hidden;
     }
 
     html[data-side-nav="closed"] header h1 {
-        width: auto;
-        padding: var(--space-m);
-    }
-
-    html[data-side-nav="closed"] .logo-link {
         display: none;
     }
 
-    html[data-side-nav="closed"] .side-nav-toggle {
-        margin-left: 0;
-    }
-
-    html[data-side-nav="closed"] .side-nav-toggle-logo {
-        display: block;
-    }
-
-    html[data-side-nav="closed"] .side-nav-toggle-icon,
-    html[data-side-nav="closed"] .side-nav-toggle:hover .side-nav-toggle-logo,
-    html[data-side-nav="closed"] .side-nav-toggle:focus-visible .side-nav-toggle-logo {
-        display: none;
-    }
-
-    html[data-side-nav="closed"] .side-nav-toggle:hover .side-nav-toggle-icon,
-    html[data-side-nav="closed"] .side-nav-toggle:focus-visible .side-nav-toggle-icon {
-        display: block;
-    }
-
-    /* The page clears the tab bar. */
+    /* The page clears the bottom bar. */
     .container {
         padding-bottom: calc(var(--space-xxl) + var(--bottom-bar-height));
     }
@@ -2719,7 +2712,7 @@ html.section-pages[data-form-page] .modal.form-page {
     gap: var(--space-s);
     box-sizing: border-box;
     width: min(calc(1000px - 2 * var(--form-page-gutter)), calc(100% - 2 * var(--form-page-gutter)));
-    margin: var(--form-page-gutter) auto;
+    margin: var(--page-top) auto var(--form-page-gutter);
     padding: 0;
     background: none;
     /* .modal centers its card as an overlay; a page lines up from the left. */
@@ -2956,7 +2949,7 @@ html[data-action-bar] .app-form .modal-actions.action-bar {
         background: none !important;
     }
 
-    /* The whole page flows onto paper, without the washes. */
+    /* The whole page flows onto paper. */
     html,
     body {
         min-height: 0 !important;
@@ -2965,7 +2958,16 @@ html[data-action-bar] .app-form .modal-actions.action-bar {
         background: #fff !important;
     }
 
-    /* No room kept for the hidden tab bar. */
+    /* Once, where it stands, not over every sheet. */
+    .page-crumb {
+        position: static !important;
+    }
+
+    .page-crumb::before {
+        display: none;
+    }
+
+    /* No room kept for the hidden bottom bar. */
     .container {
         padding: var(--space-l) !important;
     }
@@ -3075,5 +3077,38 @@ html.print-cheatsheet .leetcode-cheatsheet :is(th, td, code) {
     #setting-ai {
         grid-template-columns: max-content minmax(0, 1fr) max-content;
         column-gap: var(--space-xs);
+    }
+}
+
+/* The key glows and grows until sign-in, which hides it (setUIState, gate.js).
+   Under reduced motion too: it is small, and the only way in. */
+#signin-btn {
+    background: var(--color-surface);
+    border-color: #ffb800;
+    box-shadow: 0 0 14px 5px rgba(255, 184, 0, .65);
+    animation: key-glow 1.1s ease-in-out infinite;
+}
+
+/* The key glows for as long as you are signed out, so only its size
+   moves: a changing shadow is painted anew every frame. */
+@keyframes key-glow {
+    0%, 100% {
+        transform: scale(.85);
+    }
+
+    50% {
+        transform: scale(1.5);
+    }
+}
+
+@keyframes signin-glow {
+    0%, 100% {
+        transform: scale(.85);
+        box-shadow: 0 0 6px 1px rgba(255, 184, 0, .55);
+    }
+
+    50% {
+        transform: scale(1.5);
+        box-shadow: 0 0 22px 8px rgba(255, 184, 0, .75);
     }
 }

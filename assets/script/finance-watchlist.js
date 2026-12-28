@@ -477,7 +477,7 @@ async function deleteWatchlistEntry(entry) {
         await refreshWatchlist();
         checkWatchlistAlerts();
       } catch (err) {
-        alert(`Failed to restore: ${err.message}`);
+        showToast(`Failed to restore: ${err.message}`, true);
       }
     });
   }, "Couldn't remove the stock");

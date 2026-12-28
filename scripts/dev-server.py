@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Local dev server that mimics GitHub Pages' 404.html fallback, so client-side
-router deep links (e.g. /finance/watchlist/aapl/) work like they do in prod."""
+router deep links (e.g. /market/watchlist/aapl/) work like they do in prod."""
 import http.server
 import os
 

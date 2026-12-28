@@ -508,7 +508,7 @@ async function loadDashboard(forceRefresh = false) {
     const section = window.ledgerSectionPage?.section ?? null;
     const home = section === null;
     const shows = (id) => loadBlocks && (home || section === id);
-    const needsReport = home || section === 'finance';
+    const needsReport = home || section === 'finance' || section === 'market';
     const done = Promise.resolve();
 
     const reportPromise = needsReport ? loadReport().then((report) => {
@@ -527,19 +527,19 @@ async function loadDashboard(forceRefresh = false) {
       ...((shows('finance') || shows('track') || home) ? [initTransactions(forceRefresh)] : []),
       // Work Time and LeetCode (solves-owed) for their tile badges.
       ...(home && !shows('track') ? [initWorkTime(forceRefresh), initLeetcode()] : []),
-      // Accounts for the Account tile's Pay badge.
-      ...(home && !shows('finance') ? [initAccountManager(forceRefresh)] : []),
-      // Watchlist alerts badge the Watch List and Market tiles; the price check
+      // Accounts for the Account tile's Pay badge, and for Portfolio and Insight.
+      ...(home || shows('market') ? [initAccountManager(forceRefresh)] : []),
+      // Watchlist alerts badge the Watch List and Stock tiles; the price check
       // runs in the background once the keys (settings) are in.
-      ...((shows('finance') || home) ? [initWatchlist(forceRefresh).then(() => {
+      ...((shows('market') || home) ? [initWatchlist(forceRefresh).then(() => {
         settingsPromise.then(() => checkWatchlistAlerts()).catch(() => {});
         return initStockAnalysisLog();
       })] : []),
       ...(shows('finance') ? [
         initAccountManager(forceRefresh),
         initBreakdown(forceRefresh),
-        initTrades(forceRefresh),
       ] : []),
+      ...(shows('market') ? [initTrades(forceRefresh)] : []),
       ...(shows('track') ? [
         initWorkTime(forceRefresh),
         settingsPromise.then(() => initTravel(forceRefresh)),

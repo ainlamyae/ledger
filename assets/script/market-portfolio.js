@@ -1,5 +1,5 @@
 // Portfolio: the Trade tab (buys, sells, splits per Account), holdings at average
-// cost (finance-portfolio-math.js) and gain/loss in CAD. Prices load when the page opens.
+// cost (market-portfolio-math.js) and gain/loss in CAD. Prices load when the page opens.
 
 const TRADE_HEADERS = ['Date', 'Account', 'Symbol', 'Action', 'Quantity', 'Price', 'Fees', 'Currency', 'Notes', 'FX to CAD'];
 const tradeSheetRange = (cells) => sheetRange(CONFIG.SHEETS.TRADES, cells);

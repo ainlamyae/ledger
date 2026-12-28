@@ -41,31 +41,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/insight/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/insight/snapshot/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/market/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/portfolio/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/portfolio/log/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
     <loc>https://ainlamyae.github.io/ledger/finance/recurring/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -86,12 +61,42 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/watchlist/</loc>
+    <loc>https://ainlamyae.github.io/ledger/market/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/market/insight/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/watchlist/add/</loc>
+    <loc>https://ainlamyae.github.io/ledger/market/insight/snapshot/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/market/portfolio/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/market/portfolio/log/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/market/stock/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/market/watchlist/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/market/watchlist/add/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>

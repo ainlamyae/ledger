@@ -19,7 +19,7 @@ function initFinancialInsight() {
 
   document.getElementById('financial-insight-load-btn').addEventListener('click', refreshFinancialInsightPreview);
   document.getElementById(FINANCIAL_INSIGHT_PAGE.generateBtnId).addEventListener('click', runFinancialInsightGeneration);
-  // Back to /finance/insight/: the tile again.
+  // Back to /market/insight/: the tile again.
   registerViewReset(document.getElementById(FINANCIAL_INSIGHT_PAGE.panelId), () => {
     financialInsightLoaded = null;
     resetInsightPage(FINANCIAL_INSIGHT_PAGE);

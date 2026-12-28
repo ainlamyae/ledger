@@ -46,15 +46,16 @@ function onPageLinkClick(event, sectionId, panel) {
 
 // A hub's tile order, by page route; unlisted tiles go last.
 const TILE_ORDER = {
-  finance: ['chart', 'watchlist', 'insight', 'transaction', 'recurring', 'account', 'portfolio'],
+  finance: ['chart', 'transaction', 'recurring', 'account'],
+  market: ['watchlist', 'portfolio', 'insight'],
 };
 
 // Tile colour (.page-tile[data-kind]); unlisted stay gray.
 const TILE_KINDS = {
   'finance/chart': 'chart',
-  'finance/watchlist': 'chart',
-  'finance/market': 'ai',
-  'finance/insight': 'ai',
+  'market/watchlist': 'chart',
+  'market/stock': 'ai',
+  'market/insight': 'ai',
 };
 
 // Pages with no tile or sidebar link; their addresses still open.

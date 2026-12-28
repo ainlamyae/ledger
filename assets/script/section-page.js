@@ -1,4 +1,4 @@
-// Turns /finance/, /track/ and /setting/ into pages of their own: each
+// Turns /finance/, /market/, /track/ and /setting/ into pages of their own: each
 // stub loads this file, which fetches index.html (the only copy of the markup),
 // rebuilds it here and hides every wrapper but the one the address names. The
 // section is matched against index.html's <nav> hrefs, the one list of sections.
@@ -13,6 +13,14 @@
     .slice(new URL(base.href).pathname.length)
     .split('/')
     .filter(Boolean);
+
+  // Pages that left Finance for Market: an old link goes to the new address.
+  const MOVED = { watchlist: 'watchlist', portfolio: 'portfolio', insight: 'insight', market: 'stock' };
+  if (SLUG === 'finance' && Object.hasOwn(MOVED, ROUTE[0])) {
+    const path = ['market', MOVED[ROUTE[0]], ...ROUTE.slice(1)].join('/');
+    location.replace(new URL(`${path}/${location.search}${location.hash}`, base.href));
+    return;
+  }
 
   // Start-up steps, registered instead of window.load (long past by the time the
   // scripts arrive). Boot steps run once every script, async Google ones included,

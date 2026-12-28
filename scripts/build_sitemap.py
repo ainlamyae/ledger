@@ -1,14 +1,14 @@
 """Writes sitemap.xml: the home page plus every block, button and view address.
 
 Those are the folders holding an index.html stub (finance/transaction/log/, …). A
-row's Edit address (finance/watchlist/<symbol>/) is left out: it would publish the
+row's Edit address (market/watchlist/<symbol>/) is left out: it would publish the
 sheet's own data. Run after adding or removing a stub: python scripts/build_sitemap.py
 """
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://ainlamyae.github.io/ledger/'
-SECTIONS = ('finance', 'track', 'setting')
+SECTIONS = ('finance', 'market', 'track', 'setting')
 
 
 def addresses():

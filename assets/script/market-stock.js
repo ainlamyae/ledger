@@ -1,4 +1,4 @@
-// Market page: one stock's rule-based signals (finance-market-math.js), its chart with the lines
+// Market page: one stock's rule-based signals (market-math.js), its chart with the lines
 // those rules use, Finnhub headlines, and an AI read of all three. Each read is
 // appended to the Analysis tab, so past verdicts stay as a track record.
 
@@ -85,8 +85,8 @@ function updateAnalysisAgeBadge() {
   const stale = oldest && oldest.days > ANALYSIS_STALE_DAYS ? `${oldest.symbol} last analyzed ${oldest.days} days ago (${shortYearDate(oldest.date)})` : null;
   // A met alert outranks the age badge, which moves into the hover.
   const alert = watchlistAlertBadge();
-  if (alert) setPageBadge('finance', 'market', { text: alert.text, title: stale ? `${alert.title}\n${stale}` : alert.title });
-  else setPageBadge('finance', 'market', stale ? { text: `${oldest.days}d`, title: stale } : null);
+  if (alert) setPageBadge('market', 'stock', { text: alert.text, title: stale ? `${alert.title}\n${stale}` : alert.title });
+  else setPageBadge('market', 'stock', stale ? { text: `${oldest.days}d`, title: stale } : null);
 }
 
 function initStockAnalysis() {
@@ -110,7 +110,7 @@ function initStockAnalysis() {
     const entry = allWatchlist.find((w) => w.symbol === analysisSymbol);
     if (entry) openWatchlistForm(entry);
   });
-  registerPageShow('market', () => {
+  registerPageShow('stock', () => {
     const saved = analysisSymbol || readMarketPref('ledger_market_symbol', null);
     analysisSymbol = allWatchlist.some((w) => w.symbol === saved) ? saved : allWatchlist[0]?.symbol || null;
     if (analysisSymbol) loadStockAnalysis();

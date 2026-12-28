@@ -109,7 +109,7 @@ function renderWatchlist() {
       actions.append(makeRowActionButton({ emoji: '✅', title: 'Dismiss until the rule clears and is met again', onClick: () => dismissWatchlistAlerts(w) }));
     }
     actions.append(
-      makeRowActionButton({ emoji: '🔬', title: 'Open on Market', onClick: () => selectMarketSymbol(w.symbol) }),
+      makeRowActionButton({ emoji: '🔬', title: 'Open on Stock', onClick: () => selectMarketSymbol(w.symbol) }),
       makeRowActionButton({ emoji: '✏️', title: 'Edit', onClick: () => editWatchlist(w) }),
       makeRowActionButton({ emoji: '🗑️', title: 'Delete', onClick: () => deleteWatchlistEntry(w) }),
     );
@@ -118,11 +118,11 @@ function renderWatchlist() {
   });
 }
 
-// 🔬: open Market on that stock.
+// 🔬: open Stock on that stock.
 function selectMarketSymbol(symbol) {
   analysisSymbol = symbol;
   writeMarketPref('ledger_market_symbol', symbol);
-  const panel = routedPanel('market');
+  const panel = routedPanel('stock');
   if (window.ledgerSectionPage && panel) navigateSectionPage(panel);
   else if (panel) location.href = routeUrl(panel);
 }
@@ -316,7 +316,7 @@ function watchlistAlertBadge() {
 }
 
 function updateWatchlistAlertBadges() {
-  setPageBadge('finance', 'watchlist', watchlistAlertBadge());
+  setPageBadge('market', 'watchlist', watchlistAlertBadge());
   updateAnalysisAgeBadge();
 }
 
@@ -333,7 +333,7 @@ async function saveWatchlistAlerts(w, alerts) {
 // The form's hint: the stock's current levels, from saved prices.
 async function showWatchlistAlertLevels(symbol) {
   const hint = watchlistField('alert-levels');
-  const base = "Alerts: a red badge on Watch List and Market when a rule is met on a day's close.";
+  const base = "Alerts: a red badge on Watch List and Stock when a rule is met on a day's close.";
   hint.textContent = base;
   if (!symbol) return;
   try {

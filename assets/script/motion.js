@@ -60,7 +60,7 @@
 
   // Same-rank sections, left to right: the nav's order, Settings (account menu) last.
   // Listed here because a section page has no nav yet when it's revealed.
-  const SECTION_ORDER = ['finance', 'track', 'setting'];
+  const SECTION_ORDER = ['finance', 'market', 'track', 'setting'];
 
   // ── 2. Stylesheet ─────────────────────────────────────────────────────────
 

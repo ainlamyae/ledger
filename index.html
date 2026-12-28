@@ -72,6 +72,9 @@
         <a href="finance/" data-section="finance">
             <span class="nav-label">Finance</span>
         </a>
+        <a href="market/" data-section="market">
+            <span class="nav-label">Market</span>
+        </a>
         <a href="track/" data-section="track">
             <span class="nav-label">Track</span>
         </a>
@@ -434,7 +437,12 @@
             </div>
         </div>
 
-        <!-- Buy/sell log at average cost (finance-portfolio.js). -->
+    </section>
+
+    <section id="market" class="panel-group">
+        <h2 class="panel-group-title"><a href="market/">Market</a></h2>
+
+        <!-- Buy/sell log at average cost (market-portfolio.js). -->
         <div class="panel" id="portfolio-panel" data-route="portfolio">
             <div class="panel-header">
                 <h2>Portfolio</h2>
@@ -535,7 +543,7 @@
             <p class="hint">Average cost (ACB) per account and symbol, fees included; CAD figures use each trade's own FX rate. The superficial-loss rule isn't applied.</p>
         </div>
 
-        <!-- Watchlist moves; prices load on open (finance-watchlist.js). -->
+        <!-- Watchlist moves; prices load on open (market-watchlist.js). -->
         <div class="panel" id="watchlist-panel" data-route="watchlist">
             <div class="panel-header">
                 <h2>Watch List</h2>
@@ -566,10 +574,10 @@
             </div>
         </div>
 
-        <!-- One stock: chart, signals, news, AI read (finance-market.js). -->
-        <div class="panel" id="stock-analysis-panel" data-route="market" data-tile-host="financial-insight-mode-actions">
+        <!-- One stock: chart, signals, news, AI read (market-stock.js). -->
+        <div class="panel" id="stock-analysis-panel" data-route="stock" data-tile-host="financial-insight-mode-actions">
             <div class="panel-header">
-                <h2>Market</h2>
+                <h2>Stock</h2>
                 <button id="market-alert-btn" class="btn btn-icon panel-header-btn" title="Set alerts for this stock" aria-label="Alerts">🔔</button>
             </div>
 
@@ -1353,7 +1361,7 @@
             </label>
 
             <!-- Alerts checked at each close (checkAlerts); JSON in column F. -->
-            <p class="hint" id="watchlist-alert-levels">Alerts: a red badge on Watch List and Market when a rule is met on a day's close.</p>
+            <p class="hint" id="watchlist-alert-levels">Alerts: a red badge on Watch List and Stock when a rule is met on a day's close.</p>
             <div class="form-row">
                 <label>Alert: close below
                     <input type="number" id="watchlist-alert-below" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 20.16">
@@ -1770,10 +1778,10 @@
 <script src="assets/script/ai.js"></script>
 <script src="assets/script/charts-base.js"></script>
 <script src="assets/script/finance-chart.js"></script>
-<script src="assets/script/finance-market-data.js"></script>
-<script src="assets/script/finance-market-math.js"></script>
-<script src="assets/script/finance-portfolio-math.js"></script>
-<script src="assets/script/finance-market-chart.js"></script>
+<script src="assets/script/market-data.js"></script>
+<script src="assets/script/market-math.js"></script>
+<script src="assets/script/market-portfolio-math.js"></script>
+<script src="assets/script/market-chart.js"></script>
 <script src="assets/script/track-work-time-chart.js"></script>
 <script src="assets/script/track-travel-chart.js"></script>
 <script src="assets/script/finance-transaction.js"></script>
@@ -1781,9 +1789,9 @@
 <script src="assets/script/finance-account.js"></script>
 <script src="assets/script/finance-recurring.js"></script>
 <script src="assets/script/finance-breakdown.js"></script>
-<script src="assets/script/finance-watchlist.js"></script>
-<script src="assets/script/finance-portfolio.js"></script>
-<script src="assets/script/finance-market.js"></script>
+<script src="assets/script/market-watchlist.js"></script>
+<script src="assets/script/market-portfolio.js"></script>
+<script src="assets/script/market-stock.js"></script>
 <script src="assets/script/track-work-time.js"></script>
 <script src="assets/script/csv.js"></script>
 <script src="assets/script/track-contact.js"></script>
@@ -1793,7 +1801,7 @@
 <script src="assets/script/track-leetcode-roadmap.js"></script>
 <script src="assets/script/track-leetcode-cheatsheet.js"></script>
 <script src="assets/script/track-leetcode.js"></script>
-<script src="assets/script/finance-insight.js"></script>
+<script src="assets/script/market-insight.js"></script>
 <script src="assets/script/gate.js"></script>
 <script src="assets/script/version.js"></script>
 <script src="assets/script/app.js"></script>

@@ -251,7 +251,7 @@ async function checkWatchlistAlerts() {
     }
   }
   if (token !== alertCheckToken) return;
-  await clearStaleDismissals(alerted);
+  if (!usingOfflineCopy()) await clearStaleDismissals(alerted);
   renderInBlock('watchlist', 'list', renderWatchlist);
   updateWatchlistAlertBadges();
 }

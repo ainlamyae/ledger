@@ -309,6 +309,21 @@ function waitForGoogleIdentity() {
   return new Promise((resolve) => script.addEventListener('load', resolve, { once: true }));
 }
 
+// Whether it came. A section page waited for every script before this; home hasn't.
+const GOOGLE_IDENTITY_WAIT_MS = 6000;
+
+function googleIdentityLoads() {
+  const loaded = () => Boolean(window.google?.accounts?.oauth2);
+  if (loaded() || window.ledgerSectionPage) return Promise.resolve(loaded());
+  const script = document.querySelector('script[src^="https://accounts.google.com/gsi/client"]');
+  return new Promise((resolve) => {
+    const done = () => resolve(loaded());
+    script.addEventListener('load', done, { once: true });
+    script.addEventListener('error', done, { once: true });
+    setTimeout(done, GOOGLE_IDENTITY_WAIT_MS);
+  });
+}
+
 // Ends the outstanding request; returns whether it was the quiet mobile retry.
 function finishTokenRequest() {
   const wasSilent = pendingSilent;
@@ -336,6 +351,13 @@ async function initAuth(onAuthChange) {
   // the page isn't loaded only to leave a moment later.
   const remaining = stored ? stored.expiresAt - Date.now() : 0;
   if (remaining <= RENEW_AHEAD_MS && renewSilently()) return;
+
+  // Works offline: no internet, or Google's script didn't come.
+  if (offlineModeOn() && (navigator.onLine === false || !await googleIdentityLoads())) {
+    startedOffline = true;
+    authChangeHandler(null);
+    return;
+  }
 
   await waitForGoogleIdentity();
 
@@ -399,8 +421,9 @@ function signIn() {
 }
 
 function signOut() {
+  if (!confirmLosingOfflineTransactions()) return;
   clearTimeout(expiryTimer);
-  if (accessToken) {
+  if (accessToken && window.google?.accounts?.oauth2) {
     google.accounts.oauth2.revoke(accessToken, () => {});
   }
   accessToken = null;
@@ -412,6 +435,8 @@ function signOut() {
   removeStoredKey(localStorage, SILENT_RENEW_BLOCK_KEY);
   removeStoredKey(sessionStorage, REDIRECT_PENDING_KEY);
   removeStoredKey(sessionStorage, SILENT_RENEW_LAST_KEY);
+  // Nothing of this user's sheet stays on the device.
+  turnOfflineModeOff().catch((err) => console.warn('Removing the offline copy failed:', err));
   clearActiveSpreadsheetId();
   clearMarketCache();
   authChangeHandler(null);

@@ -123,7 +123,7 @@ function routeRecordEdit(blockSlug, ...steps) {
 // Behind sign-in, as a click on the row's own Edit would be (setupAuthGatedActions).
 async function openRecordRoute(panel, slug, sub = null) {
   const opens = recordRoutes.get(panel.dataset.route);
-  if (!opens || !(await ensureAccessToken())) return;
+  if (!opens || !(offlineNow() || await ensureAccessToken())) return;
   const steps = recordSteps(slug, slug, sub);
   pendingFormRoute = { panel, steps };
   // The modal observer runs later, so the step can still be filled in: `open` gives

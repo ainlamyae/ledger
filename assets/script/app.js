@@ -293,6 +293,10 @@ function setupAccountMenu() {
   onMenuItem('signout-btn', () => {});
   onMenuItem('refresh-btn', () => loadDashboard(true));
   onMenuItem('clear-cache-btn', clearCacheAndReload);
+  onMenuItem('offline-send-btn', () => {
+    if (offlineNow() || usingOfflineCopy()) showToast('Will be sent when you are online.');
+    else sendOfflineTransactions();
+  });
   onMenuItem('open-sheet-btn', () => {
     window.open(`https://docs.google.com/spreadsheets/d/${getActiveSpreadsheetId()}/edit`, '_blank');
   });
@@ -477,7 +481,9 @@ function showDashboardError(message) {
 }
 
 function setLastUpdated() {
-  document.getElementById('last-updated').textContent = `Updated ${new Date().toLocaleTimeString('en-GB', { hour12: false })}`;
+  document.getElementById('last-updated').textContent = usingOfflineCopy()
+    ? `Offline copy of ${localTimestamp(new Date(copyTakenAt))}`
+    : `Updated ${new Date().toLocaleTimeString('en-GB', { hour12: false })}`;
 }
 
 async function loadDashboard(forceRefresh = false) {
@@ -571,6 +577,7 @@ async function loadDashboard(forceRefresh = false) {
     console.error('Failed to load dashboard:', err);
     showDashboardError(err.message);
   }
+  await afterOfflineLoad();
   routerDataLoaded();
 }
 
@@ -751,6 +758,8 @@ const AUTH_GATED_SELECTOR = [
 // re-dispatches it; matching on class covers rows rendered later.
 function setupAuthGatedActions() {
   document.addEventListener('click', (event) => {
+    // Works offline: forms open on the device's copy.
+    if (offlineNow()) return;
     const btn = event.target.closest(AUTH_GATED_SELECTOR);
     if (!btn || btn.dataset.noAuth === '1') return;
     // authChecked marks the re-dispatched click; authPending swallows the impatient
@@ -805,6 +814,7 @@ function bootDashboard() {
   setupThemeToggle();
   setupVisibilitySwitches();
   setupNotificationsButton();
+  initOffline();
   setupKeyboardShortcuts();
   applyChartTheme();
 

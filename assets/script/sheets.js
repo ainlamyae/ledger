@@ -29,6 +29,9 @@ async function sheetsRequest(path, options = {}, retrying = false, quotaAttempt 
       'Content-Type': 'application/json',
       ...options.headers,
     },
+  }).catch(() => {
+    // fetch only rejects when no answer came; offline.js goes by `unreachable`.
+    throw Object.assign(new Error("Couldn't reach Google Sheets. Check your connection."), { unreachable: true });
   });
 
   // A token that died while a form sat open past the hour: renew once and
@@ -55,8 +58,10 @@ async function sheetsRequest(path, options = {}, retrying = false, quotaAttempt 
   return res.json();
 }
 
-// A write whose payload goes as the JSON body.
-function sheetsWrite(path, method, payload) {
+// A write whose payload goes as the JSON body. None is made from the offline copy, whose
+// rows may have moved in the sheet; a new transaction waits in offline.js instead.
+async function sheetsWrite(path, method, payload) {
+  if (offlineNow() || usingOfflineCopy()) throw new Error('This change needs a connection.');
   return sheetsRequest(path, { method, body: JSON.stringify(payload) });
 }
 
@@ -104,7 +109,7 @@ function getSpreadsheetMetadata() {
   const spreadsheetId = getActiveSpreadsheetId();
   if (!metadataPromise || metadataSpreadsheetId !== spreadsheetId) {
     metadataSpreadsheetId = spreadsheetId;
-    metadataPromise = sheetsRequest('?fields=sheets.properties');
+    metadataPromise = liveOrCopied(TAB_LIST, () => sheetsRequest('?fields=sheets.properties'));
     // A failed fetch isn't kept: the next caller tries again.
     metadataPromise.catch(() => {
       if (metadataSpreadsheetId === spreadsheetId) metadataPromise = null;
@@ -124,9 +129,15 @@ function getValuesNow(range, params = {}) {
   return sheetsRequest(`${valuesPath(range)}${suffix}`);
 }
 
+// The app's read of a range. With Works offline on, each is kept on the device, and that
+// copy answers when Google can't be reached (offline.js).
+function getValues(range, params = {}) {
+  return liveOrCopied(range, () => getLiveValues(range, params));
+}
+
 // Same result as a single values.get ({ range, values }), but batched with the
 // other reads made at the same moment (see above).
-function getValues(range, params = {}) {
+function getLiveValues(range, params = {}) {
   const key = JSON.stringify(params);
   return new Promise((resolve, reject) => {
     if (!pendingReads.has(key)) {

@@ -32,9 +32,11 @@ async function initSettingsPanel(forceRefresh = false) {
     tbody.appendChild(renderEmptyRow(SETTING_COLUMN_COUNT, missingSettingsTabMessage('use this panel')));
   } else {
     await refreshSettingsList(forceRefresh);
-    await removeRetiredSettings();
-    await writeMissingInsightJson();
-    await fillBlankSettingNotes();
+    if (!usingOfflineCopy()) {
+      await removeRetiredSettings();
+      await writeMissingInsightJson();
+      await fillBlankSettingNotes();
+    }
   }
 
   if (!settingPanelListenersAttached) {

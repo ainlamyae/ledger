@@ -60,17 +60,18 @@ function evaluateArithmetic(input) {
 
 // The account menu's Clear cache: drops Cache Storage, service workers, legacy keys
 // and the HTTP cache's copy of every own script/stylesheet, then reloads, so old
-// scripts can't outlive an update. Sign-in and preferences are kept.
+// scripts can't outlive an update. Sign-in, preferences and unsent transactions are kept.
 async function clearCacheAndReload() {
+  if (offlineModeOn() && !await siteReachable()) {
+    showToast('Clear cache needs a connection.', true);
+    return;
+  }
   try {
     if ('caches' in window) {
-      const keys = await caches.keys();
+      const keys = (await caches.keys()).filter((key) => key.startsWith('ledger'));
       await Promise.all(keys.map((key) => caches.delete(key)));
     }
-    if ('serviceWorker' in navigator) {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(registrations.map((reg) => reg.unregister()));
-    }
+    await removeOwnServiceWorker();
     clearLegacyCacheKeys();
     await clearMarketCache();
 

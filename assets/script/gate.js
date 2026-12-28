@@ -22,6 +22,13 @@ function handleAuthChange(token, error) {
   if (!token) {
     // A failed sign-in leaves the 🔑 icon to try again; no banner.
     if (error && !error.silent) console.warn('Sign-in failed:', error.type || error.error || 'unknown error', error.message || '');
+    // Works offline: the device's copy of the sheet needs no sign-in.
+    if (offlineNow() && getActiveSpreadsheetId()) {
+      setUIState('dashboard');
+      showAccountInitial(localStorage.getItem(ACCOUNT_HINT_STORAGE_KEY));
+      if (!dashboardDataLoaded) loadDashboard();
+      return;
+    }
     setUIState('signedOut');
     return;
   }
@@ -34,6 +41,13 @@ function handleAuthChange(token, error) {
   } else {
     setUIState('needsFile');
   }
+}
+
+function showAccountInitial(name) {
+  const fallback = document.getElementById('account-avatar-fallback');
+  document.getElementById('account-avatar-img').hidden = true;
+  fallback.hidden = false;
+  fallback.textContent = (name || '?').trim().charAt(0).toUpperCase();
 }
 
 // The account's picture (or its initial) and name/email in the header dropdown.
@@ -49,9 +63,7 @@ async function populateAccountMenu() {
     img.hidden = false;
     fallback.hidden = true;
   } else {
-    img.hidden = true;
-    fallback.hidden = false;
-    fallback.textContent = (info.name || info.email || '?').trim().charAt(0).toUpperCase();
+    showAccountInitial(info.name || info.email);
   }
 
   document.getElementById('account-menu-name').textContent = info.name || '';

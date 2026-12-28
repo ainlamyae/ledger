@@ -164,7 +164,7 @@ async function refreshTransactions(forceRefresh = false, read = null) {
   const resp = read ?? await getValues(TRANSACTIONS_RANGE, VALUE_PARAMS);
   const values = resp.values || [];
 
-  allTransactions = values.map((row, i) => ({
+  const inSheet = values.map((row, i) => ({
     row: i + 2,
     date: cellText(row[0]),
     account: cellText(row[1]),
@@ -173,6 +173,8 @@ async function refreshTransactions(forceRefresh = false, read = null) {
     description: cellText(row[4]),
     amount: Number(row[5]) || 0,
   }));
+  // Those waiting to be sent (offline.js) come last, as new rows do.
+  allTransactions = [...inSheet, ...offlineTransactions()];
   transactionsDataLoaded = true;
   // Overdue payments need the transactions to see whether one was paid.
   if (accountsDataLoaded) {
@@ -309,6 +311,7 @@ function renderTransactions() {
     // A line where the receipt (date, account or payee) changes.
     const prev = pageItems[i - 1];
     if (prev && !sameReceipt(prev, t)) tr.classList.add('tx-receipt-start');
+    if (t.row < 0) tr.title = 'On this device, not in your sheet yet';
     receiptTotal += t.amount;
     receiptLines += 1;
 
@@ -465,8 +468,8 @@ function openTransactionForm(transaction, duplicate = false) {
   syncTxAccountBalance();
   document.getElementById('tx-category').value = transaction ? transaction.category : '';
 
-  updateBalanceWanted = true;
-  document.getElementById('tx-update-balance').checked = true;
+  updateBalanceWanted = editingRow < 0 ? transaction.updateBalance : true;
+  document.getElementById('tx-update-balance').checked = updateBalanceWanted;
   // Not awaited: the box corrects itself once the account is checked.
   syncUpdateBalanceBox();
 
@@ -536,6 +539,18 @@ function transactionBalanceChanges(original, account, amount) {
   return changes;
 }
 
+// Keeps it (offline.js) and shows it in the list and the form, as a save to the sheet would.
+function saveTransactionOffline(transaction, waitingRow) {
+  const savedRow = keepTransactionOffline(transaction, waitingRow);
+  allTransactions = [...allTransactions.filter((t) => t.row > 0), ...offlineTransactions()];
+  autocompleteStale = true;
+  renderInBlock('transaction', 'list', renderTransactions);
+  const saved = allTransactions.find((t) => t.row === savedRow);
+  openTransactionForm(saved);
+  stayOnSavedForm('tx-modal', editTransaction.step(saved));
+  showToast(offlineNow() || usingOfflineCopy() ? "Saved on this device until you're online." : 'Saved on this device.');
+}
+
 async function submitTransactionForm(event) {
   event.preventDefault();
 
@@ -553,23 +568,40 @@ async function submitTransactionForm(event) {
   const updateBalance = balanceBox.checked && !balanceBox.disabled;
   const category = document.getElementById('tx-category').value;
 
-  const row = transactionRowValues({
+  const transaction = {
     date: document.getElementById('tx-date').value,
     account,
     payee: document.getElementById('tx-payee').value,
     category,
     description: document.getElementById('tx-description').value,
     amount,
-  });
+  };
+  const row = transactionRowValues(transaction);
 
   try {
+    // A new one saves on this device without a connection; one waiting there changes there.
+    if (editingRow < 0 || (!editingRow && (offlineNow() || usingOfflineCopy()))) {
+      saveTransactionOffline({ ...transaction, updateBalance, sameBefore: undefined }, editingRow);
+      return;
+    }
+
     let savedRow = editingRow;
     if (editingRow) {
       // An unchanged Amount isn't rewritten, so a formula there survives.
       if (keepAmount) await updateValues(transactionRowRange(editingRow, 'E'), [row.slice(0, 5)]);
       else await updateValues(transactionRowRange(editingRow), [row]);
     } else {
-      savedRow = appendedRow(await appendValues(TRANSACTIONS_RANGE, [row]));
+      const sameBefore = countInSheet(transaction);
+      try {
+        savedRow = appendedRow(await appendValues(TRANSACTIONS_RANGE, [row]));
+      } catch (err) {
+        if (!err.unreachable || !offlineModeOn()) throw err;
+        // It may have arrived though its answer was lost: sending looks for it first.
+        saveTransactionOffline({ ...transaction, updateBalance, sameBefore }, null);
+        resumeWanted = true;
+        watchForConnection();
+        return;
+      }
     }
 
     // The row is saved, so a balance problem is reported on its own, not as a failed save.
@@ -656,6 +688,10 @@ async function submitBulkEditForm(event) {
   }
 
   const selected = selectedTransactions();
+  if (selected.some((t) => t.row < 0)) {
+    showFieldError('tx-bulk-edit-form-error', "Untick the ones not in your sheet yet: they're edited one at a time.");
+    return;
+  }
   const snapshots = selected.map((t) => ({ ...t }));
   const fields = Object.keys(patch);
 
@@ -681,10 +717,28 @@ async function restoreBulkEdit(snapshots, fields) {
   }
 }
 
+// Ones that never reached the sheet: only this device forgets them.
+function deleteOfflineTransactions(txs) {
+  const show = () => {
+    allTransactions = [...allTransactions.filter((t) => t.row > 0), ...offlineTransactions()];
+    renderInBlock('transaction', 'list', renderTransactions);
+  };
+  dropOfflineTransactions(txs.map((t) => t.row));
+  show();
+  showUndoToast(`${transactionCountText(txs.length)} deleted.`, () => {
+    txs.forEach((t) => keepTransactionOffline(t));
+    show();
+  });
+}
+
 async function deleteTransaction(row) {
   const tx = allTransactions.find((t) => t.row === row);
 
   await confirmAndDelete('Delete this transaction?', async () => {
+    if (row < 0) {
+      deleteOfflineTransactions([tx]);
+      return;
+    }
     await batchUpdate([sheetRowDeleteRequest(transactionsSheetId, row)]);
     await refreshTransactions(true);
     if (tx) showUndoToast('Transaction deleted.', () => restoreTransactions([tx]));
@@ -696,6 +750,13 @@ async function bulkDeleteTransactions() {
   if (selected.length === 0) return;
 
   await confirmAndDelete(`Delete ${selected.length} selected transaction(s)?`, async () => {
+    const waiting = selected.filter((t) => t.row < 0);
+    if (waiting.length) {
+      if (waiting.length < selected.length) throw new Error("Untick the ones not in your sheet yet, or select only them.");
+      selectedRows.clear();
+      deleteOfflineTransactions(waiting);
+      return;
+    }
     // Bottom row first, so each later index is still valid within the one batchUpdate.
     const requests = [...selected]
       .sort((a, b) => b.row - a.row)

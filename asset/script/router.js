@@ -147,19 +147,6 @@ function soloPanel(sectionId) {
   return document.querySelector(`#${sectionId}[data-solo] > .panel[data-route]`);
 }
 
-// A block's filter, kept as its address's #hash (forms and views carry none).
-const routeHashes = new Map(); // block slug -> '#…' or ''
-
-function routeHash(blockSlug) {
-  return routeHashes.get(blockSlug) || '';
-}
-
-function setRouteHash(blockSlug, params) {
-  routeHashes.set(blockSlug, params ? `#${params}` : '');
-  const panel = window.ledgerSectionPage && currentRoutedPanel();
-  if (panel?.dataset.route === blockSlug && !routedForms.length) history.replaceState(history.state, '', routeUrl(panel));
-}
-
 function routeUrl(panel = null, steps = []) {
   const sectionId = routedSectionId(panel);
   const wrapper = document
@@ -168,8 +155,7 @@ function routeUrl(panel = null, steps = []) {
   const blockSlug = soloPanel(sectionId) ? null : panel?.dataset.route;
   const parts = [blockSlug, ...steps.map((step) => step.slug)]
     .filter(Boolean).map((slug) => `${slug}/`).join('');
-  const hash = panel && !steps.length ? routeHash(panel.dataset.route) : '';
-  return `${routerRoot}${wrapper}${parts}${hash}`;
+  return `${routerRoot}${wrapper}${parts}`;
 }
 
 function routedHeadingText(panel) {
@@ -577,7 +563,6 @@ function initRouter() {
     }
     const { panel, button } = routeFromLocation();
     const view = button && isRouteView(button) ? button : null;
-    if (panel && !button) routeHashes.set(panel.dataset.route, location.hash);
     showSectionPage(panel, view);
     document.title = routeTitle(panel);
     // A view's page reopens its view (the click retitles); the block's resets it.
@@ -586,7 +571,6 @@ function initRouter() {
   });
 
   const { panel, button, record, sub } = routeFromLocation();
-  if (panel && !button && !record) routeHashes.set(panel.dataset.route, location.hash);
   showSectionPage(panel);
   if (!panel) {
     setRoute();

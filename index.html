@@ -10,7 +10,7 @@
 <meta http-equiv="Expires" content="0">
 <title>Ledger</title>
 
-<meta name="description" content="Ledger is a private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
+<meta name="description" content="Ledger is a private, serverless personal life dashboard. Track finances, time, travel, applications and contacts — all backed by your own Google Sheet.">
 <meta name="author" content="ALI">
 <link rel="canonical" href="https://ainlamyae.github.io/ledger/">
 <meta name="theme-color" content="#0d2e4f">
@@ -19,14 +19,14 @@
 <meta property="og:url" content="https://ainlamyae.github.io/ledger/">
 <meta property="og:site_name" content="Ledger">
 <meta property="og:title" content="Ledger — Private Personal Life Dashboard">
-<meta property="og:description" content="Private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
+<meta property="og:description" content="Private, serverless personal life dashboard. Track finances, time, travel, applications and contacts — all backed by your own Google Sheet.">
 <meta property="og:image" content="https://ainlamyae.github.io/ledger/asset/image/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ledger — Private Personal Life Dashboard">
-<meta name="twitter:description" content="Private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
+<meta name="twitter:description" content="Private, serverless personal life dashboard. Track finances, time, travel, applications and contacts — all backed by your own Google Sheet.">
 <meta name="twitter:image" content="https://ainlamyae.github.io/ledger/asset/image/social-preview.png">
 
 <!-- Authorship for search engines; no version here. -->
@@ -36,7 +36,7 @@
     "@type": "WebApplication",
     "name": "Ledger",
     "url": "https://ainlamyae.github.io/ledger/",
-    "description": "Ledger is a private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.",
+    "description": "Ledger is a private, serverless personal life dashboard. Track finances, time, travel, applications and contacts — all backed by your own Google Sheet.",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Any (web browser)",
     "image": "https://ainlamyae.github.io/ledger/asset/image/social-preview.png",
@@ -723,113 +723,6 @@
 
     <section id="track" class="panel-group">
         <h2 class="panel-group-title"><a href="track/">Track</a></h2>
-
-        <div class="panel" data-route="leetcode">
-            <div class="panel-header">
-                <h2>LeetCode</h2>
-                <button type="button" id="print-leetcode-cheatsheet-btn" class="btn btn-icon panel-header-btn" title="Print the Cheat Sheet on one Letter page" aria-label="Print Cheat Sheet">🖨️</button>
-                <button id="add-leetcode-btn" data-route="log" class="btn btn-icon panel-header-btn" title="Log a solved problem" aria-label="Log">📝</button>
-            </div>
-
-            <!-- NeetCode 250 by category (track-leetcode.js). -->
-            <!-- Solved, left, video hours, time to finish. -->
-            <div class="card progress-meter" id="leetcode-progress-meter">
-                <h3>Progress</h3>
-                <div class="progress-meter-track-wrap">
-                    <span class="progress-meter-callout" id="leetcode-progress-meter-callout"></span>
-                    <div class="progress-meter-track">
-                        <div class="progress-meter-fill"></div>
-                    </div>
-                </div>
-                <div class="progress-meter-stats">
-                    <span class="progress-meter-stat">
-                        <span id="leetcode-progress-meter-done" class="progress-meter-pct">—</span>
-                        <span class="progress-meter-stat-label">solved</span>
-                    </span>
-                    <span class="progress-meter-stat">
-                        <span id="leetcode-progress-meter-remaining" class="progress-meter-pct">—</span>
-                        <span class="progress-meter-stat-label">left</span>
-                    </span>
-                </div>
-
-                <!-- Solved problems' video hours out of all 250. -->
-                <div class="progress-meter time-progress-meter" id="leetcode-minutes-meter">
-                    <div class="progress-meter-track">
-                        <div class="progress-meter-fill"></div>
-                    </div>
-                    <div class="progress-meter-stats">
-                        <span class="progress-meter-stat">
-                            <span id="leetcode-minutes-meter-done" class="progress-meter-pct">—</span>
-                            <span class="progress-meter-stat-label">watched</span>
-                        </span>
-                        <span class="progress-meter-stat">
-                            <span id="leetcode-minutes-meter-remaining" class="progress-meter-pct">—</span>
-                            <span class="progress-meter-stat-label">to watch</span>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="progress-meter time-progress-meter" id="leetcode-time-meter">
-                    <div class="progress-meter-track">
-                        <div class="progress-meter-fill"></div>
-                    </div>
-                    <div class="progress-meter-stats">
-                        <span class="progress-meter-stat">
-                            <span id="leetcode-time-meter-elapsed" class="progress-meter-pct">—</span>
-                            <span class="progress-meter-stat-label">elapsed</span>
-                        </span>
-                        <span class="progress-meter-stat">
-                            <span id="leetcode-time-meter-remaining" class="progress-meter-pct">—</span>
-                            <span class="progress-meter-stat-label">ahead</span>
-                            <span id="leetcode-time-meter-eta" class="progress-meter-goal"></span>
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Daily Progress, Roadmap, then the filtered Problems table. -->
-            <div class="donut-grid stacked-grid">
-                <div class="card">
-                    <h3>Daily Progress</h3>
-                    <div class="chart-box chart-box-flush heatmap-box">
-                        <div class="table-responsive" id="leetcode-heatmap-scroll">
-                            <div class="leetcode-heatmap" id="leetcode-heatmap"></div>
-                            <div class="leetcode-heatmap-months" id="leetcode-heatmap-months"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h3>Roadmap</h3>
-                    <p id="leetcode-summary" class="app-card-meta"></p>
-                    <div class="table-responsive">
-                        <svg class="leetcode-roadmap" id="leetcode-roadmap" role="group" aria-label="NeetCode roadmap"></svg>
-                    </div>
-                </div>
-
-                <div class="card" id="leetcode-problems-card">
-                    <h3>Problems</h3>
-                    <div class="filters">
-                        <select id="leetcode-type-filter" aria-label="Type"></select>
-                        <select id="leetcode-difficulty-filter" aria-label="Difficulty"></select>
-                        <select id="leetcode-status-filter" aria-label="Status"></select>
-                    </div>
-                    <p id="leetcode-problems-count" class="app-card-meta"></p>
-                    <div class="table-responsive">
-                        <table class="table-compact">
-                            <thead><tr><th></th><th>Solved</th><th>Problem</th><th>Type</th><th>Difficulty</th><th>Duration</th><th></th></tr></thead>
-                            <tbody id="leetcode-problems-body"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Python cheatsheet, two columns (track-leetcode-cheatsheet.js). -->
-                <div class="card" id="leetcode-cheatsheet-card">
-                    <h3>Cheat Sheet</h3>
-                    <div class="leetcode-cheatsheet" id="leetcode-cheatsheet"></div>
-                </div>
-            </div>
-        </div>
 
         <div class="panel" data-route="work-time">
             <div class="panel-header">
@@ -1626,52 +1519,6 @@
     </div>
 </div>
 
-<div id="leetcode-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log LeetCode" hidden>
-    <div class="modal-card">
-        <form id="leetcode-form" class="app-form">
-            <label>Date
-                <input type="date" id="leetcode-date">
-            </label>
-            <label>Problem
-                <input type="text" id="leetcode-problem" list="leetcode-problem-options" placeholder="e.g. Two Sum" autocomplete="off">
-                <datalist id="leetcode-problem-options"></datalist>
-            </label>
-            <label>Category
-                <select id="leetcode-category"></select>
-            </label>
-            <label>Difficulty
-                <select id="leetcode-difficulty">
-                    <option>Easy</option>
-                    <option>Medium</option>
-                    <option>Hard</option>
-                </select>
-            </label>
-            <label>LeetCode
-                <input type="url" id="leetcode-link" placeholder="Filled from the problem">
-            </label>
-            <label>NeetCode Page
-                <input type="url" id="leetcode-neetcode" placeholder="Filled from the problem">
-            </label>
-            <label>YouTube Video
-                <input type="url" id="leetcode-youtube" placeholder="Filled from the problem">
-            </label>
-            <label>Duration
-                <input type="number" id="leetcode-minutes" min="1" step="1" inputmode="numeric" placeholder="Filled from the problem">
-            </label>
-            <label>Notes
-                <input type="text" id="leetcode-notes" placeholder="Optional">
-            </label>
-
-            <p id="leetcode-form-error" class="status" hidden></p>
-
-            <div class="modal-actions">
-                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
-                <button type="button" id="leetcode-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
-            </div>
-        </form>
-    </div>
-</div>
-
 <div id="application-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log an Application" hidden>
     <div class="modal-card">
         <form id="application-form" class="app-form">
@@ -1744,9 +1591,6 @@
 <script src="asset/script/setting.js"></script>
 <script src="asset/script/track-travel.js"></script>
 <script src="asset/script/track-application.js"></script>
-<script src="asset/script/track-leetcode-roadmap.js"></script>
-<script src="asset/script/track-leetcode-cheatsheet.js"></script>
-<script src="asset/script/track-leetcode.js"></script>
 <script src="asset/script/market-insight.js"></script>
 <script src="asset/script/gate.js"></script>
 <script src="asset/script/version.js"></script>

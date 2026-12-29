@@ -526,8 +526,8 @@ async function loadDashboard(forceRefresh = false) {
     const detailPromises = [
       // Car Service (Track) is drawn from Transactions; home reads it for its tile badge.
       ...((shows('finance') || shows('track') || home) ? [initTransactions(forceRefresh)] : []),
-      // Work Time and LeetCode (solves-owed) for their tile badges.
-      ...(home && !shows('track') ? [initWorkTime(forceRefresh), initLeetcode()] : []),
+      // Work Time for its tile badge.
+      ...(home && !shows('track') ? [initWorkTime(forceRefresh)] : []),
       // Accounts for the Account tile's Pay badge, and for Portfolio and Insight.
       ...(home || shows('market') ? [initAccountManager(forceRefresh)] : []),
       // Watchlist alerts badge the Watch List and Stock tiles; the price check
@@ -545,7 +545,6 @@ async function loadDashboard(forceRefresh = false) {
         initWorkTime(forceRefresh),
         settingsPromise.then(() => initTravel(forceRefresh)),
         initApplications(forceRefresh),
-        initLeetcode(),
         initContacts(forceRefresh),
       ] : []),
       // Settings (saving a setting from anywhere loads it on its own).

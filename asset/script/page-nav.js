@@ -65,7 +65,6 @@ const TILE_ICONS = {
   'market/watchlist': '👀',
   'market/portfolio': '💼',
   'market/insight': '🤖',
-  'track/leetcode': '🧩',
   'track/work-time': '⏱️',
   'track/car-service': '🚗',
   'track/travel': '✈️',

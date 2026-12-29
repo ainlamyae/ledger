@@ -87,8 +87,6 @@
 body, .card, .modal-card, .side-nav-toggle, .account-avatar-btn { transition: var(--transition-colors); }
 .switch { transition: background-color .25s ease; }
 .switch::before { transition: transform .25s ${EASE_BOUNCE}; }
-.progress-meter-callout { transition: background .3s ${EASE}; }
-.progress-meter-fill { transition: width .3s ${EASE}; }
 .side-nav { transition: transform .2s ease, visibility .2s; }
 
 /* Press: gives under the finger, springs back on release */

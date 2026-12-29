@@ -18,7 +18,6 @@ const CONFIG = {
     SETTINGS: 'Setting',
     TRAVEL: 'Travel',
     APPLICATIONS: 'Application',
-    LEETCODE: 'LeetCode',
     WATCHLIST: 'Watchlist',
     TRADES: 'Trade',
     STOCK_ANALYSIS: 'Analysis',

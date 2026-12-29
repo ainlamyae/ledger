@@ -513,10 +513,6 @@ function renderTypeBreakdownCharts(typeBreakdown) {
 // Account Allocation
 // ---------------------------------------------------------------------------
 
-// Kept for the page's life, so a choice survives each re-render and the next load.
-const hiddenAccountTypes = legendHiddenNames('account-composition-legend');
-const hiddenInstitutions = legendHiddenNames('account-composition-institution-legend');
-
 // Outer-ring shades: an institution's largest account is the most opaque.
 const ACCOUNT_SLICE_ALPHA = { first: 0.85, step: 0.15, min: 0.4 };
 
@@ -554,9 +550,10 @@ function accountColors(names, band) {
 
 // Nested doughnut: account type (inner), institution (middle) and account (outer,
 // shaded from its institution's colour). Slices size on the ABSOLUTE balance, so a
-// debt account still draws.
-function renderAccountCompositionChart(accounts) {
-  const canvasId = 'account-composition-chart';
+// debt account still draws. `id` starts its elements' ids: account-composition on Chart,
+// account-allocation on Account.
+function renderAccountCompositionChart(accounts, id) {
+  const canvasId = `${id}-chart`;
   if (accounts.length === 0) return clearFinanceChart(canvasId);
 
   // Colours and legends from EVERY account, so hiding one neither recolours the
@@ -566,10 +563,12 @@ function renderAccountCompositionChart(accounts) {
   const typeColors = accountColors(allTypes, ACCOUNT_TYPE_BAND);
   const institutionColors = accountColors(allInstitutions, ACCOUNT_INSTITUTION_BAND);
 
-  const redraw = () => renderAccountCompositionChart(accounts);
-  renderToggleLegend('account-composition-legend', allTypes.map((name) => ({ name, color: typeColors.get(name) })), redraw);
-  renderToggleLegend('account-composition-institution-legend', allInstitutions.map((name) => ({ name, color: institutionColors.get(name) })), redraw);
+  const redraw = () => renderAccountCompositionChart(accounts, id);
+  renderToggleLegend(`${id}-legend`, allTypes.map((name) => ({ name, color: typeColors.get(name) })), redraw);
+  renderToggleLegend(`${id}-institution-legend`, allInstitutions.map((name) => ({ name, color: institutionColors.get(name) })), redraw);
 
+  const hiddenAccountTypes = legendHiddenNames(`${id}-legend`);
+  const hiddenInstitutions = legendHiddenNames(`${id}-institution-legend`);
   const shown = accounts.filter((a) => !hiddenAccountTypes.has(accountTypeOf(a)) && !hiddenInstitutions.has(accountInstitutionOf(a)));
   if (shown.length === 0) return clearFinanceChart(canvasId);
 

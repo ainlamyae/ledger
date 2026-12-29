@@ -97,7 +97,8 @@ async function refreshAccountsList(forceRefresh = false) {
   renderAccountPaymentBadge();
   renderInBlock('account', 'list', renderAccountsList);
   renderRecurring();
-  renderInBlock('chart', 'accounts', () => renderAccountCompositionChart(allAccounts));
+  renderInBlock('chart', 'accounts', () => renderAccountCompositionChart(allAccounts, 'account-composition'));
+  renderInBlock('account', 'allocation', () => renderAccountCompositionChart(allAccounts, 'account-allocation'));
 }
 
 // 1–31, or null. 31 means the month's last day in a shorter month.

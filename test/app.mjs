@@ -270,6 +270,14 @@ const GROUPS = {
     t.check('and the page shows the new rows, nothing written', await t.eval(`allTransactions.some((x) => x.payee === 'Inserted' && x.row === 2) && ${sheet('Transaction')}.length === ${count}`));
     await go(); await t.click('#add-transaction-btn'); await answer(); await sleep(500);
     t.check('Log opens once the sheet has answered', await t.eval(`location.pathname === '/transaction/log/'`));
+    for (const [path, id] of [['', 'finance-glance-networth-chart'], ['chart/', 'savings-trend-chart']]) {
+      await t.open(path); await t.loaded(); await sleep(400);
+      await t.eval(change(`rows('Transaction').splice(1, 0, ['2020-01-02', 'Visa', 'Elsewhere', 'Fee', '', -1])`));
+      await t.eval(`(localStorage.__fake_hold = '1', true)`);
+      await t.cdp('Page.navigate', { url: SITE + path }); await t.until(`tabCopyShown === true && !!financeCharts['${id}']?.data?.labels?.length`);
+      await t.eval(`(window.__drawn = financeCharts['${id}'], true)`); await answer();
+      t.check(`net worth stays still on ${path || 'home'}`, await t.eval(`financeCharts['${id}'] === __drawn && __drawn.options.animation === false`));
+    }
     noErrors(t);
   },
   async secret(t) {

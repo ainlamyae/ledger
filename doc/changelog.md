@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 5.1.2 | docs: describe the new layout, addresses and settings |
+| (this commit) | 5.1.3 | fix(finance): keep the net worth chart still while a page loads |
+| `30a1b83` | 5.1.2 | docs: describe the new layout, addresses and settings |
 | `8642b0b` | 5.1.1 | test: drive the app in headless Chrome with made-up data |
 | `04f32fd` | **5.1.0** | feat(setting): choose the cards and icons on the home page |
 | `b0401e2` | 5.0.1 | perf: open pages from the rows last read |

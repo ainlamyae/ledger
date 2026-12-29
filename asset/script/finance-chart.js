@@ -243,6 +243,26 @@ function netWorthLineDataset(points) {
   };
 }
 
+// Drawn still, and left alone when a load brings the same months, so it never moves on a refresh.
+const netWorthDrawn = {}; // canvas id -> what it shows
+
+function drawNetWorthChart(canvasId, months, scales) {
+  const shows = JSON.stringify([months, systemDark.matches, privacyMode]);
+  if (financeCharts[canvasId] && netWorthDrawn[canvasId] === shows) return;
+  netWorthDrawn[canvasId] = shows;
+  drawFinanceChart(canvasId, {
+    type: 'line',
+    data: { labels: months.map((m) => m.label), datasets: [netWorthLineDataset(months)] },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: { legend: { display: false }, tooltip: netWorthTooltip },
+      scales,
+    },
+  });
+}
+
 const netWorthTooltip = { callbacks: { label: (item) => `${item.dataset.label}: ${formatCurrency(item.raw)}` } };
 
 // Hover title: the date, as on the x axis.
@@ -270,20 +290,10 @@ function renderSavingsTrendChart(allMonths) {
   // The range's months, and the one they start from.
   const range = FINANCE_TREND_RANGES.find((r) => r.slug === financeTrendRangeSlug);
   const months = range.months ? allMonths.slice(-(range.months + 1)) : allMonths;
-  const labels = months.map((m) => m.label);
 
-  drawFinanceChart(canvasId, {
-    type: 'line',
-    data: { labels, datasets: [netWorthLineDataset(months)] },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: netWorthTooltip },
-      scales: {
-        x: monthCategoryXScale(labels),
-        y: { beginAtZero: false, afterFit: fixTrendYAxisWidth, ticks: { callback: formatCurrency } },
-      },
-    },
+  drawNetWorthChart(canvasId, months, {
+    x: monthCategoryXScale(months.map((m) => m.label)),
+    y: { beginAtZero: false, afterFit: fixTrendYAxisWidth, ticks: { callback: formatCurrency } },
   });
 }
 
@@ -378,18 +388,9 @@ function renderExpenseBreakdownTrendChart(trend) {
 
 // The Finance glance's net worth: the line alone, no axes or grid; hover names the month.
 function renderFinanceGlanceNetWorthChart(months) {
-  drawFinanceChart('finance-glance-networth-chart', {
-    type: 'line',
-    data: { labels: months.map((m) => m.label), datasets: [netWorthLineDataset(months)] },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: netWorthTooltip },
-      scales: {
-        x: { display: false, grid: { display: false } },
-        y: { display: false, grid: { display: false }, beginAtZero: false },
-      },
-    },
+  drawNetWorthChart('finance-glance-networth-chart', months, {
+    x: { display: false, grid: { display: false } },
+    y: { display: false, grid: { display: false }, beginAtZero: false },
   });
 }
 

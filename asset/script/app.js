@@ -27,7 +27,7 @@ function cacheSwitches() {
   } catch {}
 }
 
-// Best-effort save to Settings; signed out it stays in this browser.
+// Best-effort save to Setting; signed out it stays in this browser.
 function saveSwitchSetting(values) {
   cacheSwitches();
   if (!isSignedIn() || !getActiveSpreadsheetId()) return;
@@ -358,10 +358,10 @@ async function loadReport() {
 
 let currentSettings = {};
 
-// Last good Settings read, so a failed refresh doesn't wipe it.
+// Last good Setting read, so a failed refresh doesn't wipe it.
 let lastLoadedSettings = null;
 
-// The Settings tab is optional, so a failure never fails the dashboard. A failed
+// The Setting tab is optional, so a failure never fails the dashboard. A failed
 // read keeps the last good copy rather than wiping every setting in memory.
 async function loadSettings() {
   try {
@@ -549,7 +549,7 @@ async function loadDashboard(forceRefresh = false) {
         initApplications(forceRefresh),
         initContacts(forceRefresh),
       ] : []),
-      // Settings (saving a setting from anywhere loads it on its own).
+      // Setting (saving a setting from anywhere loads it on its own).
       ...(shows('setting') ? [initSettingsPanel(forceRefresh)] : []),
     ];
 
@@ -650,7 +650,7 @@ function setupThemeChange() {
   });
 }
 
-// The account menu's switches, kept in Settings and this browser.
+// The account menu's switches, kept in Setting and this browser.
 const VISIBILITY_SWITCHES = [
   { id: 'privacy-toggle', key: 'SHOW_AMOUNTS', isOn: () => !privacyMode, set: (on) => { privacyMode = !on; } },
 ];

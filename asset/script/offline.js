@@ -213,7 +213,7 @@ async function sendEachOfflineTransaction() {
   let sent = 0;
   const problems = [];
   try {
-    // Track and Settings never loaded these.
+    // Track and Setting never loaded these.
     if (!accountsDataLoaded) await initAccountManager();
     if (!transactionsDataLoaded) await initTransactions();
     for (const { row } of offlineTransactions()) {

@@ -69,7 +69,7 @@
         <a href="finance/" data-section="finance" hidden>Finance</a>
         <a href="market/" data-section="market" hidden>Market</a>
         <a href="track/" data-section="track" hidden>Track</a>
-        <a href="setting/" data-section="setting" hidden>Settings</a>
+        <a href="setting/" data-section="setting" hidden>Setting</a>
     </div>
     <div class="header-actions">
         <button id="signin-btn" class="btn" title="Sign in" aria-label="Sign in">🔑</button>
@@ -236,7 +236,7 @@
             <input type="file" id="import-csv-input" accept=".csv" hidden>
 
             <div class="panel-section card">
-                <h3>Transactions</h3>
+                <h3>Transaction</h3>
                 <div class="export-date-range">
                     <label>From
                         <input type="date" id="export-date-from">
@@ -300,7 +300,7 @@
             </div>
 
             <div class="panel-section card">
-                <h3>Accounts</h3>
+                <h3>Account</h3>
                 <div class="table-responsive">
                     <table id="accounts-table" class="table-compact">
                         <thead>
@@ -460,7 +460,7 @@
             </div>
 
             <div class="panel-section card">
-                <h3>Holdings</h3>
+                <h3>Holding</h3>
                 <div class="table-responsive">
                     <table id="holdings-table" class="table-compact">
                         <thead>
@@ -502,7 +502,7 @@
             </div>
 
             <div class="panel-section card">
-                <h3>Trades</h3>
+                <h3>Trade</h3>
                 <div class="table-responsive">
                     <table id="trades-table" class="table-compact">
                         <thead>
@@ -591,7 +591,7 @@
             </div>
 
             <div class="panel-section card">
-                <h3>Signals</h3>
+                <h3>Signal</h3>
                 <div class="table-responsive">
                     <table id="market-signal-table" class="table-compact">
                         <thead>
@@ -680,7 +680,7 @@
 
             <div id="financial-insight-category-preview" hidden>
                 <div class="panel-section card">
-                    <h3>Categories</h3>
+                    <h3>Category</h3>
                     <div class="table-responsive">
                         <table id="financial-insight-category-table">
                             <thead>
@@ -700,7 +700,7 @@
 
             <div id="financial-insight-accounts-preview" hidden>
                 <div class="panel-section card">
-                    <h3>Accounts</h3>
+                    <h3>Account</h3>
                     <div class="table-responsive">
                         <table id="financial-insight-accounts-table">
                             <thead>
@@ -914,7 +914,7 @@
             </div>
 
             <div class="panel-section card">
-                <h3>Applications</h3>
+                <h3>Application</h3>
                 <div class="filters">
                     <input type="text" id="applications-search" placeholder="🔍 Search" title="Search type, app number, status" aria-label="Search">
                 </div>
@@ -935,7 +935,7 @@
             </div>
 
             <div class="panel-section card">
-                <h3>Contacts</h3>
+                <h3>Contact</h3>
                 <div class="filters">
                     <input type="text" id="contacts-search" placeholder="🔍 Search" title="Search name, tags, phone, email" aria-label="Search">
                 </div>
@@ -972,11 +972,11 @@
 
     <!-- data-solo: its one block is the section's page, at /setting/ (router.js). -->
     <section id="setting" class="panel-group" data-solo>
-        <h2 class="panel-group-title"><a href="setting/">Settings</a></h2>
+        <h2 class="panel-group-title"><a href="setting/">Setting</a></h2>
 
         <div class="panel" data-route="settings">
             <div class="panel-header">
-                <h2>Settings</h2>
+                <h2>Setting</h2>
                 <button type="button" id="export-transactions-btn" class="btn panel-header-btn" title="Download every transaction as CSV">Export Transactions</button>
                 <!-- Not shown: every setting has a box. Its address, /setting/add/, still opens the form. -->
                 <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add" hidden>➕</button>

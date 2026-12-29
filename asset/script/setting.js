@@ -181,7 +181,7 @@ const SETTING_KEY_LINKS = {
 // The cards after AI's. `fallback` is what a blank box means. Not here: Recurring's list
 // and Amounts have their own controls, and Insight's answer is the app's.
 const SETTING_CARDS = [
-  ['Stock Prices', [
+  ['Stock Price', [
     { key: 'TWELVE_DATA_API_KEY', name: 'Twelve Data key', title: 'For US stock prices, symbol search and the USD/CAD rate' },
     { key: 'ALPHA_VANTAGE_API_KEY', name: 'Alpha Vantage key', title: 'For TSX and TSXV stocks' },
     { key: 'FINNHUB_API_KEY', name: 'Finnhub key', title: 'For company news on Stock' },

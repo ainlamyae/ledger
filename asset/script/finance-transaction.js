@@ -403,7 +403,7 @@ function populateSelect(select, options, selected) {
   });
 }
 
-// Ontario HST; read on each use so a Settings change applies at once.
+// Ontario HST; read on each use so a Setting change applies at once.
 const TAX_RATE_PCT_DEFAULT = 13;
 
 function taxRatePct() {

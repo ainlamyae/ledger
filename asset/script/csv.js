@@ -279,7 +279,7 @@ function initCsvControls() {
   if (csvListenersAttached) return;
   csvListenersAttached = true;
 
-  // Settings: every row, whichever section's data is loaded already.
+  // Setting: every row, whichever section's data is loaded already.
   onAsyncClick('export-transactions-btn', exportTransactionsCSV);
   document.getElementById('export-add-filter-btn').addEventListener('click', addExportFilterRow);
   document.getElementById('export-form').addEventListener('submit', (e) => e.preventDefault());

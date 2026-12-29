@@ -332,7 +332,7 @@ function renderNews() {
   const { news, symbol } = analysisLoaded;
   if (!news.length) {
     const p = document.createElement('p');
-    if (!getSettingString('FINNHUB_API_KEY', null)) p.textContent = 'Add your Finnhub key in Settings → Stock Prices to see headlines.';
+    if (!getSettingString('FINNHUB_API_KEY', null)) p.textContent = 'Add your Finnhub key in Setting → Stock Price to see headlines.';
     else if (isCanadianSymbol(symbol)) p.textContent = "Finnhub's free plan has no news for TSX stocks.";
     else p.textContent = `No Finnhub headlines for ${symbol} in the last 30 days.`;
     box.appendChild(p);

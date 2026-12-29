@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 4.12.1 | style(nav): use one colour along the breadcrumb |
+| (this commit) | 4.12.2 | style(ui): use singular names for headings and settings |
+| `ac4ea7c` | 4.12.1 | style(nav): use one colour along the breadcrumb |
 | `bcfeb86` | **4.12.0** | feat(account): show Account Allocation on the Account page |
 | `dc217e5` | **4.11.0** | feat(finance): read Cumulative Net Worth from Statement |
 | `b61ee5a` | **4.10.0** | feat(track): remove LeetCode |

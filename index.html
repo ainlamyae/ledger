@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- What may load (docs/development/security.md). -->
+<!-- What may load (doc/development/security.md). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/ https://api.groq.com https://openrouter.ai https://api.twelvedata.com https://www.alphavantage.co https://finnhub.io; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -20,14 +20,14 @@
 <meta property="og:site_name" content="Ledger">
 <meta property="og:title" content="Ledger — Private Personal Life Dashboard">
 <meta property="og:description" content="Private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
-<meta property="og:image" content="https://ainlamyae.github.io/ledger/assets/images/social-preview.png">
+<meta property="og:image" content="https://ainlamyae.github.io/ledger/asset/image/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ledger — Private Personal Life Dashboard">
 <meta name="twitter:description" content="Private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.">
-<meta name="twitter:image" content="https://ainlamyae.github.io/ledger/assets/images/social-preview.png">
+<meta name="twitter:image" content="https://ainlamyae.github.io/ledger/asset/image/social-preview.png">
 
 <!-- Authorship for search engines; no version here. -->
 <script type="application/ld+json">
@@ -39,7 +39,7 @@
     "description": "Ledger is a private, serverless personal life dashboard. Track finances, time, travel, applications, LeetCode and contacts — all backed by your own Google Sheet.",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Any (web browser)",
-    "image": "https://ainlamyae.github.io/ledger/assets/images/social-preview.png",
+    "image": "https://ainlamyae.github.io/ledger/asset/image/social-preview.png",
     "author": { "@type": "Person", "name": "ALI", "url": "https://ainlamyae.github.io" },
     "copyrightHolder": { "@type": "Person", "name": "ALI", "url": "https://ainlamyae.github.io" },
     "copyrightYear": 2026
@@ -47,13 +47,13 @@
 </script>
 
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="asset/image/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="assets/style/styles.css">
+<link rel="stylesheet" href="asset/style/style.css">
 <!-- Animations (motion.js), before first paint. -->
-<script src="assets/script/motion.js"></script>
-<script src="assets/script/theme-boot.js"></script>
-<script src="assets/script/page-boot.js"></script>
+<script src="asset/script/motion.js"></script>
+<script src="asset/script/theme-boot.js"></script>
+<script src="asset/script/page-boot.js"></script>
 </head>
 
 <body>
@@ -1081,7 +1081,7 @@
             </div>
 
             <p id="setting-status" class="status" hidden></p>
-            <!-- A box per setting (settings.js). -->
+            <!-- A box per setting (setting.js). -->
             <div id="setting-boxes" hidden></div>
         </div>
     </section>
@@ -1714,44 +1714,44 @@
 
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" integrity="sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0" crossorigin="anonymous" defer></script>
-<script src="assets/script/config.js"></script>
-<script src="assets/script/auth.js"></script>
-<script src="assets/script/drive.js"></script>
-<script src="assets/script/sheets.js"></script>
-<script src="assets/script/cache.js"></script>
-<script src="assets/script/offline.js"></script>
-<script src="assets/script/ui-helpers.js"></script>
-<script src="assets/script/ai.js"></script>
-<script src="assets/script/charts-base.js"></script>
-<script src="assets/script/finance-chart.js"></script>
-<script src="assets/script/market-data.js"></script>
-<script src="assets/script/market-math.js"></script>
-<script src="assets/script/market-portfolio-math.js"></script>
-<script src="assets/script/market-chart.js"></script>
-<script src="assets/script/track-work-time-chart.js"></script>
-<script src="assets/script/track-travel-chart.js"></script>
-<script src="assets/script/finance-transaction.js"></script>
-<script src="assets/script/track-car-service.js"></script>
-<script src="assets/script/finance-account.js"></script>
-<script src="assets/script/finance-recurring.js"></script>
-<script src="assets/script/finance-breakdown.js"></script>
-<script src="assets/script/market-watchlist.js"></script>
-<script src="assets/script/market-portfolio.js"></script>
-<script src="assets/script/market-stock.js"></script>
-<script src="assets/script/track-work-time.js"></script>
-<script src="assets/script/csv.js"></script>
-<script src="assets/script/track-contact.js"></script>
-<script src="assets/script/settings.js"></script>
-<script src="assets/script/track-travel.js"></script>
-<script src="assets/script/track-application.js"></script>
-<script src="assets/script/track-leetcode-roadmap.js"></script>
-<script src="assets/script/track-leetcode-cheatsheet.js"></script>
-<script src="assets/script/track-leetcode.js"></script>
-<script src="assets/script/market-insight.js"></script>
-<script src="assets/script/gate.js"></script>
-<script src="assets/script/version.js"></script>
-<script src="assets/script/app.js"></script>
-<script src="assets/script/router.js"></script>
-<script src="assets/script/page-nav.js"></script>
+<script src="asset/script/config.js"></script>
+<script src="asset/script/auth.js"></script>
+<script src="asset/script/drive.js"></script>
+<script src="asset/script/sheet.js"></script>
+<script src="asset/script/cache.js"></script>
+<script src="asset/script/offline.js"></script>
+<script src="asset/script/ui-helper.js"></script>
+<script src="asset/script/ai.js"></script>
+<script src="asset/script/chart-base.js"></script>
+<script src="asset/script/finance-chart.js"></script>
+<script src="asset/script/market-data.js"></script>
+<script src="asset/script/market-math.js"></script>
+<script src="asset/script/market-portfolio-math.js"></script>
+<script src="asset/script/market-chart.js"></script>
+<script src="asset/script/track-work-time-chart.js"></script>
+<script src="asset/script/track-travel-chart.js"></script>
+<script src="asset/script/finance-transaction.js"></script>
+<script src="asset/script/track-car-service.js"></script>
+<script src="asset/script/finance-account.js"></script>
+<script src="asset/script/finance-recurring.js"></script>
+<script src="asset/script/finance-breakdown.js"></script>
+<script src="asset/script/market-watchlist.js"></script>
+<script src="asset/script/market-portfolio.js"></script>
+<script src="asset/script/market-stock.js"></script>
+<script src="asset/script/track-work-time.js"></script>
+<script src="asset/script/csv.js"></script>
+<script src="asset/script/track-contact.js"></script>
+<script src="asset/script/setting.js"></script>
+<script src="asset/script/track-travel.js"></script>
+<script src="asset/script/track-application.js"></script>
+<script src="asset/script/track-leetcode-roadmap.js"></script>
+<script src="asset/script/track-leetcode-cheatsheet.js"></script>
+<script src="asset/script/track-leetcode.js"></script>
+<script src="asset/script/market-insight.js"></script>
+<script src="asset/script/gate.js"></script>
+<script src="asset/script/version.js"></script>
+<script src="asset/script/app.js"></script>
+<script src="asset/script/router.js"></script>
+<script src="asset/script/page-nav.js"></script>
 </body>
 </html>

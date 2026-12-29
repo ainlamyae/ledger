@@ -1,4 +1,4 @@
-// Only while Works offline is on (assets/script/offline.js, page-boot.js): opens the app
+// Only while Works offline is on (asset/script/offline.js, page-boot.js): opens the app
 // without internet, from the files offline.js keeps. The network always comes first, so
 // online it never serves an older file. Google's addresses never pass through here.
 const APP_CACHE = 'ledger-app';

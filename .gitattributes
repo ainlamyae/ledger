@@ -1,2 +1,2 @@
-scripts/hooks/* text eol=lf
+script/hook/* text eol=lf
 404.html text eol=lf

@@ -21,18 +21,18 @@ A private, serverless dashboard for money, work, travel, applications, LeetCode 
 
 ## Quick start
 
-1. **Copy the template sheet and create a Google OAuth client:** see [Getting started](docs/development/getting-started.md).
-2. **Fill in `assets/script/config.js`:** client ID, template sheet ID and Picker key.
-3. **Run locally:** `python scripts/serve.py 8000`, then open `http://localhost:8000`.
-4. **Publish:** push to GitHub and turn on Pages: see [Deployment](docs/development/deployment.md).
+1. **Copy the template sheet and create a Google OAuth client:** see [Getting started](doc/development/getting-started.md).
+2. **Fill in `asset/script/config.js`:** client ID, template sheet ID and Picker key.
+3. **Run locally:** `python script/serve.py 8000`, then open `http://localhost:8000`.
+4. **Publish:** push to GitHub and turn on Pages: see [Deployment](doc/development/deployment.md).
 
 ## Documentation
 
-- **[Docs index](docs/README.md):** every page, grouped as below.
-- **[Guide](docs/README.md#guide):** what each page shows and does.
-- **[Reference](docs/README.md#reference):** sheet tabs, conventions, design system, site map.
-- **[Development](docs/README.md#development):** setup, configuration, architecture, data access, security, versioning, deployment.
-- **[Changelog](docs/changelog.md):** every commit with its version.
+- **[Docs index](doc/README.md):** every page, grouped as below.
+- **[Guide](doc/README.md#guide):** what each page shows and does.
+- **[Reference](doc/README.md#reference):** sheet tabs, conventions, design system, site map.
+- **[Development](doc/README.md#development):** setup, configuration, architecture, data access, security, versioning, deployment.
+- **[Changelog](doc/changelog.md):** every commit with its version.
 
 ## License
 

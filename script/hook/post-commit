@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stamps asset/script/version.js from the commit messages (script/version.cjs)
+# and folds it into the commit just made.
+command -v node >/dev/null 2>&1 || exit 0
+node "$(git rev-parse --show-toplevel)/script/version.cjs" --hook || true

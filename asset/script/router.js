@@ -123,6 +123,8 @@ function routeRecordEdit(blockSlug, ...steps) {
 // Behind sign-in, as a click on the row's own Edit would be (setupAuthGatedActions).
 async function openRecordRoute(panel, slug, sub = null) {
   const opens = recordRoutes.get(panel.dataset.route);
+  // Not from the tab's copy, whose rows may have moved in the sheet.
+  if (tabCopyShown) await sheetChecked;
   if (!opens || !(offlineNow() || await ensureAccessToken())) return;
   const steps = recordSteps(slug, slug, sub);
   pendingFormRoute = { panel, steps };

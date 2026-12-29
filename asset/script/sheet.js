@@ -61,6 +61,10 @@ async function sheetsRequest(path, options = {}, retrying = false, quotaAttempt 
 // A write whose payload goes as the JSON body. None is made from the offline copy, whose
 // rows may have moved in the sheet; a new transaction waits in offline.js instead.
 async function sheetsWrite(path, method, payload) {
+  // Made from the tab's copy: only if the sheet still says the same.
+  if (tabCopyShown && await sheetChecked !== 'same') throw new Error('Your sheet has changed since. Please try again.');
+  // What was asked before a write no longer holds.
+  dropFirstAnswers();
   if (offlineNow() || usingOfflineCopy()) throw new Error('This change needs a connection.');
   return sheetsRequest(path, { method, body: JSON.stringify(payload) });
 }
@@ -101,6 +105,44 @@ function sheetText(value) {
 
 const READ_BATCH_WINDOW_MS = 20;
 
+// --- A page's first reads: noted until its load ends, so next time first-read.js can ask
+// for them all before the scripts arrive.
+const FIRST_READS_PREFIX = 'ledger_first_reads_';
+const FIRST_ANSWER_MAX_AGE_MS = 15 * 1000;
+let firstReads = new Set();
+
+// A read by name: its range and params, or the tab list alone.
+const TAB_LIST_READ = JSON.stringify(['tabs']);
+const readKey = (range, params) => JSON.stringify([range, params]);
+
+function saveFirstReads() {
+  if (!firstReads) return;
+  if (!offlineModeOn()) writeStoredJson(localStorage, window.ledgerFirstReads.key, { sheet: getActiveSpreadsheetId(), reads: [...firstReads] });
+  firstReads = null;
+  dropFirstAnswers();
+}
+
+function dropFirstAnswers() {
+  window.ledgerFirstReads.answers.clear();
+}
+
+// The answer already asked for, or else `ask()`'s.
+async function firstAnswerOr(read, ask) {
+  const early = performance.now() < FIRST_ANSWER_MAX_AGE_MS && await window.ledgerFirstReads.answers.get(read);
+  return early || ask();
+}
+
+// `live()`'s answer to `read`, unless the load already holds it; kept as the tab's copy (offline.js).
+function pageRead(read, live) {
+  firstReads?.add(read);
+  const ready = readyReads?.get(read);
+  if (ready) return Promise.resolve(ready);
+  return live().then((response) => {
+    keepTabCopy(read, response);
+    return response;
+  });
+}
+
 let metadataPromise = null;
 let metadataSpreadsheetId = null;
 const pendingReads = new Map(); // params key -> { params, items: [{ range, resolve, reject }] }
@@ -109,13 +151,17 @@ function getSpreadsheetMetadata() {
   const spreadsheetId = getActiveSpreadsheetId();
   if (!metadataPromise || metadataSpreadsheetId !== spreadsheetId) {
     metadataSpreadsheetId = spreadsheetId;
-    metadataPromise = liveOrCopied(TAB_LIST, () => sheetsRequest('?fields=sheets.properties'));
+    metadataPromise = pageRead(TAB_LIST_READ, () => liveOrCopied(TAB_LIST, getLiveTabList));
     // A failed fetch isn't kept: the next caller tries again.
     metadataPromise.catch(() => {
       if (metadataSpreadsheetId === spreadsheetId) metadataPromise = null;
     });
   }
   return metadataPromise;
+}
+
+function getLiveTabList() {
+  return firstAnswerOr(TAB_LIST_READ, () => sheetsRequest('?fields=sheets.properties'));
 }
 
 // Drops the shared tab list, so the next reader fetches it fresh.
@@ -132,12 +178,16 @@ function getValuesNow(range, params = {}) {
 // The app's read of a range. With Works offline on, each is kept on the device, and that
 // copy answers when Google can't be reached (offline.js).
 function getValues(range, params = {}) {
-  return liveOrCopied(range, () => getLiveValues(range, params));
+  return pageRead(readKey(range, params), () => liveOrCopied(range, () => getLiveValues(range, params)));
 }
 
 // Same result as a single values.get ({ range, values }), but batched with the
 // other reads made at the same moment (see above).
 function getLiveValues(range, params = {}) {
+  return firstAnswerOr(readKey(range, params), () => batchedRead(range, params));
+}
+
+function batchedRead(range, params) {
   const key = JSON.stringify(params);
   return new Promise((resolve, reject) => {
     if (!pendingReads.has(key)) {

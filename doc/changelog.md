@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **5.0.0** | feat(nav)!: replace the section pages with cards on the home page |
+| (this commit) | 5.0.1 | perf: open pages from the rows last read |
+| `7642177` | **5.0.0** | feat(nav)!: replace the section pages with cards on the home page |
 | `4909da2` | 4.12.2 | style(ui): use singular names for headings and settings |
 | `ac4ea7c` | 4.12.1 | style(nav): use one colour along the breadcrumb |
 | `bcfeb86` | **4.12.0** | feat(account): show Account Allocation on the Account page |

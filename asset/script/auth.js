@@ -352,6 +352,16 @@ async function initAuth(onAuthChange) {
   const remaining = stored ? stored.expiresAt - Date.now() : 0;
   if (remaining <= RENEW_AHEAD_MS && renewSilently()) return;
 
+  // Signed out in another tab.
+  if (!localStorage.getItem(CONSENTED_STORAGE_KEY)) clearTabCopy();
+
+  // A token in hand reads the sheet now; Google's script is only needed for the next one.
+  const started = Boolean(accessToken) && !offlineModeOn();
+  if (started) {
+    scheduleTokenExpiry(stored.expiresAt);
+    authChangeHandler(accessToken);
+  }
+
   // Works offline: no internet, or Google's script didn't come.
   if (offlineModeOn() && (navigator.onLine === false || !await googleIdentityLoads())) {
     startedOffline = true;
@@ -381,6 +391,7 @@ async function initAuth(onAuthChange) {
     error_callback: (err) => reportTokenFailure('OAuth flow error:', err, finishTokenRequest()),
   });
 
+  if (started) return;
   if (accessToken) {
     scheduleTokenExpiry(stored.expiresAt);
     authChangeHandler(accessToken);
@@ -437,6 +448,8 @@ function signOut() {
   removeStoredKey(sessionStorage, SILENT_RENEW_LAST_KEY);
   // Nothing of this user's sheet stays on the device.
   turnOfflineModeOff().catch((err) => console.warn('Removing the offline copy failed:', err));
+  clearTabCopy();
+  Object.keys(localStorage).filter((key) => key.startsWith(FIRST_READS_PREFIX)).forEach((key) => localStorage.removeItem(key));
   clearActiveSpreadsheetId();
   clearMarketCache();
   authChangeHandler(null);
@@ -465,15 +478,13 @@ async function fetchUserInfo() {
 // tab's) comes straight back. Otherwise sign-in runs, but only inside the user's
 // click; `interactive: false` never opens a window.
 function ensureAccessToken({ interactive = true } = {}) {
-  if (!tokenClient) return Promise.resolve(null);
-
   const stored = loadStoredToken();
   if (stored && stored.expiresAt - Date.now() > TOKEN_MIN_REMAINING_MS) {
     if (stored.token !== accessToken) adoptToken(stored);
     return Promise.resolve(stored.token);
   }
 
-  if (!interactive || !hasUserActivation()) return Promise.resolve(null);
+  if (!tokenClient || !interactive || !hasUserActivation()) return Promise.resolve(null);
   // One popup, opened synchronously in the click.
   return requestTokenAndWait(signIn);
 }

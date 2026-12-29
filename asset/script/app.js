@@ -229,6 +229,11 @@ function setupKeyboardShortcuts() {
 
 // A reminder's Chrome notification, at most once a day per `key` (localStorage).
 function notifyOncePerDay(key, today, body) {
+  // Drawn from the tab's copy: only once the sheet says the same (else it is drawn again).
+  if (tabCopyShown) {
+    sheetChecked.then((answer) => { if (answer === 'same') notifyOncePerDay(key, today, body); });
+    return;
+  }
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   try {
     if (localStorage.getItem(key) === today) return;
@@ -483,7 +488,62 @@ function setLastUpdated() {
     : `Updated ${new Date().toLocaleTimeString('en-GB', { hour12: false })}`;
 }
 
+// Draws the page from the tab's copy, then checks it against the sheet: 'same' when the
+// page stands as it is, 'changed' or 'failed' when it must be drawn again.
+async function loadFromTabCopy(copy) {
+  const reads = [...copy.keys()];
+  const asked = Promise.all(reads.map((read) => {
+    const [range, params] = JSON.parse(read);
+    return params ? getLiveValues(range, params) : getLiveTabList();
+  }));
+  asked.catch(() => {});
+  tabCopyShown = true;
+  readyReads = new Map([...copy].map(([read, text]) => [read, JSON.parse(text)]));
+  await loadSheet();
+
+  const live = await asked.catch(() => null);
+  const same = Boolean(live) && reads.every((read, i) => tabCopyText(read, live[i]) === copy.get(read));
+  readyReads = null;
+  if (same) {
+    // The copy has no API keys.
+    const settings = live[reads.indexOf(readKey(SETTINGS_RANGE, VALUE_PARAMS))];
+    if (settings) lastLoadedSettings = currentSettings = parseSettings(settings.values || []);
+    tabCopyShown = false;
+    setLastUpdated();
+    checkWatchlistAlerts().catch(() => {});
+  } else {
+    resetSheetReads();
+    if (live) {
+      live.forEach((response, i) => keepTabCopy(reads[i], response));
+      readyReads = new Map(reads.map((read, i) => [read, live[i]]));
+    }
+  }
+  return same ? 'same' : live ? 'changed' : 'failed';
+}
+
 async function loadDashboard(forceRefresh = false) {
+  if (forceRefresh) {
+    readyReads = null;
+    dropFirstAnswers();
+  }
+  // Setting tidies its rows as it loads, so it waits for the sheet.
+  const copy = forceRefresh || dashboardDataLoaded || offlineModeOn() || window.ledgerSectionPage?.section === 'setting' ? null : readTabCopy();
+  let answer = null;
+  if (copy) sheetChecked = new Promise((resolve) => { answer = resolve; });
+  const checked = copy && await loadFromTabCopy(copy);
+  if (checked !== 'same') {
+    tabCopyShown = false;
+    await loadSheet(forceRefresh);
+    readyReads = null;
+  }
+  // Clicks and writes that waited for the sheet go on, now that the page is up to date.
+  answer?.(checked);
+  await afterOfflineLoad();
+  saveFirstReads();
+  routerDataLoaded();
+}
+
+async function loadSheet(forceRefresh = false) {
   clearDashboardError();
   // Refresh re-reads everything, the tab list included (sheet.js shares one per load).
   if (forceRefresh) resetSheetReads();
@@ -535,7 +595,8 @@ async function loadDashboard(forceRefresh = false) {
       // Watchlist alerts badge the Watch List and Stock tiles; the price check
       // runs in the background once the keys (settings) are in.
       ...((shows('market') || home) ? [initWatchlist(forceRefresh).then(() => {
-        settingsPromise.then(() => checkWatchlistAlerts()).catch(() => {});
+        // From the tab's copy, once the sheet has confirmed it.
+        if (!tabCopyShown) settingsPromise.then(() => checkWatchlistAlerts()).catch(() => {});
         return initStockAnalysisLog();
       })] : []),
       ...(shows('finance') ? [
@@ -572,8 +633,6 @@ async function loadDashboard(forceRefresh = false) {
     console.error('Failed to load dashboard:', err);
     showDashboardError(err.message);
   }
-  await afterOfflineLoad();
-  routerDataLoaded();
 }
 
 // `inert`, not just the CSS collapse, so a folded panel's content also leaves
@@ -706,8 +765,14 @@ function setupAuthGatedActions() {
     // Not withButtonBusy: row actions wrap their own handlers in it, and it
     // would drop the re-dispatched click.
     btn.dataset.authPending = '1';
-    ensureAccessToken().then((token) => {
+    // Nothing is edited from the tab's copy: the sheet's answer first.
+    (tabCopyShown ? sheetChecked : Promise.resolve()).then(() => ensureAccessToken()).then((token) => {
       delete btn.dataset.authPending;
+      // Its row was drawn again meanwhile, and may now be another one.
+      if (!btn.isConnected) {
+        showToast('Your sheet has changed since. Please try again.', true);
+        return;
+      }
       // No token: handleAuthChange has already shown the sign-out.
       if (!token) return;
 

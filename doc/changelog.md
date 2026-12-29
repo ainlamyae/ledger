@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **5.2.0** | feat(copyright): add a Copyright page that shows LICENSE.md |
+| (this commit) | 5.2.1 | chore(cache): raise the file version to 2 |
+| `61cd277` | **5.2.0** | feat(copyright): add a Copyright page that shows LICENSE.md |
 | `0724831` | 5.1.3 | fix(finance): keep the net worth chart still while a page loads |
 | `30a1b83` | 5.1.2 | docs: describe the new layout, addresses and settings |
 | `8642b0b` | 5.1.1 | test: drive the app in headless Chrome with made-up data |

@@ -7,8 +7,8 @@ const SETTINGS_RANGE = sheetRange(CONFIG.SHEETS.SETTINGS, 'A2:C');
 
 const CURRENCY_FORMAT = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
-// The switches' last values (0/1), so they work before sign-in; Settings replaces
-// them on load. index.html's head reads this key before first paint.
+// The switches' last values (0/1), so they work before sign-in; Setting replaces
+// them on load. page-boot.js reads this key before first paint.
 const SWITCHES_KEY = 'ledger_switches';
 
 function readCachedSwitches() {
@@ -720,7 +720,7 @@ function setupAuthGatedActions() {
 }
 
 // The view the address names: block toggles, then the tiles and breadcrumb the
-// hub/page views show (page-nav.js), then the router reading the address.
+// home/page views show (page-nav.js), then the router reading the address.
 function routeDashboard() {
   Motion.init();
   setupPanelToggles();
@@ -742,8 +742,6 @@ function bootDashboard() {
   initPageScreenshots();
   initFinancialInsight();
   initStockAnalysis();
-  // A section page has routed already (routeDashboard, before this boot step).
-  if (!window.ledgerSectionPage) routeDashboard();
   setupThemeChange();
   setupVisibilitySwitches();
   setupNotificationsButton();
@@ -756,11 +754,6 @@ function bootDashboard() {
   if (typeof APP_VERSION !== 'undefined') document.getElementById('footer-version').textContent = `v${APP_VERSION}`;
 }
 
-// A section page builds this markup after its own load, so it starts the page
-// itself. Elsewhere DOMContentLoaded, so images and the chart CDN aren't awaited.
-if (window.ledgerSectionPage) {
-  window.ledgerSectionPage.onRoute(routeDashboard);
-  window.ledgerSectionPage.onBoot(bootDashboard);
-}
-else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootDashboard);
-else bootDashboard();
+// section-page.js builds this markup after the page's own load, then runs these.
+window.ledgerPage.onRoute(routeDashboard);
+window.ledgerPage.onBoot(bootDashboard);

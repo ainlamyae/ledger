@@ -1,14 +1,14 @@
-// Section pages as a hub and pages: /finance/ shows its glance cards and one tile per
-// block, /finance/account/ that block alone under a breadcrumb. Moving between them
-// rewrites the address (router.js owns history). The home page keeps every section.
+// The home page's tiles, and each page's breadcrumb, buttons and sidebar. A section has no
+// page of its own (Setting is one): its pages are at the root, /account/, /travel/. Moving
+// between a section's pages rewrites the address (router.js owns history).
 // A wide screen gets a sidebar of every page; a phone the tiles and breadcrumb.
 
 function pageNavSections() {
-  return [...document.querySelectorAll('#main-nav a[data-section]')].map((link) => ({
-    id: link.dataset.section,
-    label: link.textContent.trim(),
-    href: link.getAttribute('href'),
-    panels: [...document.querySelectorAll(`#${link.dataset.section} > .panel[data-route]`)],
+  return Object.entries(APP_SECTIONS).map(([id, { name, path }]) => ({
+    id,
+    label: name,
+    href: path,
+    panels: [...document.querySelectorAll(`#${id} > .panel[data-route]`)],
   }));
 }
 
@@ -42,44 +42,9 @@ function onPageLinkClick(event, sectionId, panel) {
   else navigateSectionPage(panel);
 }
 
-// A hub's tile order, by page route; unlisted tiles go last.
-const TILE_ORDER = {
-  finance: ['chart', 'transaction', 'recurring', 'account'],
-  market: ['watchlist', 'portfolio', 'insight'],
-};
-
-// Tile colour (.page-tile[data-kind]); unlisted stay gray.
-const TILE_KINDS = {
-  'finance/chart': 'chart',
-  'market/watchlist': 'chart',
-  'market/stock': 'ai',
-  'market/insight': 'ai',
-};
-
-// A tile's icon, by "<section>/<page>".
-const TILE_ICONS = {
-  'finance/chart': '📈',
-  'finance/transaction': '🧾',
-  'finance/recurring': '🔁',
-  'finance/account': '🏦',
-  'market/watchlist': '👀',
-  'market/portfolio': '💼',
-  'market/insight': '🤖',
-  'track/work-time': '⏱️',
-  'track/car-service': '🚗',
-  'track/travel': '✈️',
-  'track/application': '📨',
-  'track/contact': '👥',
-  'setting/settings': '⚙️',
-};
-
-// Pages with no tile or sidebar link; their addresses still open.
-const PAGES_WITHOUT_TILES = [
-  'finance/breakdown',
-];
-
-function pageHasTile(section, panel) {
-  return !PAGES_WITHOUT_TILES.includes(`${section.id}/${panel.dataset.route}`);
+// A page's entry in the list (route.js).
+function listedPage(section, panel) {
+  return APP_SECTIONS[section.id].pages.find((page) => page.route === panel.dataset.route) ?? {};
 }
 
 // A tile link; `setup` sets its attributes before the title goes in.
@@ -94,62 +59,60 @@ function createTile(className, label, setup) {
   return tile;
 }
 
-// A section's tiles and sidebar links alike, in TILE_ORDER.
-function sectionEntries(section) {
-  const order = TILE_ORDER[section.id] || [];
-  const rank = (e) => (order.includes(e.key) ? order.indexOf(e.key) : order.length);
-  return section.panels
-    .filter((panel) => pageHasTile(section, panel) && !panel.dataset.tileHost)
-    .map((panel) => ({ key: panel.dataset.route, label: routedHeadingText(panel), panel }))
-    .sort((a, b) => rank(a) - rank(b));
+// Tiles and sidebar links alike: the home page's main card ('home') or Track's ('track').
+function listEntries(name) {
+  return pageNavSections().flatMap((section) => {
+    const listed = APP_SECTIONS[section.id];
+    return (listed.route ? [listed] : listed.pages)
+      .filter((page) => page.tile !== false && !page.host && Boolean(listed.home || page.home) === (name === 'home'))
+      .map(({ route, name: label, icon, tint }) => ({ label, icon, tint, section, panel: section.panels.find((panel) => panel.dataset.route === route) }));
+  });
 }
 
 // Sets an entry's link attributes and click handling on `el`.
-function setEntryLink(el, section, entry) {
-  setPageLink(el, section, entry.panel);
-  el.addEventListener('click', (event) => onPageLinkClick(event, section.id, entry.panel));
+function setEntryLink(el, { section, panel }) {
+  setPageLink(el, section, panel);
+  el.addEventListener('click', (event) => onPageLinkClick(event, section.id, panel));
 }
 
-// A card of tiles under its title.
-function createTileCard(section, title, entries) {
-  const grid = document.createElement('nav');
-  grid.className = 'page-tiles icon-tiles';
-  grid.setAttribute('aria-label', `${title} pages`);
-  entries.forEach((entry) => {
+function fillTileGrid(grid, entries) {
+  const tiles = entries.map((entry) => {
     const tile = createTile('page-tile icon-tile', entry.label, (el) => {
-      const kind = TILE_KINDS[`${section.id}/${entry.key}`];
-      if (kind) el.dataset.kind = kind;
-      const icon = Object.assign(document.createElement('span'), { className: 'page-tile-icon', textContent: TILE_ICONS[`${section.id}/${entry.key}`] ?? '📄' });
+      if (entry.tint) el.dataset.kind = entry.tint;
+      const icon = Object.assign(document.createElement('span'), { className: 'page-tile-icon', textContent: entry.icon });
       icon.setAttribute('aria-hidden', 'true');
       el.appendChild(icon);
     });
-    setEntryLink(tile, section, entry);
-    grid.appendChild(tile);
+    setEntryLink(tile, entry);
+    return tile;
   });
-  const card = document.createElement('div');
-  card.className = 'card';
-  const heading = document.createElement('h3');
-  heading.textContent = title;
-  card.append(heading, grid);
-  return card;
+  grid.replaceChildren(...tiles);
 }
 
-// The same card on the home page and the section's hub.
-function buildPageTiles(section) {
-  const card = createTileCard(section, section.label, sectionEntries(section));
-  // data-tile-host puts a tile elsewhere (Stock's among Insight's modes).
-  section.panels.filter((panel) => pageHasTile(section, panel) && panel.dataset.tileHost).forEach((panel) => {
-    const host = document.getElementById(panel.dataset.tileHost);
-    if (!host) return;
+// A card of tiles, under its group's glance cards if it has any, headed by `title`.
+function buildTileCard(groupId, entries, label, title) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.append(Object.assign(document.createElement('h3'), { textContent: title }));
+  const grid = document.createElement('nav');
+  grid.className = 'page-tiles icon-tiles';
+  grid.setAttribute('aria-label', label);
+  card.append(grid);
+  const group = document.getElementById(groupId);
+  group.insertBefore(card, group.querySelector(':scope > .panel'));
+  fillTileGrid(grid, entries);
+}
+
+// A page with a `host` has its tile there (Stock's among Insight's modes).
+function buildHostedTiles(section) {
+  section.panels.filter((panel) => listedPage(section, panel).host).forEach((panel) => {
+    const { host, tint } = listedPage(section, panel);
     const tile = createTile('page-tile', routedHeadingText(panel), (el) => {
-      const kind = TILE_KINDS[`${section.id}/${panel.dataset.route}`];
-      if (kind) el.dataset.kind = kind;
+      if (tint) el.dataset.kind = tint;
     });
-    setEntryLink(tile, section, { key: panel.dataset.route, panel });
-    host.appendChild(tile);
+    setEntryLink(tile, { section, panel });
+    document.getElementById(host).appendChild(tile);
   });
-  document.getElementById(section.id).insertBefore(card, section.panels[0] || null);
-  renderPageBadges();
 }
 
 // --- Badges ("A<T $13", "28d", "Log") on a tile's corner and after its breadcrumb.
@@ -202,7 +165,7 @@ function renderPageBadges() {
   else crumb.querySelector(':scope > .page-badge')?.remove();
 }
 
-// "Ledger / Finance / Account": every level above the current one links back.
+// "Ledger / Travel": every level above the current one links back.
 function createCrumb(className, id = null) {
   const crumb = document.createElement('nav');
   if (id) crumb.id = id;
@@ -253,12 +216,6 @@ function buildHomeCrumb() {
 function buildPageCrumb(section) {
   const group = document.getElementById(section.id);
   const crumb = createCrumb('page-crumb');
-  // On the hub the section is the current level, so its link and separator hide.
-  const back = document.createElement('a');
-  back.className = 'page-crumb-back';
-  back.href = section.href;
-  back.textContent = section.label;
-  back.addEventListener('click', (event) => onPageLinkClick(event, section.id, null));
   // On a view's page (Insight's Plan) the block is a link too, back to its page.
   const block = document.createElement('a');
   block.className = 'page-crumb-block';
@@ -268,14 +225,11 @@ function buildPageCrumb(section) {
   blockSeparator.hidden = true;
   const current = document.createElement('span');
   current.className = 'page-crumb-current';
-  // A solo section's block is the section, so it isn't named twice.
-  if (group.hasAttribute('data-solo')) crumb.append(crumbHomeLink(), crumbSeparator(), block, blockSeparator, current);
-  else crumb.append(crumbHomeLink(), crumbSeparator(), back, crumbSeparator('page-crumb-back'), block, blockSeparator, current);
-  crumb.prepend(crumbIcon());
+  crumb.append(crumbIcon(), crumbHomeLink(), crumbSeparator(), block, blockSeparator, current);
   group.insertBefore(crumb, group.firstChild);
 }
 
-function buildSideNav(sections) {
+function buildSideNav() {
   const aside = document.createElement('aside');
   aside.id = 'side-nav';
   aside.className = 'side-nav';
@@ -284,30 +238,29 @@ function buildSideNav(sections) {
   const links = document.createElement('div');
   links.className = 'side-nav-links';
   aside.appendChild(links);
-  sections.forEach((section) => {
-    const solo = soloPanel(section.id);
-    const heading = document.createElement('a');
-    heading.className = 'side-nav-page side-nav-section';
-    heading.href = section.href;
-    heading.dataset.section = section.id;
-    heading.textContent = section.label;
-    heading.addEventListener('click', (event) => onPageLinkClick(event, section.id, solo));
-    links.appendChild(heading);
-    // Settings is one page, so its heading is the link.
-    if (solo) return;
-    // Same entries and order as the section's tiles.
-    sectionEntries(section).forEach((entry) => {
-      const link = document.createElement('a');
-      link.className = 'side-nav-page side-nav-child';
-      link.style.setProperty('--depth', 1);
-      setEntryLink(link, section, entry);
-      link.textContent = entry.label;
-      links.appendChild(link);
-    });
-  });
   document.body.appendChild(aside);
   document.body.classList.add('with-side-nav');
+  fillSideNav();
   initSideNavToggle();
+}
+
+// Same entries and order as home's tiles: the main card's, then Track over its own.
+function fillSideNav() {
+  const link = (entry, child) => {
+    const a = document.createElement('a');
+    a.className = `side-nav-page${child ? ' side-nav-child' : ''}`;
+    if (child) a.style.setProperty('--depth', 1);
+    setEntryLink(a, entry);
+    a.textContent = entry.label;
+    return a;
+  };
+  // Track's name only heads its links.
+  const heading = Object.assign(document.createElement('span'), { className: 'side-nav-page side-nav-section', textContent: APP_SECTIONS.track.name });
+  document.querySelector('.side-nav-links').replaceChildren(
+    ...listEntries('home').map((entry) => link(entry, false)),
+    heading,
+    ...listEntries('track').map((entry) => link(entry, true)),
+  );
 }
 
 // The logo row's toggle, remembered in this browser (theme-boot.js reads it too).
@@ -366,17 +319,21 @@ function setupCrumbIcon(link, goHome = null) {
   });
 }
 
-// Marks the current section and page in the sidebar and fills the breadcrumb.
-function updatePageNav(panel) {
+// Marks the current page in the sidebar.
+function markSideNav(panel) {
   const sectionId = window.ledgerSectionPage?.section ?? null;
   document.querySelectorAll('#side-nav a').forEach((link) => {
-    const isSection = link.classList.contains('side-nav-section');
-    const current = link.dataset.section === sectionId
-      && (isSection ? !panel || panel === soloPanel(sectionId) : panel?.dataset.route === link.dataset.route);
+    const current = link.dataset.section === sectionId && panel?.dataset.route === link.dataset.route;
     link.classList.toggle('active', current);
     if (current) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+}
+
+// The sidebar's mark, the bottom bar and the breadcrumb.
+function updatePageNav(panel) {
+  const sectionId = window.ledgerSectionPage?.section ?? null;
+  markSideNav(panel);
   updateActionBar();
   if (sectionId) {
     const section = navSection(sectionId);
@@ -401,12 +358,16 @@ function initPageNav() {
   initActionBars();
   liftFormActions();
   const sections = pageNavSections();
-  buildSideNav(sections);
-  // Home: every section's tiles under its glance cards; each opens that page.
+  buildSideNav();
+  // Home: the main card under the glance cards, then Track's.
   if (!window.ledgerSectionPage) {
     document.documentElement.classList.add('home-hub');
     buildHomeCrumb();
-    sections.forEach(buildPageTiles);
+    buildTileCard('finance', listEntries('home'), 'Finance pages', APP_SECTIONS.finance.name);
+    buildTileCard('track', listEntries('track'), 'Track pages', APP_SECTIONS.track.name);
+    // Their tiles are on the main card.
+    ['market', 'setting'].forEach((id) => { document.getElementById(id).hidden = true; });
+    renderPageBadges();
     return;
   }
   const section = sections.find((s) => s.id === window.ledgerSectionPage.section);
@@ -415,8 +376,7 @@ function initPageNav() {
   section.panels.forEach(groupHeaderActions);
   section.panels.forEach(liftPageActions);
   section.panels.forEach(liftSelectionBar);
-  buildPageTiles(section);
-  buildHubBar(section);
+  buildHostedTiles(section);
   buildPageCrumb(section);
   // The form pages' crumb; updateFormPage moves it into the open form.
   document.body.appendChild(createCrumb('page-crumb form-crumb', 'form-crumb'));
@@ -435,15 +395,17 @@ function formCrumbLink(text, href, onClick) {
   return a;
 }
 
-// "Ledger / Finance / Transaction / Log" over a form page; its links close the form.
+// "Ledger / Travel / Log" over a form page; its links close the form.
 function updateFormCrumb(panel, steps) {
   const crumb = document.getElementById('form-crumb');
   const section = navSection(window.ledgerSectionPage?.section);
   if (!crumb || !section) return;
   crumb.textContent = '';
-  crumb.append(crumbIcon(), crumbHomeLink(), crumbSeparator(), formCrumbLink(section.label, section.href, () => closeFormPages(null)));
+  crumb.append(crumbIcon(), crumbHomeLink());
+  if (!isCardSection(section.id)) crumb.append(crumbSeparator(), formCrumbLink(section.label, section.href, () => closeFormPages(null)));
   const blockHref = panel && pageHref(section, panel);
-  if (panel) {
+  // Setting's block is its section, so it isn't named twice.
+  if (panel && !soloPanel(section.id)) {
     crumb.append(crumbSeparator(), formCrumbLink(routedHeadingText(panel), blockHref, () => closeFormPages(panel)));
   }
   // Levels between the block and the current one link too.
@@ -526,20 +488,12 @@ function liftFormActions() {
   });
 }
 
-// A hub's bar: just its ❌.
-function buildHubBar(section) {
-  const bar = document.createElement('div');
-  bar.className = 'panel-actions hub-actions';
-  bar.appendChild(createPageClose());
-  document.getElementById(section.id).appendChild(bar);
-}
-
 function currentActionBar() {
   if (!window.ledgerSectionPage) return null;
   const formBar = document.querySelector('html[data-form-page] .modal.form-page .modal-actions');
   if (formBar) return formBar;
   const panel = document.querySelector(`#${window.ledgerSectionPage.section} > .panel.page-active`);
-  if (!panel) return document.querySelector(`#${window.ledgerSectionPage.section} > .hub-actions`);
+  if (!panel) return null;
   // A selection bar lifted into the header group shows inside that group's bar.
   const selectionBar = panel.querySelector(VISIBLE_SELECTION_BAR_SELECTOR);
   if (selectionBar && !selectionBar.closest('.panel-header-actions')) return selectionBar;
@@ -594,8 +548,7 @@ function onPageActionClose(event) {
     history.back();
     return;
   }
-  // Opened by its address: up a level. A view to its block, a block to the hub, a hub
-  // (or a solo block) home.
+  // Opened by its address: up a level. A view to its block, a block home.
   const panel = currentRoutedPanel();
   const blockPanel = panel && currentRouteView(panel) ? panel : null;
   if (!panel || (!blockPanel && soloPanel(window.ledgerSectionPage.section))) {

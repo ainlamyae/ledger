@@ -1,11 +1,11 @@
-// Addresses <wrapper>/<block>/<button>/ (finance/transaction/log/), from index.html's
-// data-route slugs; each is a real stub page (script/build_routes.py), so a reload
+// Addresses <block>/<button>/ (travel/log/), from the page list
+// (route.js); each is a real stub page (script/page.cjs), so a reload
 // lands on the same block or form. A block or view (data-route-view) rewrites the
 // address; a form adds a history step, so Back closes it.
 //
-// A row's Edit is <wrapper>/<block>/<record>/[<view>/]: no stub, so 404.html loads
+// A row's Edit is <block>/<record>/[<view>/]: no stub, so 404.html loads
 // the section page and the block's registerRecordRoute opens the row.
-// A data-solo section (Settings) is its one block: <wrapper>/<button>/, no block slug.
+// Setting is its section's one block: <wrapper>/<button>/, no block slug.
 // Forms can stack; history.state.depth counts the ones open at each step.
 
 const routerRoot = new URL('.', document.baseURI).href;
@@ -142,20 +142,23 @@ function routedSectionId(panel) {
   return panel ? panel.closest('.panel-group').id : window.ledgerSectionPage.section;
 }
 
-// A data-solo section's one block, or null.
+// The one block of a section that is itself a page (Setting), or null.
 function soloPanel(sectionId) {
-  return document.querySelector(`#${sectionId}[data-solo] > .panel[data-route]`);
+  const { route } = APP_SECTIONS[sectionId];
+  return route ? document.querySelector(`#${sectionId} > .panel[data-route="${route}"]`) : null;
+}
+
+// Whether a section is only a name on the home page, with no page, address or breadcrumb step.
+function isCardSection(sectionId) {
+  return Boolean(APP_SECTIONS[sectionId].card);
 }
 
 function routeUrl(panel = null, steps = []) {
   const sectionId = routedSectionId(panel);
-  const wrapper = document
-    .querySelector(`#main-nav a[data-section="${sectionId}"]`)
-    .getAttribute('href');
   const blockSlug = soloPanel(sectionId) ? null : panel?.dataset.route;
   const parts = [blockSlug, ...steps.map((step) => step.slug)]
     .filter(Boolean).map((slug) => `${slug}/`).join('');
-  return `${routerRoot}${wrapper}${parts}`;
+  return `${routerRoot}${APP_SECTIONS[sectionId].path}${parts}`;
 }
 
 function routedHeadingText(panel) {
@@ -166,12 +169,11 @@ function routedHeadingText(panel) {
     .trim();
 }
 
-// "Finance — Transaction — Log — Ledger": the same trail as the address.
+// "Travel — Log — Ledger": the same trail as the address.
 function routeTitle(panel = null, steps = []) {
   const sectionId = routedSectionId(panel);
-  const wrapper = document.querySelector(`#${sectionId} .panel-group-title`);
   const block = panel && !soloPanel(sectionId) ? routedHeadingText(panel) : null;
-  return [wrapper?.textContent.trim(), block, ...steps.map((step) => step.label), 'Ledger']
+  return [isCardSection(sectionId) ? null : APP_SECTIONS[sectionId].name, block, ...steps.map((step) => step.label), 'Ledger']
     .filter(Boolean)
     .join(' — ');
 }
@@ -213,15 +215,14 @@ function routeHit(element) {
   return panel && panel.querySelector('h2') === heading ? { panel, button: null } : null;
 }
 
-// --- Hub and pages (section pages only; see page-nav.js) ----------------------
-// <html data-page="hub"> shows the glance cards and tiles, "block" one block alone;
-// which follows the address. `view`: the view being shown, when known before its
-// button runs (Back/Forward).
+// --- Pages (not home; see page-nav.js) ----------------------------------------
+// One block alone, which follows the address. `view`: the view being shown, when known
+// before its button runs (Back/Forward).
 function showSectionPage(panel, view) {
   if (!window.ledgerSectionPage) return;
   const section = routedSection();
   const motion = Motion.capturePage(panel, section, view);
-  document.documentElement.dataset.page = panel ? 'block' : 'hub';
+  document.documentElement.dataset.page = 'block';
   document.querySelectorAll(`#${routedSectionId(null)} > .panel[data-route]`).forEach((p) => {
     const active = p === panel;
     p.classList.toggle('page-active', active);
@@ -280,6 +281,10 @@ function runPageShow(panel) {
 
 // A tile, sidebar link or breadcrumb: one history step, no reload.
 function navigateSectionPage(panel) {
+  if (!panel && isCardSection(routedSectionId(null))) {
+    location.href = routerRoot;
+    return;
+  }
   pushPageEntry(routeUrl(panel));
   Motion.prepareNavigation(panel, routedSection());
   resetRouteViews();
@@ -392,7 +397,7 @@ function openFormStep(panel, step) {
   closeFormPages(panel, () => openRecordRoute(panel, step.slug));
 }
 
-// Closes every form page in one history step back, then shows `panel`'s page (hub for null).
+// Closes every form page in one history step back, then shows `panel`'s page (home for null).
 function closeFormPages(panel, then = null) {
   const forms = routedForms.splice(0);
   const steps = Math.min(forms.length, history.state?.depth || 0);
@@ -467,6 +472,8 @@ function routeFromLocation() {
   const solo = soloPanel(routedSectionId(null));
   // A solo section's address has no block slug: its block is implied.
   if (solo) parts.splice(1, 0, solo.dataset.route);
+  // A card's has no wrapper.
+  if (isCardSection(routedSectionId(null))) parts.unshift('');
   const [, blockSlug, buttonSlug, subSlug] = parts;
   const panel = solo || (blockSlug ? routedPanel(blockSlug) : null);
   const button = panel && buttonSlug ? panel.querySelector(`button[data-route="${buttonSlug}"]`) : null;

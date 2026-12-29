@@ -144,7 +144,7 @@ async function initWorkTime(forceRefresh = false) {
     document.getElementById('log-today-btn').addEventListener('click', () => {
       openWorkTimeForm(isoFromDate(new Date()));
     });
-    // track/work-time/<date>/ opens that day's Edit, logged or not.
+    // work-time/<date>/ opens that day's Edit, logged or not.
     registerRecordRoute('work-time', (slug, sub) => {
       if (sub || !/^\d{4}-\d{2}-\d{2}$/.test(slug)) return null;
       openWorkTimeForm(slug);

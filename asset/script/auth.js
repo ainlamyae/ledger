@@ -309,12 +309,12 @@ function waitForGoogleIdentity() {
   return new Promise((resolve) => script.addEventListener('load', resolve, { once: true }));
 }
 
-// Whether it came. A section page waited for every script before this; home hasn't.
+// Whether it came.
 const GOOGLE_IDENTITY_WAIT_MS = 6000;
 
 function googleIdentityLoads() {
   const loaded = () => Boolean(window.google?.accounts?.oauth2);
-  if (loaded() || window.ledgerSectionPage) return Promise.resolve(loaded());
+  if (loaded()) return Promise.resolve(true);
   const script = document.querySelector('script[src^="https://accounts.google.com/gsi/client"]');
   return new Promise((resolve) => {
     const done = () => resolve(loaded());

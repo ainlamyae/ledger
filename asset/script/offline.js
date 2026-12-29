@@ -122,32 +122,32 @@ async function completeSheetCopy() {
 
 // --- The app's copy ----------------------------------------------------------
 
-// The files index.html names, those loaded on first use, then the pages that lead to
+// The files app.html names, those loaded on first use, then the pages that lead to
 // them, so what is kept always belongs together; older ones go last. Again only after an
 // update, or a day.
 async function keepAppFiles() {
   const cache = await caches.open(APP_CACHE);
   const at = (path) => new URL(path, document.baseURI).href;
   const kept = readStoredJson(localStorage, OFFLINE_FILES_KEY);
-  if (kept?.version === APP_VERSION && Date.now() - kept.at < OFFLINE_RENEW_MS && await cache.match(at('index.html'))) return;
+  if (kept?.version === APP_VERSION && Date.now() - kept.at < OFFLINE_RENEW_MS && await cache.match(at('app.html'))) return;
 
-  const res = await fetch('index.html', { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`index.html returned ${res.status}`);
+  const res = await fetch('app.html', { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`app.html returned ${res.status}`);
   const html = await res.text();
   const page = new DOMParser().parseFromString(html, 'text/html');
-  const files = [...page.querySelectorAll('script[src], link[rel="stylesheet"], link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')]
+  const files = [...page.querySelectorAll('script[src], link[rel="stylesheet"]'), ...document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"], script[src*="section-page.js"]')]
     .map((el) => at(el.getAttribute('src') || el.getAttribute('href')))
-    .concat(at('asset/script/section-page.js'), CHART_GEO_URL, WORLD_TOPOLOGY_URL)
+    .concat(CHART_GEO_URL, WORLD_TOPOLOGY_URL)
     .filter((url) => url.startsWith(at('.')) || url.startsWith('https://cdn.jsdelivr.net/'));
   await Promise.all(files.map(async (url) => {
-    // A library's address names its version.
-    if (url.includes('@') && await cache.match(url)) return;
+    // Its address changes with its version (?v=, @).
+    if (/[?@]/.test(url) && await cache.match(url)) return;
     await cache.add(new Request(url, { cache: 'no-cache' }));
   }));
   const pages = [at('.'), at('404.html')];
   await cache.addAll(pages.map((url) => new Request(url, { cache: 'no-cache' })));
-  await cache.put(at('index.html'), new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
-  const current = new Set([...files, ...pages, at('index.html')]);
+  await cache.put(at('app.html'), new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+  const current = new Set([...files, ...pages, at('app.html')]);
   await Promise.all((await cache.keys()).filter(({ url }) => !current.has(url)).map((request) => cache.delete(request)));
   writeStoredJson(localStorage, OFFLINE_FILES_KEY, { version: APP_VERSION, at: Date.now() });
 }

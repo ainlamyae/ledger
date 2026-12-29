@@ -1,5 +1,5 @@
 // motion.js — every animation in Ledger, in one place: the timing, the CSS
-// motion rules, and the code that plays them. Loaded in <head> (index.html and
+// motion rules, and the code that plays them. Loaded in <head> (app.html and
 // every section stub) so its rules and the cross-page transition are in before
 // the first paint. Other files only call window.Motion; none animates itself.
 //
@@ -60,7 +60,7 @@
 
   // Same-rank sections, left to right: the nav's order, Setting (account menu) last.
   // Listed here because a section page has no nav yet when it's revealed.
-  const SECTION_ORDER = ['finance', 'market', 'track', 'setting'];
+  const SECTION_ORDER = Object.keys(APP_SECTIONS);
 
   // ── 2. Stylesheet ─────────────────────────────────────────────────────────
 
@@ -226,11 +226,13 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   const MOVE_WAIT_MAX_MS = 3000; // longest a building page holds both pages still
   const MOVE_CLEAR_FAILSAFE_MS = SWIPE_IN.duration * SIDEWAYS_MAX_SCALE + 4000;
 
-  // Address parts under the app root: ['finance', 'account'], [] for home.
+  // Address parts under the app root, led by the section: ['finance', 'account'], [] for home.
   function addressParts(url) {
     const root = new URL('.', document.baseURI).pathname;
     const path = new URL(url, location.href).pathname;
-    return (path.startsWith(root) ? path.slice(root.length) : path).split('/').filter(Boolean);
+    const parts = (path.startsWith(root) ? path.slice(root.length) : path).split('/').filter(Boolean);
+    const card = SECTION_ORDER.find((id) => APP_SECTIONS[id].card && APP_SECTIONS[id].pages.some((page) => page.route === parts[0]));
+    return card ? [card, ...parts] : parts;
   }
 
   // The move between two addresses: sideways between sections (menu order),
@@ -263,9 +265,8 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
   const cameFrom = arrivedFrom();
   let loadMove = cameFrom && moveBetween(cameFrom.url, location.href);
   let leftAtY = cameFrom?.y || 0;
-  const isSectionPage = SECTION_ORDER.includes(addressParts(location.href)[0]);
-  let pendingMove = loadMove && isSectionPage ? loadMove : null;
-  // A section page builds itself after load, before or after the reveal.
+  let pendingMove = loadMove || null;
+  // A page builds itself after load, before or after the reveal.
   let revealed = !('onpagereveal' in window); // no reveal event coming: act on build
   let built = false;
   let viewMoving = false; // a page transition is carrying this load
@@ -312,7 +313,7 @@ html[data-move-wait]::view-transition-old(app-page), html[data-move-wait]::view-
     else {
       viewMoving = true;
       pendingMove = null;
-      if (isSectionPage && !built) {
+      if (!built) {
         html.dataset.moveWait = '';
         setTimeout(() => delete html.dataset.moveWait, MOVE_WAIT_MAX_MS);
       }

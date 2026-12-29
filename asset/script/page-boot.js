@@ -1,14 +1,14 @@
-// index.html's start-up, before first paint (after theme-boot.js).
+// app.html's start-up, before first paint (after theme-boot.js).
 
 // Always start at the top: panels re-render fresh on every load.
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
-// The hub/page layout before first paint; page-nav.js and router.js fill in the rest.
+// The home or page layout before first paint; page-nav.js and router.js fill in the rest.
 if (!window.ledgerSectionPage) {
     document.documentElement.classList.add('home-hub');
 } else {
     document.documentElement.classList.add('section-pages');
-    document.documentElement.dataset.page = window.ledgerSectionPage.route.length ? 'block' : 'hub';
+    document.documentElement.dataset.page = 'block';
 }
 
 // A service worker only while Works offline is on (offline.js).

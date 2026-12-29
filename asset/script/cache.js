@@ -77,7 +77,7 @@ async function clearCacheAndReload() {
 
     const ownFiles = [
       location.href,
-      new URL('index.html', document.baseURI).href,
+      new URL('app.html', document.baseURI).href,
       ...[...document.querySelectorAll('script[src], link[rel="stylesheet"][href]')]
         .map((el) => el.src || el.href),
     ].filter((url) => new URL(url).origin === location.origin);

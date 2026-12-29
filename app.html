@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://apis.google.com https://cdn.jsdelivr.net/npm/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/ https://api.groq.com https://openrouter.ai https://api.twelvedata.com https://www.alphavantage.co https://finnhub.io; frame-src https://accounts.google.com/gsi/ https://docs.google.com https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- The app's one copy of its markup. Every page is a stub that builds itself from this
+     file (asset/script/section-page.js), so it isn't a page to open by itself. -->
+<title>Ledger</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="asset/style/style.css?v=ledger-1">
+<script src="asset/script/theme-boot.js?v=ledger-1"></script>
+<script src="asset/script/route.js?v=ledger-1"></script>
+<script src="asset/script/motion.js?v=ledger-1"></script>
+<script src="asset/script/page-boot.js?v=ledger-1"></script>
+</head>
+
+<body>
+
+<div id="app-backdrop" aria-hidden="true"></div>
+
+<header>
+    <h1><a href="." class="logo-link" title="All sections"><span class="logo-text">Ledger</span></a><!-- Wide screens: sidebar toggle (initSideNavToggle). --><button type="button" id="side-nav-toggle" class="side-nav-toggle" title="Hide sidebar" aria-label="Hide sidebar" aria-controls="side-nav" aria-expanded="true"><svg class="side-nav-toggle-icon" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/></svg></button></h1>
+
+    <!-- The bottom bar: the account button sits on it. Tiles, breadcrumb and sidebar lead to the pages. -->
+    <div id="main-nav" class="nav"></div>
+    <div class="header-actions">
+        <button id="signin-btn" class="btn" title="Sign in" aria-label="Sign in">🔑</button>
+
+        <div id="account-menu" class="account-menu" hidden>
+            <!-- Avatar; adds name and email on wide screens. -->
+            <button id="account-menu-btn" class="account-avatar-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+                <img id="account-avatar-img" class="account-avatar" alt="" hidden>
+                <span id="account-avatar-fallback" class="account-avatar account-avatar-fallback"></span>
+                <span class="account-btn-text">
+                    <span id="account-btn-name" class="account-menu-name"></span>
+                    <span id="account-btn-email" class="account-menu-email"></span>
+                </span>
+            </button>
+
+            <div id="account-menu-dropdown" class="account-menu-dropdown" hidden>
+                <div class="account-menu-info">
+                    <div id="account-menu-name" class="account-menu-name"></div>
+                    <div id="account-menu-email" class="account-menu-email"></div>
+                    <span id="last-updated" class="last-updated"></span>
+                </div>
+
+                <div class="settings-switches">
+                    <button id="refresh-btn" class="account-menu-item" hidden>Refresh data</button>
+                    <button id="clear-cache-btn" class="account-menu-item" title="Re-download the app's own files and reload — for when the browser is still running an older version">Clear cache</button>
+                    <label class="switch-row" title="Open the app and log transactions without internet"><span>Works offline</span><input type="checkbox" role="switch" id="offline-switch" class="switch"></label>
+                    <button id="offline-send-btn" class="account-menu-item" hidden></button>
+                    <label class="switch-row" id="privacy-toggle-row"><span>Amounts</span><input type="checkbox" role="switch" id="privacy-toggle" class="switch"></label>
+                </div>
+
+                <button id="rename-sheet-btn" class="account-menu-item">Rename Ledger file</button>
+                <button id="switch-sheet-btn" class="account-menu-item">Switch spreadsheet</button>
+                <button id="open-sheet-btn" class="account-menu-item">Open in Google Sheets</button>
+                <button id="notifications-btn" class="account-menu-item" hidden title="Let Chrome show Work Time, Car Service and Recurring daily reminders">Enable notifications</button>
+                <button id="signout-btn" class="account-menu-item account-menu-item-divider">Sign out</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div id="file-gate" class="gate" hidden>
+    <div class="landing">
+        <div class="landing-hero">
+            <h1>Connect your Ledger spreadsheet</h1>
+            <p>New here? Make your own copy of the Ledger template, then select it below. Already have one? Select it directly.</p>
+            <button id="get-template-btn" class="btn">Get the Template</button>
+            <button id="select-sheet-btn" class="btn btn-primary">Select my Ledger</button>
+            <p id="file-gate-status" class="status" hidden></p>
+        </div>
+    </div>
+</div>
+
+<div id="dashboard" class="container">
+
+    <section id="finance" class="panel-group">
+        <h2 class="panel-group-title">Finance</h2>
+
+        <div class="cards">
+            <div class="card finance-summary-card">
+                <h3>Summary</h3>
+                <div class="widget-row"><span>Net Worth</span><span class="value" id="net-worth">—</span></div>
+                <div class="widget-row"><span id="cashflow-label">Monthly Cash Flow</span><span class="value" id="savings-value">—</span></div>
+                <div class="widget-row"><span id="income-label">Monthly Income</span><span class="value income" id="income-value">—</span></div>
+                <div class="widget-row"><span id="expenses-label">Monthly Expenditure</span><span class="value expense" id="expenses-value">—</span></div>
+            </div>
+
+            <!-- Full width: Cumulative Net Worth line. -->
+            <div class="card finance-trend-card">
+                <h3>Cumulative Net Worth</h3>
+                <div class="chart-box chart-box-glance chart-box-flush">
+                    <canvas id="finance-glance-networth-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" data-route="chart">
+        <div class="panel-header">
+            <h2>Chart</h2>
+            <button type="button" data-screenshot="finance-chart" class="btn btn-icon panel-header-btn" title="Screenshot the whole page: save to the phone's gallery, or download on a laptop" aria-label="Screenshot">📤</button>
+        </div>
+
+        <!-- Range row for Net Worth and Expenditure Trend. -->
+        <div class="panel-section card">
+            <h3>Range</h3>
+            <div class="pagination panel-range" id="finance-trend-range"></div>
+        </div>
+
+        <div class="panel-section card">
+            <h3>Cumulative Net Worth</h3>
+            <div class="chart-box chart-box-flush">
+                <canvas id="savings-trend-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel-section card">
+            <h3>Category Expenditure Trend</h3>
+            <div class="chart-box chart-box-flush">
+                <canvas id="expense-breakdown-trend-chart"></canvas>
+            </div>
+            <div class="donut-legend" id="expense-breakdown-trend-legend"></div>
+        </div>
+
+        <div class="panel-section card">
+            <h3>Average Monthly Spending by Category</h3>
+            <div class="chart-box chart-box-flush">
+                <canvas id="spending-trend-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel-section card">
+            <h3>Spending Breakdown by Category</h3>
+            <div class="donut-grid">
+                <div class="donut-item">
+                    <h4>Last Month</h4>
+                    <div class="chart-box chart-box-donut">
+                        <canvas id="spending-breakdown-lastmonth-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="donut-item">
+                    <h4>Last Quarter</h4>
+                    <div class="chart-box chart-box-donut">
+                        <canvas id="spending-breakdown-quarter-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="donut-item">
+                    <h4>Last Year</h4>
+                    <div class="chart-box chart-box-donut">
+                        <canvas id="spending-breakdown-year-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="donut-item">
+                    <h4>Lifelong</h4>
+                    <div class="chart-box chart-box-donut">
+                        <canvas id="spending-breakdown-lifelong-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="donut-legend" id="spending-trend-legend"></div>
+        </div>
+
+        <!-- A donut per spending type. -->
+        <div class="panel-section" id="type-breakdown-container"></div>
+
+        <div class="panel-section card">
+            <h3>Account Allocation</h3>
+            <div class="chart-box chart-box-flush">
+                <canvas id="account-composition-chart"></canvas>
+            </div>
+            <div class="donut-legend" id="account-composition-legend"></div>
+            <div class="donut-legend" id="account-composition-institution-legend"></div>
+        </div>
+    </div>
+
+        <div class="panel" data-route="transaction">
+            <div class="panel-header">
+                <h2>Transaction</h2>
+                <button id="add-transaction-btn" data-route="log" class="btn btn-icon panel-header-btn" title="Log a transaction" aria-label="Log">📝</button>
+            </div>
+
+            <button id="import-csv-btn" class="btn btn-icon" hidden title="Import CSV" aria-label="Import CSV">📥</button>
+            <input type="file" id="import-csv-input" accept=".csv" hidden>
+
+            <div class="panel-section card">
+                <h3>Transaction</h3>
+                <div class="export-date-range">
+                    <label>From
+                        <input type="date" id="export-date-from">
+                    </label>
+                    <label>To
+                        <input type="date" id="export-date-to">
+                    </label>
+                </div>
+
+                <div class="filters">
+                    <select id="tx-account-filter"></select>
+                    <input type="text" id="tx-payee-filter" list="tx-payee-options" placeholder="Payee">
+                    <select id="tx-category-filter"></select>
+                    <input type="text" id="tx-description-filter" placeholder="Description">
+                </div>
+
+                <div id="tx-advanced-filters">
+                    <form id="export-form">
+                        <div id="export-filters"></div>
+                        <datalist id="export-account-options"></datalist>
+
+                        <button type="button" id="export-add-filter-btn" class="btn btn-primary">Add Filter</button>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="transactions-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="tx-select-all" aria-label="Select all transactions on this page"></th>
+                                <th class="sortable" data-sort="date">Date</th>
+                                <th class="sortable" data-sort="account">Account</th>
+                                <th class="sortable" data-sort="payee">Payee</th>
+                                <th class="sortable" data-sort="category">Category</th>
+                                <th class="sortable" data-sort="description">Description</th>
+                                <th class="sortable" data-sort="amount">Amount</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="transactions-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="tx-pagination"></div>
+            </div>
+
+            <div class="panel-actions" id="tx-bulk-actions" hidden>
+                <span id="tx-bulk-summary"></span>
+                <button id="tx-bulk-edit-btn" class="btn btn-icon" title="Edit Selected" aria-label="Edit Selected">✏️</button>
+                <button id="tx-bulk-delete-btn" class="btn btn-icon" title="Delete Selected" aria-label="Delete Selected">🗑️</button>
+                <button type="button" class="btn modal-close page-action-close" title="Clear selection" aria-label="Clear selection">❌</button>
+            </div>
+        </div>
+
+        <div class="panel" data-route="account">
+            <div class="panel-header">
+                <h2>Account</h2>
+                <button id="transfer-funds-btn" data-route="transfer" class="btn btn-icon panel-header-btn" title="Transfer: move money between two of your own accounts" aria-label="Transfer">🔀</button>
+                <button id="add-account-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add an account" aria-label="Add">➕</button>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Account</h3>
+                <div class="table-responsive">
+                    <table id="accounts-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="name">Account Name</th>
+                                <th class="sortable" data-sort="institution">Institution</th>
+                                <th class="sortable" data-sort="type">Type</th>
+                                <th class="sortable" data-sort="balance">Balance</th>
+                                <th class="sortable" data-sort="currentValue">Market Value</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="accounts-list-body"></tbody>
+                        <tfoot>
+                            <tr id="accounts-total-row" class="accounts-total-row" hidden>
+                                <td colspan="3">Total</td>
+                                <td id="accounts-total-balance"></td>
+                                <td id="accounts-total-current-value"></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- The Chart page's card too (renderAccountCompositionChart). -->
+            <div class="panel-section card">
+                <h3>Account Allocation</h3>
+                <div class="chart-box chart-box-flush">
+                    <canvas id="account-allocation-chart"></canvas>
+                </div>
+                <div class="donut-legend" id="account-allocation-legend"></div>
+                <div class="donut-legend" id="account-allocation-institution-legend"></div>
+            </div>
+        </div>
+
+        <!-- Money columns are formulas; Category and Type editable. -->
+        <div class="panel" data-route="breakdown">
+            <div class="panel-header">
+                <h2>Breakdown</h2>
+                <button id="add-breakdown-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a category/type row — it copies an existing row's formulas, so its four totals compute themselves" aria-label="Add">➕</button>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Breakdown</h3>
+                <div class="filters">
+                    <input type="text" id="breakdown-search" placeholder="🔍 Search" title="Search category or type" aria-label="Search">
+                </div>
+                <div class="table-responsive">
+                    <table id="breakdown-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="category">Category</th>
+                                <th class="sortable" data-sort="type" title="Blank on a category's own total row — the one that sums every Type under it">Type</th>
+                                <th class="sortable num" data-sort="lastMonth">Last Month</th>
+                                <th class="sortable num" data-sort="lastQuarter">Last Quarter</th>
+                                <th class="sortable num" data-sort="lastYear">Last Year</th>
+                                <th class="sortable num" data-sort="lifelong">Lifelong</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="breakdown-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="breakdown-pagination"></div>
+            </div>
+        </div>
+
+        <!-- Tracked names' next dates from transactions (finance-recurring.js). -->
+        <div class="panel" data-route="recurring">
+            <div class="panel-header">
+                <h2>Recurring</h2>
+                <button id="add-recurring-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Track a name as an alert or a restock" aria-label="Add">➕</button>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Alert: 2 days before it's due</h3>
+                <div class="table-responsive">
+                    <table id="recurring-alert-table" class="table-compact recurring-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Every</th>
+                                <th>Next</th>
+                                <th>In</th>
+                                <th class="num">Usual</th>
+                                <th>Account</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="recurring-alert-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Restock: buy-by dates</h3>
+                <div class="table-responsive">
+                    <table id="recurring-restock-table" class="table-compact recurring-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Every</th>
+                                <th>Next</th>
+                                <th>In</th>
+                                <th class="num">Usual</th>
+                                <th>Account</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="recurring-restock-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section id="market" class="panel-group">
+        <h2 class="panel-group-title">Market</h2>
+
+        <!-- Buy/sell log at average cost (market-portfolio.js). -->
+        <div class="panel" id="portfolio-panel" data-route="portfolio">
+            <div class="panel-header">
+                <h2>Portfolio</h2>
+                <button id="add-trade-btn" data-route="log" class="btn btn-icon panel-header-btn" title="Log a buy, sell or split" aria-label="Log">📝</button>
+            </div>
+
+            <p class="hint" id="portfolio-status"></p>
+
+            <div class="cards">
+                <div class="card"><h3>Market Value (CAD)</h3><div class="value" id="portfolio-value">—</div></div>
+                <div class="card"><h3>Cost Basis (CAD)</h3><div class="value" id="portfolio-cost">—</div></div>
+                <div class="card"><h3>Unrealized (CAD)</h3><div class="value" id="portfolio-unrealized">—</div></div>
+                <div class="card"><h3>Realized (CAD)</h3><div class="value" id="portfolio-realized">—</div></div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Gain / Loss (CAD)</h3>
+                <div class="pagination" id="portfolio-range"></div>
+                <div class="chart-box chart-box-flush">
+                    <canvas id="portfolio-gain-chart"></canvas>
+                </div>
+                <div class="donut-legend" id="portfolio-gain-legend"></div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Market Value vs Cost (CAD)</h3>
+                <div class="chart-box chart-box-flush">
+                    <canvas id="portfolio-value-chart"></canvas>
+                </div>
+                <div class="donut-legend" id="portfolio-value-legend"></div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Holding</h3>
+                <div class="table-responsive">
+                    <table id="holdings-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th>Symbol</th>
+                                <th class="num">Shares</th>
+                                <th class="num" title="Average cost per share, fees included (ACB)">Avg Cost</th>
+                                <th class="num">Close</th>
+                                <th class="num">Market Value</th>
+                                <th class="num" title="Market value minus cost, in the stock's own currency">Unrealized</th>
+                                <th class="num">%</th>
+                                <th class="num" title="Gain or loss locked in by sells, in the stock's own currency">Realized</th>
+                            </tr>
+                        </thead>
+                        <tbody id="holdings-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>By Account</h3>
+                <div class="table-responsive">
+                    <table id="portfolio-accounts-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th class="num" title="Today's value of the stocks logged under this account, in CAD">Holdings</th>
+                                <th class="num" title="The Account page's Market Value">Market Value</th>
+                                <th class="num" title="Market Value minus Holdings — usually cash">Difference</th>
+                            </tr>
+                        </thead>
+                        <tbody id="portfolio-accounts-body"></tbody>
+                    </table>
+                </div>
+                <div class="panel-actions">
+                    <button type="button" id="portfolio-write-mv-btn" class="btn btn-icon" hidden title="Update Market Value: write each account's Holdings into its Market Value (blank or number cells only; formulas are left alone)" aria-label="Update Market Value">🔄</button>
+                </div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Trade</h3>
+                <div class="table-responsive">
+                    <table id="trades-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="date">Date</th>
+                                <th class="sortable" data-sort="account">Account</th>
+                                <th class="sortable" data-sort="symbol">Symbol</th>
+                                <th class="sortable" data-sort="action">Action</th>
+                                <th class="num">Qty</th>
+                                <th class="num">Price</th>
+                                <th class="num">Fees</th>
+                                <th class="num" title="CAD per one unit of the trade's currency on that day">FX</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="trades-body"></tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="trades-pagination"></div>
+            </div>
+
+            <p class="hint">Average cost (ACB) per account and symbol, fees included; CAD figures use each trade's own FX rate. The superficial-loss rule isn't applied.</p>
+        </div>
+
+        <!-- Watchlist moves; prices load on open (market-watchlist.js). -->
+        <div class="panel" id="watchlist-panel" data-route="watchlist">
+            <div class="panel-header">
+                <h2>Watch List</h2>
+                <button id="add-watchlist-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a stock to the watchlist" aria-label="Add">➕</button>
+            </div>
+
+            <p class="hint" id="watchlist-status"></p>
+
+            <div class="panel-section card">
+                <h3>Watching</h3>
+                <div class="table-responsive">
+                    <table id="watchlist-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="symbol">Symbol</th>
+                                <th class="sortable" data-sort="name">Name</th>
+                                <th class="num">Close</th>
+                                <th class="num" title="Change since the previous close">1d</th>
+                                <th class="num" title="Change over about one month (21 trading days)">1m</th>
+                                <th class="num" title="Change over about one year (252 trading days)">1y</th>
+                                <th title="Alert rules: gray while waiting, red when met on the latest close">Alert</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="watchlist-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- One stock: chart, signals, news, AI read (market-stock.js). -->
+        <div class="panel" id="stock-analysis-panel" data-route="stock">
+            <div class="panel-header">
+                <h2>Stock</h2>
+                <button id="market-alert-btn" class="btn btn-icon panel-header-btn" title="Set alerts for this stock" aria-label="Alerts">🔔</button>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Stock</h3>
+                <div class="filters">
+                    <select id="analysis-symbol" aria-label="Stock"></select>
+                </div>
+            </div>
+
+            <p class="hint" id="analysis-status"></p>
+
+            <div class="cards">
+                <div class="card"><h3>Verdict</h3><div class="value" id="analysis-verdict">—</div></div>
+                <div class="card"><h3>Close</h3><div class="value" id="analysis-close">—</div></div>
+                <div class="card"><h3 title="Trailing stop: highest close of the last 22 days minus MARKET_ATR_MULT × ATR14">Stop</h3><div class="value" id="analysis-stop">—</div></div>
+                <div class="card"><h3 title="Shares so a stop-out loses MARKET_RISK_PCT of your investment accounts">Position Size</h3><div class="value" id="analysis-shares">—</div></div>
+            </div>
+
+            <div class="panel-section card">
+                <h3 id="analysis-chart-title">Chart</h3>
+                <div class="pagination" id="analysis-range"></div>
+                <div class="chart-box chart-box-flush">
+                    <canvas id="analysis-chart"></canvas>
+                </div>
+                <div class="donut-legend" id="analysis-legend"></div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Signal</h3>
+                <div class="table-responsive">
+                    <table id="market-signal-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th>Signal</th>
+                                <th class="num">Value</th>
+                                <th>Rule</th>
+                                <th>Read</th>
+                            </tr>
+                        </thead>
+                        <tbody id="market-signal-body"></tbody>
+                    </table>
+                </div>
+                <details id="analysis-descriptive-details">
+                    <summary>Descriptive (weak evidence)</summary>
+                    <div class="table-responsive">
+                        <table id="analysis-descriptive-table" class="table-compact">
+                            <tbody id="analysis-descriptive-body"></tbody>
+                        </table>
+                    </div>
+                </details>
+            </div>
+
+            <div class="panel-section card">
+                <h3>News</h3>
+                <div id="analysis-news" class="insight-data-preview"></div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Ask</h3>
+                <label class="insight-question-label" for="analysis-question">Ask a question (optional)
+                    <textarea id="analysis-question" rows="3" placeholder="e.g. Is now a good entry, or should I wait for a pullback?"></textarea>
+                </label>
+                <label class="checkbox-inline-label">
+                    <input type="checkbox" id="analysis-include-position">
+                    Include my position (shares and average cost)
+                </label>
+
+                <details id="analysis-prompt-details" hidden>
+                    <summary>Prompt template</summary>
+                    <div class="table-responsive">
+                        <pre id="analysis-prompt-template"></pre>
+                    </div>
+                </details>
+            </div>
+
+            <div class="panel-actions" data-page-actions>
+                <button type="button" id="analysis-generate-btn" class="btn btn-icon" disabled title="Send to AI (pick a stock first)" aria-label="Send to AI">🤖</button>
+                <button type="button" id="analysis-apply-alerts-btn" class="btn btn-icon" hidden title="Apply the AI's suggested alerts to this stock on Watch List" aria-label="Apply suggested alerts">📌</button>
+                <button type="button" class="btn modal-close page-action-close" title="Close" aria-label="Close">❌</button>
+            </div>
+
+            <p id="analysis-generated-at" class="hint" hidden></p>
+            <div class="panel-section card">
+                <h3>Response</h3>
+                <div id="analysis-body" class="insight-body"></div>
+            </div>
+            <p id="analysis-alerts-hint" class="hint" hidden></p>
+            <p id="analysis-form-error" class="status" hidden></p>
+        </div>
+
+        <div class="panel" id="financial-insight-panel" data-route="insight">
+            <h2>Insight</h2>
+
+            <!-- The modes as tiles in one Insight card. -->
+            <div class="card insight-mode-actions">
+                <h3>Insight</h3>
+                <div id="financial-insight-mode-actions">
+                    <button type="button" id="financial-insight-load-btn" class="page-tile" data-route="snapshot" data-route-view aria-pressed="false" title="Net worth, cash flow, spending by category and accounts"><span class="page-tile-title">Snapshot</span></button>
+                </div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Ask</h3>
+                <label class="insight-question-label" for="financial-insight-question">Ask a question (optional)
+                    <textarea id="financial-insight-question" rows="4" placeholder="e.g. Should I move cash into investments?"></textarea>
+                </label>
+            </div>
+
+            <p class="hint" id="financial-insight-status"></p>
+
+            <div class="panel-section card">
+                <h3>Data</h3>
+                <div id="financial-insight-preview" class="insight-data-preview" hidden></div>
+            </div>
+
+            <div id="financial-insight-category-preview" hidden>
+                <div class="panel-section card">
+                    <h3>Category</h3>
+                    <div class="table-responsive">
+                        <table id="financial-insight-category-table">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Previous Month</th>
+                                    <th>Quarter avg</th>
+                                    <th>Year avg</th>
+                                    <th>Lifelong avg</th>
+                                </tr>
+                            </thead>
+                            <tbody id="financial-insight-category-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="financial-insight-accounts-preview" hidden>
+                <div class="panel-section card">
+                    <h3>Account</h3>
+                    <div class="table-responsive">
+                        <table id="financial-insight-accounts-table">
+                            <thead>
+                                <tr>
+                                    <th>Account</th>
+                                    <th>Type</th>
+                                    <th>Balance</th>
+                                    <th>Market Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="financial-insight-accounts-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-actions" data-page-actions>
+                <button type="button" id="financial-insight-generate-btn" class="btn btn-icon" disabled title="Send to AI (load your financial data first)" aria-label="Send to AI">🤖</button>
+                <button type="button" class="btn modal-close page-action-close" title="Close" aria-label="Close">❌</button>
+            </div>
+
+            <p id="financial-insight-generated-at" class="hint" hidden></p>
+            <div class="panel-section card">
+                <h3>Response</h3>
+                <div id="financial-insight-body" class="insight-body"></div>
+            </div>
+            <p id="financial-insight-form-error" class="status" hidden></p>
+        </div>
+    </section>
+
+    <section id="track" class="panel-group">
+        <h2 class="panel-group-title">Track</h2>
+
+        <div class="panel" data-route="work-time">
+            <div class="panel-header">
+                <h2>Work Time</h2>
+                <!-- One word; the tooltip carries the long form. -->
+                <button id="log-today-btn" data-route="log" class="btn btn-icon panel-header-btn" title="Log time for a day" aria-label="Log">📝</button>
+            </div>
+
+            <!-- Charts over the same logged hours as the table below. -->
+            <div class="cards">
+                <div class="card">
+                    <h3>Arrival Distribution</h3>
+                    <div class="chart-box chart-box-flush">
+                        <canvas id="work-time-start-distribution-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Departure Distribution</h3>
+                    <div class="chart-box chart-box-flush">
+                        <canvas id="work-time-end-distribution-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Hours Worked Distribution</h3>
+                    <div class="chart-box chart-box-flush">
+                        <canvas id="work-time-duration-distribution-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Daily Hours Average</h3>
+                    <div class="chart-box chart-box-flush">
+                        <canvas id="work-time-daily-average-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Log</h3>
+                <p id="work-time-overtime-summary" class="work-time-overtime-summary"></p>
+
+                <div class="export-date-range">
+                    <label>From
+                        <input type="date" id="work-time-date-from">
+                    </label>
+                    <label>To
+                        <input type="date" id="work-time-date-to">
+                    </label>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="work-time-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="date">Date</th>
+                                <th>Day</th>
+                                <th>Company</th>
+                                <th>Start</th>
+                                <th>End</th>
+                                <th>Break</th>
+                                <th>Duration</th>
+                                <th>Task</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="work-time-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="ts-pagination"></div>
+            </div>
+        </div>
+
+        <div class="panel" data-route="car-service">
+            <div class="panel-header">
+                <h2>Car Service</h2>
+            </div>
+
+            <!-- Odometer readings from transactions (track-car-service.js). -->
+            <div class="donut-grid stacked-grid">
+                <div class="card">
+                    <h3>Odometer &amp; Service</h3>
+                    <div class="chart-box chart-box-flush">
+                        <canvas id="car-service-chart"></canvas>
+                    </div>
+                    <div class="donut-legend" id="car-service-legend"></div>
+                </div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Predicted</h3>
+                <div class="table-responsive">
+                    <table id="car-service-predicted-table" class="table-compact car-service-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Odometer</th>
+                                <th>Service</th>
+                                <th>Basis</th>
+                            </tr>
+                        </thead>
+                        <tbody id="car-service-predicted-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Done</h3>
+                <div class="table-responsive">
+                    <table id="car-service-done-table" class="table-compact car-service-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Odometer</th>
+                                <th>Service</th>
+                            </tr>
+                        </thead>
+                        <tbody id="car-service-done-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" data-route="travel">
+            <div class="panel-header">
+                <h2>Travel</h2>
+                <button id="add-travel-btn" data-route="log" class="btn btn-icon panel-header-btn" title="Log a travel entry" aria-label="Log">📝</button>
+            </div>
+
+            <!-- Charts over the same rows as the table below. -->
+            <div class="donut-grid travel-insights-grid">
+                <div class="card">
+                    <h3>Time Spent by Country</h3>
+                    <ul id="travel-country-days-list" class="country-tiles"></ul>
+                </div>
+
+                <div class="card">
+                    <h3>Countries Visited</h3>
+                    <div class="chart-box chart-box-map chart-box-flush">
+                        <canvas id="travel-world-map-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Log</h3>
+                <div class="filters">
+                    <input type="text" id="travel-search" placeholder="🔍 Search" title="Search country, city, port, via, reason, detail" aria-label="Search">
+                </div>
+                <div class="table-responsive">
+                    <table id="travel-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="date">Date</th>
+                                <th class="sortable" data-sort="type">Type</th>
+                                <th class="sortable" data-sort="countryCity">Country, City</th>
+                                <th class="sortable" data-sort="port">Port</th>
+                                <th>Via</th>
+                                <th>Reason</th>
+                                <th>Detail</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="travel-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="travel-pagination"></div>
+            </div>
+        </div>
+
+        <div class="panel" data-route="application">
+            <div class="panel-header">
+                <h2>Application</h2>
+                <button id="add-application-btn" data-route="log" class="btn btn-icon panel-header-btn" title="Log a job application" aria-label="Log">📝</button>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Application</h3>
+                <div class="filters">
+                    <input type="text" id="applications-search" placeholder="🔍 Search" title="Search type, app number, status" aria-label="Search">
+                </div>
+
+                <div id="applications-list"></div>
+            </div>
+        </div>
+
+        <div class="panel" data-route="contact">
+            <div class="panel-header">
+                <h2>Contact</h2>
+                <button id="add-contact-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a contact" aria-label="Add">➕</button>
+            </div>
+
+            <div class="panel-actions">
+                <button id="export-contacts-google-btn" class="btn btn-icon" title="Export for Google/Phone" aria-label="Export for Google/Phone">📱</button>
+                <button id="export-contacts-outlook-btn" class="btn btn-icon" title="Export for Outlook" aria-label="Export for Outlook">📧</button>
+            </div>
+
+            <div class="panel-section card">
+                <h3>Contact</h3>
+                <div class="filters">
+                    <input type="text" id="contacts-search" placeholder="🔍 Search" title="Search name, tags, phone, email" aria-label="Search">
+                </div>
+                <div class="table-responsive">
+                    <table id="contacts-table" class="table-compact">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="contacts-select-all" aria-label="Select all contacts on this page"></th>
+                                <th class="sortable" data-sort="first">First Name</th>
+                                <th class="sortable" data-sort="last">Last Name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Tags</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="contacts-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="contacts-pagination"></div>
+            </div>
+
+            <div class="panel-actions" id="contacts-bulk-actions" hidden>
+                <span id="contacts-bulk-summary"></span>
+                <button id="contacts-bulk-export-google-btn" class="btn btn-icon" title="Export Selected for Google/Phone" aria-label="Export Selected for Google/Phone">📱</button>
+                <button id="contacts-bulk-export-outlook-btn" class="btn btn-icon" title="Export Selected for Outlook" aria-label="Export Selected for Outlook">📧</button>
+                <button id="contacts-bulk-merge-btn" class="btn btn-icon" title="Merge Selected" aria-label="Merge Selected">🔗</button>
+                <button id="contacts-bulk-delete-btn" class="btn btn-icon" title="Delete Selected" aria-label="Delete Selected">🗑️</button>
+                <button type="button" class="btn modal-close page-action-close" title="Clear selection" aria-label="Clear selection">❌</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Its one block is the section's page, at /setting/ (route.js). -->
+    <section id="setting" class="panel-group">
+        <h2 class="panel-group-title"><a href="setting/">Setting</a></h2>
+
+        <div class="panel" data-route="settings">
+            <div class="panel-header">
+                <h2>Setting</h2>
+                <button type="button" id="export-transactions-btn" class="btn panel-header-btn" title="Download every transaction as CSV">Export Transactions</button>
+                <!-- Not shown: every setting has a box. Its address, /setting/add/, still opens the form. -->
+                <button id="add-setting-btn" data-route="add" class="btn btn-icon panel-header-btn" title="Add a setting" aria-label="Add" hidden>➕</button>
+                <button type="button" id="setting-save-btn" class="btn btn-icon panel-header-btn" title="Save" aria-label="Save" hidden>💾</button>
+            </div>
+
+            <p id="setting-status" class="status" hidden></p>
+            <!-- A box per setting (setting.js). -->
+            <div id="setting-boxes" hidden></div>
+        </div>
+    </section>
+
+</div>
+
+<div id="undo-toast" class="toast" hidden>
+    <span id="undo-toast-message"></span>
+    <button id="undo-toast-btn" class="btn" title="Undo" aria-label="Undo">↩️</button>
+</div>
+
+<footer class="site-footer">
+    <p>
+        &copy; <span id="footer-year"></span>
+        <a href="https://ainlamyae.github.io" target="_blank" rel="noopener">
+            ALI
+        </a>
+        <span class="footer-divider">—</span>
+        <a href=".">Ledger</a> <span id="footer-version"></span>
+    </p>
+</footer>
+
+<div id="tx-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log a Transaction" hidden>
+    <div class="modal-card">
+        <form id="tx-form" class="app-form">
+            <label>Date
+                <input type="date" id="tx-date" required>
+            </label>
+            <label>Account
+                <div class="select-with-balance">
+                    <select id="tx-account" required></select>
+                    <span id="tx-account-balance" class="field-balance"></span>
+                </div>
+            </label>
+            <label>Payee
+                <input type="text" id="tx-payee" list="tx-payee-options">
+                <datalist id="tx-payee-options"></datalist>
+            </label>
+            <label>Category
+                <input type="text" id="tx-category" list="tx-category-options">
+                <datalist id="tx-category-options"></datalist>
+            </label>
+            <label>Description
+                <input type="text" id="tx-description" list="tx-description-options">
+                <datalist id="tx-description-options"></datalist>
+            </label>
+            <label>Amount
+                <input type="text" id="tx-amount" placeholder="e.g. -45.50 or =-9.97-1.30 or -32/2">
+            </label>
+
+            <!-- Moves the account Balance by the signed amount. -->
+            <label class="checkbox-inline-label" id="tx-update-balance-label" title="Add this amount to the selected account's Balance on the Account tab">
+                <input type="checkbox" id="tx-update-balance" checked>
+                Update the account balance
+            </label>
+            <p id="tx-update-balance-note" class="status status-info" hidden></p>
+
+            <!-- No hint: the Amount placeholder says it. -->
+            <p id="tx-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <!-- Not a submit: rewrites Amount for checking before Save. -->
+                <button type="button" id="tx-tax-btn" class="btn">Tax</button>
+                <button type="button" id="tx-track-btn" class="btn btn-icon" title="Track this name on Recurring as an alert or a restock" aria-label="Track">🔁</button>
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="tx-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="tx-bulk-edit-modal" class="modal" role="dialog" aria-modal="true" aria-label="Edit Selected Transactions" hidden>
+    <div class="modal-card">
+        <form id="tx-bulk-edit-form" class="app-form">
+            <label>Date
+                <input type="date" id="tx-bulk-date">
+            </label>
+            <label>Account
+                <select id="tx-bulk-account">
+                    <option value="">— Leave unchanged —</option>
+                </select>
+            </label>
+            <label>Payee
+                <input type="text" id="tx-bulk-payee" list="tx-payee-options">
+            </label>
+            <label>Category
+                <input type="text" id="tx-bulk-category" list="tx-category-options">
+            </label>
+            <label>Description
+                <input type="text" id="tx-bulk-description" list="tx-description-options">
+            </label>
+            <label>Amount
+                <input type="text" id="tx-bulk-amount" placeholder="e.g. -45.50 or =-9.97-1.30">
+            </label>
+
+            <p class="hint">Leave a field blank to keep each transaction's existing value.</p>
+            <p id="tx-bulk-edit-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="tx-bulk-edit-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="breakdown-modal" class="modal" role="dialog" aria-modal="true" aria-label="Edit Breakdown Row" hidden>
+    <div class="modal-card">
+        <form id="breakdown-form" class="app-form">
+            <label>Category
+                <input type="text" id="breakdown-category" list="breakdown-category-options">
+                <datalist id="breakdown-category-options"></datalist>
+            </label>
+            <label>Type
+                <input type="text" id="breakdown-type" list="breakdown-type-options" placeholder="Leave blank for the category's own total row">
+                <datalist id="breakdown-type-options"></datalist>
+            </label>
+
+            <!-- Shown, never sent: Save writes columns A and B only. -->
+            <p class="hint" id="breakdown-amounts-note"></p>
+            <p id="breakdown-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="breakdown-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="account-modal" class="modal" role="dialog" aria-modal="true" aria-label="Add Account" hidden>
+    <div class="modal-card">
+        <form id="account-form" class="app-form">
+            <label>Account Name
+                <input type="text" id="account-name">
+            </label>
+            <label>Institution
+                <input type="text" id="account-institution">
+            </label>
+            <label>Type
+                <input type="text" id="account-type" list="account-type-options">
+                <datalist id="account-type-options">
+                    <option>Cash</option>
+                    <option>Chequing</option>
+                    <option>Checking</option>
+                    <option>Saving</option>
+                    <option>Credit</option>
+                    <option>Investment</option>
+                    <option>Investment (Managed)</option>
+                    <option>Investment (Member)</option>
+                    <option>Investment (Employer)</option>
+                    <option>Person</option>
+                    <option>Other</option>
+                </datalist>
+            </label>
+            <label>Balance
+                <input type="text" id="account-balance" placeholder="e.g. 1234.56 or =5000-1234.56">
+            </label>
+            <label>Market Value
+                <input type="text" id="account-current-value" placeholder="optional — today's cash-out value, if different from Balance">
+            </label>
+            <label title="Optional — the day of the month to pay the balance back, 1 to 31; a red badge shows once it passes unpaid">Payment Day
+                <span class="work-time-break-inputs">
+                    <input type="number" id="account-payment-day" inputmode="numeric" min="1" max="31" step="1" aria-label="Payment day of the month">of the month
+                </span>
+            </label>
+
+            <p id="account-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="account-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="recurring-modal" class="modal" role="dialog" aria-modal="true" aria-label="Track a Recurring Expense" hidden>
+    <div class="modal-card">
+        <form id="recurring-form" class="app-form">
+            <label>Category
+                <input type="text" id="recurring-category" list="tx-category-options" placeholder="Optional — only this category's transactions">
+            </label>
+            <label>Description
+                <input type="text" id="recurring-description" list="tx-description-options" placeholder="As in a transaction's Description or Payee, e.g. Home Rent">
+            </label>
+            <label>Kind
+                <select id="recurring-kind">
+                    <option value="alert">Alert: reminder 2 days before it's due</option>
+                    <option value="restock">Restock: buy-by date, no reminder</option>
+                </select>
+            </label>
+
+            <p id="recurring-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="recurring-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="watchlist-modal" class="modal" role="dialog" aria-modal="true" aria-label="Add to Watchlist" hidden>
+    <div class="modal-card">
+        <form id="watchlist-form" class="app-form">
+            <label>Symbol
+                <input type="text" id="watchlist-symbol" list="watchlist-symbol-options" placeholder="e.g. AAPL, or SHOP.TO for the TSX" autocomplete="off">
+                <datalist id="watchlist-symbol-options"></datalist>
+            </label>
+            <label>Name
+                <input type="text" id="watchlist-name" placeholder="optional — filled from the search">
+            </label>
+            <div class="form-row">
+                <label>Exchange
+                    <input type="text" id="watchlist-exchange" placeholder="e.g. NASDAQ, TSX">
+                </label>
+                <label>Currency
+                    <select id="watchlist-currency">
+                        <option>USD</option>
+                        <option>CAD</option>
+                    </select>
+                </label>
+            </div>
+            <label>Notes
+                <input type="text" id="watchlist-notes" placeholder="Optional">
+            </label>
+
+            <!-- Alerts checked at each close (checkAlerts); JSON in column F. -->
+            <p class="hint" id="watchlist-alert-levels">Alerts: a red badge on Watch List and Stock when a rule is met on a day's close.</p>
+            <div class="form-row">
+                <label>Alert: close below
+                    <input type="number" id="watchlist-alert-below" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 20.16">
+                </label>
+                <label>Alert: close above
+                    <input type="number" id="watchlist-alert-above" inputmode="decimal" min="0" step="0.01" placeholder="Optional">
+                </label>
+            </div>
+            <label class="checkbox-inline-label" title="SMA200, or the 10-month average while daily history is short — the verdict's Trend check">
+                <input type="checkbox" id="watchlist-alert-below-avg">
+                Alert: close below the long-term average
+            </label>
+            <label class="checkbox-inline-label" title="A possible entry: the Trend check turns to Pass">
+                <input type="checkbox" id="watchlist-alert-above-avg">
+                Alert: close above the long-term average
+            </label>
+            <label class="checkbox-inline-label" title="Highest close of 22 days minus MARKET_ATR_MULT × ATR14">
+                <input type="checkbox" id="watchlist-alert-below-stop">
+                Alert: close below the trailing stop
+            </label>
+
+            <p id="watchlist-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="watchlist-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="trade-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log a Trade" hidden>
+    <div class="modal-card">
+        <form id="trade-form" class="app-form">
+            <div class="form-row">
+                <label>Date
+                    <input type="date" id="trade-date">
+                </label>
+                <label>Action
+                    <select id="trade-action">
+                        <option>Buy</option>
+                        <option>Sell</option>
+                        <option>Split</option>
+                    </select>
+                </label>
+            </div>
+            <label>Account
+                <select id="trade-account"></select>
+            </label>
+            <label>Symbol
+                <input type="text" id="trade-symbol" list="trade-symbol-options" placeholder="e.g. AAPL or SHOP.TO" autocomplete="off">
+                <datalist id="trade-symbol-options"></datalist>
+            </label>
+            <div class="form-row">
+                <label><span id="trade-quantity-label">Quantity</span>
+                    <input type="text" id="trade-quantity" inputmode="decimal" placeholder="shares">
+                </label>
+                <label>Price
+                    <input type="text" id="trade-price" inputmode="decimal" placeholder="per share">
+                </label>
+            </div>
+            <div class="form-row">
+                <label>Fees
+                    <input type="text" id="trade-fees" inputmode="decimal" placeholder="0">
+                </label>
+                <label>Currency
+                    <select id="trade-currency">
+                        <option>USD</option>
+                        <option>CAD</option>
+                    </select>
+                </label>
+            </div>
+            <label>FX to CAD
+                <input type="text" id="trade-fx" inputmode="decimal" placeholder="CAD per 1 USD that day — filled on save if blank">
+            </label>
+            <label>Notes
+                <input type="text" id="trade-notes" placeholder="Optional">
+            </label>
+
+            <p id="trade-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="trade-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="transfer-modal" class="modal" role="dialog" aria-modal="true" aria-label="Transfer Funds" hidden>
+    <div class="modal-card">
+        <form id="transfer-form" class="app-form">
+            <label>From
+                <div class="select-with-balance">
+                    <select id="transfer-from"></select>
+                    <span id="transfer-from-balance" class="field-balance"></span>
+                </div>
+            </label>
+            <label>To
+                <div class="select-with-balance">
+                    <select id="transfer-to"></select>
+                    <span id="transfer-to-balance" class="field-balance"></span>
+                </div>
+            </label>
+            <label>Amount
+                <input type="text" id="transfer-amount" placeholder="e.g. 500 or =1234.56-34.56">
+            </label>
+
+            <p id="transfer-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <!-- Not a submit: fills Amount for checking before Save. -->
+                <button type="button" id="transfer-payoff-btn" class="btn" title="Set Amount to whatever brings the To account's balance to zero">Pay Off</button>
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="transfer-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="setting-modal" class="modal" role="dialog" aria-modal="true" aria-label="Add Setting" hidden>
+    <div class="modal-card">
+        <form id="setting-form" class="app-form">
+            <label>Key
+                <input type="text" id="setting-key" list="setting-key-options">
+                <datalist id="setting-key-options">
+                    <option>RECURRING_EXPENSES</option>
+                    <option>AI_JSON</option>
+                    <option>TWELVE_DATA_API_KEY</option>
+                    <option>ALPHA_VANTAGE_API_KEY</option>
+                    <option>FINNHUB_API_KEY</option>
+                    <option>MARKET_RISK_PCT</option>
+                    <option>MARKET_ATR_MULT</option>
+                    <option>MARKET_RISK_FREE_PCT</option>
+                    <option>PORTFOLIO_WRITE_MARKET_VALUE</option>
+                    <option>TAX_RATE_PCT</option>
+                    <option>PROFILE_JSON</option>
+                </datalist>
+            </label>
+            <!-- Multi-line for long values. -->
+            <label>Value
+                <textarea id="setting-value" rows="4" spellcheck="false"></textarea>
+            </label>
+            <label>Notes
+                <input type="text" id="setting-notes" placeholder="Optional">
+            </label>
+
+            <p id="setting-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="setting-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="work-time-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log a Work Time" hidden>
+    <div class="modal-card">
+        <form id="work-time-form" class="app-form">
+            <label>Company
+                <input type="text" id="work-time-company" list="work-time-company-options">
+            </label>
+            <datalist id="work-time-company-options"></datalist>
+            <label>Date
+                <input type="date" id="work-time-date">
+            </label>
+            <label>Start
+                <input type="time" id="work-time-start">
+            </label>
+            <label>End
+                <input type="time" id="work-time-end">
+            </label>
+            <label>Break
+                <span class="work-time-break-inputs">
+                    <input type="number" id="work-time-break-h" inputmode="numeric" min="0" max="23" step="1" value="0" aria-label="Break hours">h
+                    <input type="number" id="work-time-break-m" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="Break minutes">m
+                </span>
+            </label>
+            <p>Log Time: <span id="work-time-live-duration">—</span></p>
+            <label>Task
+                <textarea id="work-time-task" rows="4" placeholder="e.g. Federal Statutory Holiday"></textarea>
+            </label>
+
+            <p id="work-time-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" id="work-time-day-off-btn" class="btn" title="Save this date as a holiday or day off: no Start, End or Break, Task 'Day off' if empty">Day Off</button>
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="work-time-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="contact-modal" class="modal" role="dialog" aria-modal="true" aria-label="Add Contact" hidden>
+    <div class="modal-card">
+        <form id="contact-form" class="app-form">
+            <label>First Name
+                <input type="text" id="contact-first">
+            </label>
+            <label>Middle Name
+                <input type="text" id="contact-middle">
+            </label>
+            <label>Last Name
+                <input type="text" id="contact-last">
+            </label>
+            <label>Prefix
+                <input type="text" id="contact-prefix" placeholder="Dr., Prof., Mr., ...">
+            </label>
+            <label>Tags
+                <input type="text" id="contact-tags" placeholder="Comma-separated, e.g. Family, UW">
+            </label>
+            <label>Birthday
+                <input type="date" id="contact-birthday">
+            </label>
+            <label>Phone 1
+                <input type="tel" id="contact-phone1">
+            </label>
+            <label>Phone 2
+                <input type="tel" id="contact-phone2">
+            </label>
+            <label>Phone 3
+                <input type="tel" id="contact-phone3">
+            </label>
+            <label>Email 1
+                <input type="email" id="contact-email1">
+            </label>
+            <label>Email 2
+                <input type="email" id="contact-email2">
+            </label>
+            <label>Street Address
+                <input type="text" id="contact-street">
+            </label>
+            <label>City
+                <input type="text" id="contact-city">
+            </label>
+            <label>Province / Region
+                <input type="text" id="contact-region">
+            </label>
+            <label>Postal Code
+                <input type="text" id="contact-postal">
+            </label>
+            <label>Country
+                <input type="text" id="contact-country">
+            </label>
+            <label>Website
+                <input type="url" id="contact-website">
+            </label>
+            <label>LinkedIn
+                <input type="url" id="contact-linkedin">
+            </label>
+            <label>Telegram
+                <input type="url" id="contact-telegram">
+            </label>
+            <label>Telegram 2
+                <input type="url" id="contact-telegram2">
+            </label>
+            <label>Note
+                <textarea id="contact-note" rows="4"></textarea>
+            </label>
+
+            <p id="contact-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="contact-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="travel-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log a Travel Entry" hidden>
+    <div class="modal-card">
+        <form id="travel-form" class="app-form">
+            <label>Country, City
+                <input type="text" id="travel-country-city" placeholder="e.g. Canada, Toronto">
+            </label>
+            <label>Port
+                <input type="text" id="travel-port" placeholder="e.g. Pearson International Airport (YYZ)">
+            </label>
+            <label>Type
+                <select id="travel-type">
+                    <option value="">— Select —</option>
+                    <option value="Departure">Departure</option>
+                    <option value="Arival">Arrival</option>
+                </select>
+            </label>
+            <label>Via
+                <input type="text" id="travel-via" placeholder="e.g. Flight, Bus">
+            </label>
+            <label>Date
+                <input type="date" id="travel-date">
+            </label>
+            <label>Time
+                <input type="time" id="travel-time">
+            </label>
+            <label>Reason
+                <input type="text" id="travel-reason" placeholder="e.g. Tourism, PR">
+            </label>
+            <label>Detail
+                <input type="text" id="travel-detail">
+            </label>
+
+            <p id="travel-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="travel-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="application-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log an Application" hidden>
+    <div class="modal-card">
+        <form id="application-form" class="app-form">
+            <label>Type
+                <input type="text" id="application-type" placeholder="e.g. Visa 6, Work Permit">
+            </label>
+            <label>App Number
+                <input type="text" id="application-number">
+            </label>
+            <label>Submitted Date
+                <input type="date" id="application-date">
+            </label>
+            <label>Action
+                <input type="text" id="application-action" value="Submited">
+            </label>
+
+            <p class="hint">Delay and status updates are calculated/tracked directly in the Sheet as the application progresses.</p>
+            <p id="application-form-error" class="status" hidden></p>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+                <button type="button" id="application-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="shortcuts-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title" hidden>
+    <div class="modal-card">
+        <button type="button" id="shortcuts-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+        <h2 id="shortcuts-modal-title">Keyboard Shortcuts</h2>
+        <ul class="shortcuts-list">
+            <li><kbd>/</kbd> Filter transactions by payee</li>
+            <li><kbd>n</kbd> Log a transaction</li>
+            <li><kbd>Esc</kbd> Close a form or menu</li>
+            <li><kbd>?</kbd> Show or hide this help</li>
+        </ul>
+    </div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js" integrity="sha384-Emf5ZVIUiarAdhkgtqK+5/Z5qIvM6QoVrS+qAVtfyZVuD5lIHrac0me485+Antp0" crossorigin="anonymous" defer></script>
+<script src="asset/script/config.js?v=ledger-1" defer></script>
+<script src="asset/script/auth.js?v=ledger-1" defer></script>
+<script src="asset/script/drive.js?v=ledger-1" defer></script>
+<script src="asset/script/sheet.js?v=ledger-1" defer></script>
+<script src="asset/script/cache.js?v=ledger-1" defer></script>
+<script src="asset/script/offline.js?v=ledger-1" defer></script>
+<script src="asset/script/ui-helper.js?v=ledger-1" defer></script>
+<script src="asset/script/ai.js?v=ledger-1" defer></script>
+<script src="asset/script/chart-base.js?v=ledger-1" defer></script>
+<script src="asset/script/finance-chart.js?v=ledger-1" defer></script>
+<script src="asset/script/market-data.js?v=ledger-1" defer></script>
+<script src="asset/script/market-math.js?v=ledger-1" defer></script>
+<script src="asset/script/market-portfolio-math.js?v=ledger-1" defer></script>
+<script src="asset/script/market-chart.js?v=ledger-1" defer></script>
+<script src="asset/script/track-work-time-chart.js?v=ledger-1" defer></script>
+<script src="asset/script/track-travel-chart.js?v=ledger-1" defer></script>
+<script src="asset/script/finance-transaction.js?v=ledger-1" defer></script>
+<script src="asset/script/track-car-service.js?v=ledger-1" defer></script>
+<script src="asset/script/finance-account.js?v=ledger-1" defer></script>
+<script src="asset/script/finance-recurring.js?v=ledger-1" defer></script>
+<script src="asset/script/finance-breakdown.js?v=ledger-1" defer></script>
+<script src="asset/script/market-watchlist.js?v=ledger-1" defer></script>
+<script src="asset/script/market-portfolio.js?v=ledger-1" defer></script>
+<script src="asset/script/market-stock.js?v=ledger-1" defer></script>
+<script src="asset/script/track-work-time.js?v=ledger-1" defer></script>
+<script src="asset/script/csv.js?v=ledger-1" defer></script>
+<script src="asset/script/track-contact.js?v=ledger-1" defer></script>
+<script src="asset/script/setting.js?v=ledger-1" defer></script>
+<script src="asset/script/track-travel.js?v=ledger-1" defer></script>
+<script src="asset/script/track-application.js?v=ledger-1" defer></script>
+<script src="asset/script/market-insight.js?v=ledger-1" defer></script>
+<script src="asset/script/gate.js?v=ledger-1" defer></script>
+<script src="asset/script/version.js?v=ledger-1" defer></script>
+<script src="asset/script/app.js?v=ledger-1" defer></script>
+<script src="asset/script/router.js?v=ledger-1" defer></script>
+<script src="asset/script/page-nav.js?v=ledger-1" defer></script>
+</body>
+</html>

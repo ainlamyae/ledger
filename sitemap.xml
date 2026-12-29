@@ -6,149 +6,134 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/</loc>
+    <loc>https://ainlamyae.github.io/ledger/chart/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/account/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/account/add/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/account/transfer/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/breakdown/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/breakdown/add/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/chart/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/recurring/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/recurring/add/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/transaction/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/finance/transaction/log/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/market/</loc>
+    <loc>https://ainlamyae.github.io/ledger/transaction/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/market/insight/</loc>
+    <loc>https://ainlamyae.github.io/ledger/transaction/log/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/market/insight/snapshot/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/market/portfolio/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/market/portfolio/log/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/market/stock/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/market/watchlist/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/market/watchlist/add/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/track/</loc>
+    <loc>https://ainlamyae.github.io/ledger/account/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/track/application/</loc>
+    <loc>https://ainlamyae.github.io/ledger/account/transfer/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/track/application/log/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://ainlamyae.github.io/ledger/track/car-service/</loc>
+    <loc>https://ainlamyae.github.io/ledger/account/add/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/track/contact/</loc>
+    <loc>https://ainlamyae.github.io/ledger/recurring/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/recurring/add/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/track/contact/add/</loc>
+    <loc>https://ainlamyae.github.io/ledger/breakdown/</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/track/travel/</loc>
+    <loc>https://ainlamyae.github.io/ledger/breakdown/add/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/track/travel/log/</loc>
+    <loc>https://ainlamyae.github.io/ledger/portfolio/</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/track/work-time/</loc>
+    <loc>https://ainlamyae.github.io/ledger/portfolio/log/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ainlamyae.github.io/ledger/track/work-time/log/</loc>
+    <loc>https://ainlamyae.github.io/ledger/watchlist/</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/watchlist/add/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/insight/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/insight/snapshot/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/stock/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/work-time/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/work-time/log/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/car-service/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/travel/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/travel/log/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/application/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/application/log/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/contact/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ainlamyae.github.io/ledger/contact/add/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://ainlamyae.github.io/ledger/setting/</loc>

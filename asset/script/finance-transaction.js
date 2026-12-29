@@ -106,7 +106,7 @@ async function initTransactions(forceRefresh = false) {
   editTransaction = routedRowEdit('transaction', () => allTransactions, (t) => `${t.date} ${t.payee}`, (t) => openTransactionForm(t), {
     duplicate: (t) => openTransactionForm(t, true),
   });
-  // finance/transaction/bulk-edit/ while rows are ticked.
+  // transaction/bulk-edit/ while rows are ticked.
   registerRecordRoute('transaction', (slug, sub) => {
     if (slug !== 'bulk-edit' || sub || !selectedRows.size) return null;
     openBulkEditForm();

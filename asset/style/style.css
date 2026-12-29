@@ -1992,12 +1992,22 @@ html.home-hub .page-tiles {
     }
 }
 
+/* The Copyright page (copyright.js). */
+.license > :is(p, .table-responsive):not(:last-child) {
+    margin-bottom: var(--space-l);
+}
+
+a.modal-close {
+    text-decoration: none;
+}
+
 /* A spaced em dash between the footer's two parts. */
 .site-footer .footer-divider {
     margin: 0 var(--space-xs);
 }
 
 .site-footer a,
+.license a,
 #setting-boxes a,
 .hint a {
     color: var(--color-primary);
@@ -2005,6 +2015,7 @@ html.home-hub .page-tiles {
 }
 
 .site-footer a:hover,
+.license a:hover,
 #setting-boxes a:hover,
 .hint a:hover {
     text-decoration: underline;

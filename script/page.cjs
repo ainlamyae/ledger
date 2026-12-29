@@ -3,6 +3,7 @@
 //   - each page's folder: a copy of index.html with its own <base>, <title> and address
 //   - 404.html: its list of pages, its script's hash and the security policy
 //   - app.html: each page's name and the security policy
+//   - copyright/index.html, a page of its own: only its files' version
 //   - sitemap.xml: every page (never a row's address, which would publish the sheet's data)
 // and removes the folder of a page that has left the list. The version on the app's own
 // files (?v=ledger-N) is set in index.html; the others follow it.
@@ -143,7 +144,8 @@ if (!VERSION) problems.push('index.html: no ?v=ledger-N on its files');
 const files = new Map(pages.map((page) => [`${page.path}index.html`, stub(page)]));
 files.set('404.html', notFoundPage());
 files.set('app.html', appPage());
-files.set('sitemap.xml', siteMapFile(pages));
+files.set('copyright/index.html', sameVersion(read('copyright/index.html')));
+files.set('sitemap.xml', siteMapFile([...pages, { path: 'copyright/' }]));
 
 const siteMap = read('doc/reference/site-map.md');
 pages.filter((page) => !siteMap.includes(`\`/${page.path}\``)).forEach((page) => problems.push(`doc/reference/site-map.md: /${page.path} is missing`));

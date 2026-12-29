@@ -27,7 +27,8 @@ Every folder and file in the repository, one line each.
 | `asset/style/style.css` | All styling |
 | `asset/image/` | Social preview and touch icon |
 | `doc/` | This documentation and the generated `changelog.md` |
-| `LICENSE`, `README.md` | Licence and landing page |
+| `copyright/` | The Copyright page, which shows `LICENSE.md` |
+| `LICENSE.md`, `README.md` | License and landing page |
 
 ## Core scripts
 
@@ -54,6 +55,7 @@ Every folder and file in the repository, one line each.
 | `router.js` | Block, button and row addresses, history steps, drawing a block only once its page is open |
 | `page-nav.js` | Home's icons, breadcrumb, ❌ and wide-screen sidebar |
 | `section-page.js` | Every stub: rebuilds `app.html` and shows home or one section |
+| `copyright.js` | The Copyright page: shows `LICENSE.md` |
 
 ## Finance scripts
 

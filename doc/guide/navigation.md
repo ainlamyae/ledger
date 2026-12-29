@@ -39,7 +39,7 @@ How you move around Ledger: tiles, the sidebar and bottom bar, addresses, forms,
 - **Action bar:** a page's buttons in one place and order, ❌ at the right end, in the bottom bar at every width.
   - **❌** is on every page but the home page and goes back to the page you came from; opened from a link or bookmark, it goes up a level.
   - It replaces the plain bar on every page but home, and scrolls sideways when long.
-- **Footer:** `© ALI — Ledger v…` in a slim strip at the bottom; the version changes with each release.
+- **Footer:** `© ALI — Ledger v…` in a slim strip at the bottom; © opens Copyright, the license and the work of others the app uses. The version changes with each release.
 
 ### Account menu
 

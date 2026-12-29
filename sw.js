@@ -37,5 +37,7 @@ async function keptCopy(request, url) {
   const cache = await caches.open(APP_CACHE);
   if (request.mode !== 'navigate') return cache.match(request, { ignoreVary: true });
   const page = url.pathname.slice(ROOT.pathname.length).split('/')[0];
+  // A page of its own, which 404.html can't build.
+  if (page === 'copyright') return undefined;
   return cache.match(new URL(page && page !== 'index.html' ? '404.html' : './', ROOT).href, { ignoreVary: true });
 }

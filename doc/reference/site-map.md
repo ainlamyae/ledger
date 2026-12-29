@@ -105,6 +105,7 @@ One page with every setting; its forms are right below it.
 
 ## Not in the tree
 
+- **`/copyright/`:** the license and the work of others, from `LICENSE.md`; © in the footer opens it. Not built from `app.html`.
 - **Overlay dialogs:** keyboard shortcuts, confirmations and forms opened on the home page.
 - **`404.html`:** serves every row address and unknown path.
 

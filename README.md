@@ -37,4 +37,4 @@ A private, serverless dashboard for money, work, travel, applications and contac
 
 ## License
 
-All rights reserved. See [LICENSE](LICENSE).
+All rights reserved. See [LICENSE.md](LICENSE.md), shown on the site at `/copyright/`.

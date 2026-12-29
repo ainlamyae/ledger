@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **4.9.0** | feat(settings): share the AI settings and birth date with Health |
+| (this commit) | 4.9.1 | docs: describe the settings shared with Health |
+| `13a0565` | **4.9.0** | feat(settings): share the AI settings and birth date with Health |
 | `0edb0c7` | 4.8.1 | docs: update the README and guides for the new layout |
 | `580cf34` | **4.8.0** | feat(home): merge the summary into one card |
 | `d17e3a0` | **4.7.0** | feat(settings): show every setting in one page of boxes |

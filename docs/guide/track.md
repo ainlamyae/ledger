@@ -127,7 +127,7 @@ The Track section logs everything outside money: LeetCode practice, work hours, 
 ### Rules & calculations
 
 - **Time per country:** each Arrival opens a stay that the next Departure closes; an open stay runs to today.
-- **Before the first trip:** if the log starts with a Departure, that country counts from `BIRTH_DATE`.
+- **Before the first trip:** if the log starts with a Departure, that country counts from your birth date.
 
 ## Applications
 
@@ -186,7 +186,7 @@ The Track section logs everything outside money: LeetCode practice, work hours, 
 | Travel | "Country, City", Port, Type, Via, Date, Time, Reason, Detail |
 | Application | Delay, Date, Action, Type, App Number |
 | Contact | First, Middle, Last, Prefix, Tags, Birthday, Phone 1–3, Email 1–2, Street, City, Region, Postal, Country, Website, LinkedIn, Telegram 1–2, Note |
-| Setting | `BIRTH_DATE` (Travel) |
+| Setting | `PROFILE_JSON` (Travel) |
 
 - **Columns in full:** see the [data model](../reference/data-model.md).
 

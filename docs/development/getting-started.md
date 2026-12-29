@@ -39,8 +39,8 @@ Each key is added as a row in **Settings → ➕**; a key ending `_API_KEY` is m
 
 | Setting key | Service | Used for | Free limits |
 |---|---|---|---|
-| `GROQ_API_KEY` | [Groq](https://groq.com) | AI Insight and Stock reads when `AI_PROVIDER` is `groq` | Per Groq's free tier |
-| `OPENROUTER_API_KEY` | [OpenRouter](https://openrouter.ai) | The same AI features when `AI_PROVIDER` is `openrouter` | Per model |
+| `groq.api_key` in `AI_JSON` | [Groq](https://groq.com) | AI Insight and Stock reads when `provider` is `groq` | Per Groq's free tier |
+| `openrouter.api_key` in `AI_JSON` | [OpenRouter](https://openrouter.ai) | The same AI features when `provider` is `openrouter` | Per model |
 | `TWELVE_DATA_API_KEY` | [Twelve Data](https://twelvedata.com) | US stock prices, symbol search, the USD/CAD rate | 8 calls/min, 800/day |
 | `ALPHA_VANTAGE_API_KEY` | [Alpha Vantage](https://www.alphavantage.co/support/#api-key) | TSX and TSXV stocks (`.TO`, `.V`) | 5 calls/min, 25/day |
 | `FINNHUB_API_KEY` | [Finnhub](https://finnhub.io) | Company news on Stock | 60 calls/min (the app keeps to 50) |

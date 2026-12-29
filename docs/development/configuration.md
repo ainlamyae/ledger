@@ -44,9 +44,7 @@ The `Setting` tab holds every personal preference; the list is in [Settings](../
 
 | Key | Default | Meaning |
 |---|---|---|
-| `AI_PROVIDER` | `groq` | `groq` or `openrouter` |
-| `GROQ_API_KEY`, `OPENROUTER_API_KEY` | — | The chosen provider's key |
-| `GROQ_MODELS`, `OPENROUTER_MODELS` | — | JSON naming the models, e.g. `{"text": "…"}` |
+| `AI_JSON` | `groq` | `{"provider": "groq", "groq": {"api_key": "…", "models": {"text": "…"}}, "openrouter": {…}}`: the provider, and each one's key and models |
 | `TWELVE_DATA_API_KEY` | — | US stock prices, search, USD/CAD |
 | `ALPHA_VANTAGE_API_KEY` | — | TSX and TSXV prices |
 | `FINNHUB_API_KEY` | — | Market news |

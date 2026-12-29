@@ -2089,8 +2089,9 @@ html.home-hub .page-crumb {
     display: flex;
 }
 
+/* One colour along the crumb, link or not; hovering underlines a link. */
 .page-crumb a {
-    color: var(--color-primary);
+    color: var(--color-text);
     text-decoration: none;
     font-weight: 600;
 }

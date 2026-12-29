@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **4.10.0** | feat(track): remove LeetCode |
+| (this commit) | **4.11.0** | feat(finance): read Cumulative Net Worth from Statement |
+| `b61ee5a` | **4.10.0** | feat(track): remove LeetCode |
 | `c56417a` | 4.9.2 | refactor: use singular names for folders and files |
 | `63573f3` | 4.9.1 | docs: describe the settings shared with Health |
 | `13a0565` | **4.9.0** | feat(settings): share the AI settings and birth date with Health |

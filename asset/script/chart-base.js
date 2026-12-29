@@ -321,6 +321,12 @@ function datedCategoryXScale(dates) {
   };
 }
 
+// The same for months, each tick its own label.
+function monthCategoryXScale(labels) {
+  const scale = datedCategoryXScale(labels);
+  return { ...scale, ticks: { ...scale.ticks, callback(value) { return this.getLabelForValue(value); } } };
+}
+
 // 📤 on a chart page: the page as a PNG, named by data-screenshot.
 // html2canvas-pro (reads color-mix) loads on first use.
 const HTML2CANVAS_URL = 'https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js';

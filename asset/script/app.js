@@ -348,6 +348,8 @@ async function loadReport() {
     saved: current[savedIndex] || 0,
     quarterAverage: quarterAverages(monthlyRows, activeIndex),
     ...charts,
+    // Each month's Cumulative, its last column, through the active one.
+    netWorthMonths: monthlyRows.slice(0, activeIndex + 1).map((row) => ({ label: cellText(row[0]), cumulative: Number(row[dataWidth - 1]) || 0 })),
     netWorth,
     // Non-zero means a wrong balance or a missing transaction.
     missingAmount: Math.round((netWorth - charts.transactionTotal) * 100) / 100,
@@ -519,7 +521,7 @@ async function loadDashboard(forceRefresh = false) {
       renderInBlock('chart', 'spending', () => renderSpendingTrendChart(report.categoryComparison, report.lifelongMonths));
       renderInBlock('chart', 'categories', () => renderSpendingBreakdownCharts(report.categoryComparison));
       renderInBlock('chart', 'types', () => renderTypeBreakdownCharts(report.typeBreakdown));
-      renderFinanceGlanceNetWorthChart(report.netWorthDays);
+      renderFinanceGlanceNetWorthChart(report.netWorthMonths);
       renderReconciliationStatus(report.missingAmount);
     }) : done;
 
@@ -642,7 +644,7 @@ function setupPanelToggles() {
 function setupThemeChange() {
   systemDark.addEventListener('change', () => {
     applyChartTheme();
-    if (currentReport) renderFinanceGlanceNetWorthChart(currentReport.netWorthDays);
+    if (currentReport) renderFinanceGlanceNetWorthChart(currentReport.netWorthMonths);
     redrawBlocks();
     if (analysisLoaded) drawAnalysisChart();
   });

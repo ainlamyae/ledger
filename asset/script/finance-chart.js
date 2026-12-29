@@ -1,5 +1,6 @@
-// Finance Chart page. Every figure comes from the Transaction tab: parsed once in
-// buildFinanceChartData, then drawn by one renderer per chart.
+// Finance Chart page. Cumulative Net Worth is Statement's, a point a month (loadReport, app.js);
+// every other figure comes from the Transaction tab, parsed once in buildFinanceChartData.
+// One renderer per chart.
 
 // ---------------------------------------------------------------------------
 // Periods and steps
@@ -78,25 +79,6 @@ function parseChartTransactions(rows) {
     }))
     .filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.date))
     .sort((a, b) => a.date.localeCompare(b.date));
-}
-
-// Running total, one point per day from the first transaction to today (or a
-// later dated one), so each deposit shows on its own day.
-function netWorthByDay(transactions) {
-  if (transactions.length === 0) return [];
-  const byDay = new Map();
-  transactions.forEach((t) => byDay.set(t.date, (byDay.get(t.date) || 0) + t.amount));
-
-  const today = isoFromDate(new Date());
-  const last = transactions.at(-1).date > today ? transactions.at(-1).date : today;
-  const points = [];
-  let cumulative = 0;
-  for (let d = dateFromIso(transactions[0].date); isoFromDate(d) <= last; d.setDate(d.getDate() + 1)) {
-    const date = isoFromDate(d);
-    cumulative += byDay.get(date) || 0;
-    points.push({ date, cumulative: toCents(cumulative) });
-  }
-  return points;
 }
 
 // Each logged day's income (every positive amount) and net spend per category.
@@ -193,11 +175,9 @@ function buildFinanceChartData(transactionRows, typeNameRows, categoryNames) {
     ...Object.fromEntries(FINANCE_PERIODS.map((p) => [p.key, Math.abs(typeBreakdown[c.name]?.total[p.key] || 0)])),
   }));
 
-  const netWorthDays = netWorthByDay(transactions);
   return {
-    netWorthDays,
     // What the account balances should add up to.
-    transactionTotal: netWorthDays.at(-1)?.cumulative || 0,
+    transactionTotal: toCents(transactions.reduce((sum, t) => sum + t.amount, 0)),
     trend: { categories, days: spendByDay(transactions) },
     categoryComparison,
     typeBreakdown,
@@ -263,10 +243,10 @@ function netWorthLineDataset(points) {
   };
 }
 
+const netWorthTooltip = { callbacks: { label: (item) => `${item.dataset.label}: ${formatCurrency(item.raw)}` } };
+
 // Hover title: the date, as on the x axis.
 const datedTooltipTitle = (items) => (items.length ? formatIsoDateShort(items[0].label) : '');
-
-const netWorthTooltip = { callbacks: { title: datedTooltipTitle, label: (item) => `${item.dataset.label}: ${formatCurrency(item.raw)}` } };
 
 // ---------------------------------------------------------------------------
 // Trend charts (Range row)
@@ -278,28 +258,29 @@ function renderFinanceTrendCharts(report) {
     financeTrendRangeSlug = slug;
     renderFinanceTrendCharts(report);
   });
-  renderSavingsTrendChart(report.netWorthDays);
+  renderSavingsTrendChart(report.netWorthMonths);
   renderExpenseBreakdownTrendChart(report.trend);
 }
 
-// Cumulative Net Worth: daily points.
-function renderSavingsTrendChart(allDays) {
+// Cumulative Net Worth: a point per Statement row, named by its Month cell.
+function renderSavingsTrendChart(allMonths) {
   const canvasId = 'savings-trend-chart';
-  if (allDays.length === 0) return clearFinanceChart(canvasId);
+  if (allMonths.length === 0) return clearFinanceChart(canvasId);
 
-  const startIso = isoFromDate(financeTrendWindow(allDays[0].date).start);
-  const days = allDays.filter((d) => d.date >= startIso);
-  const dates = days.map((d) => d.date);
+  // The range's months, and the one they start from.
+  const range = FINANCE_TREND_RANGES.find((r) => r.slug === financeTrendRangeSlug);
+  const months = range.months ? allMonths.slice(-(range.months + 1)) : allMonths;
+  const labels = months.map((m) => m.label);
 
   drawFinanceChart(canvasId, {
     type: 'line',
-    data: { labels: dates, datasets: [netWorthLineDataset(days)] },
+    data: { labels, datasets: [netWorthLineDataset(months)] },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: netWorthTooltip },
       scales: {
-        x: datedCategoryXScale(dates),
+        x: monthCategoryXScale(labels),
         y: { beginAtZero: false, afterFit: fixTrendYAxisWidth, ticks: { callback: formatCurrency } },
       },
     },
@@ -395,11 +376,11 @@ function renderExpenseBreakdownTrendChart(trend) {
   drawLegend();
 }
 
-// The Finance glance's net worth: the line alone, no axes or grid; hover names the day.
-function renderFinanceGlanceNetWorthChart(days) {
+// The Finance glance's net worth: the line alone, no axes or grid; hover names the month.
+function renderFinanceGlanceNetWorthChart(months) {
   drawFinanceChart('finance-glance-networth-chart', {
     type: 'line',
-    data: { labels: days.map((d) => d.date), datasets: [netWorthLineDataset(days)] },
+    data: { labels: months.map((m) => m.label), datasets: [netWorthLineDataset(months)] },
     options: {
       responsive: true,
       maintainAspectRatio: false,

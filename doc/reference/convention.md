@@ -24,9 +24,7 @@ The one name, unit and format each thing uses everywhere in Ledger.
 - **Stored and typed:** `YYYY-MM-DD` (`2026-10-04`) in the sheet and every form field.
 - **Shown:** `YY-MM-DD` (`26-10-04`) in tables, chart axes and chart hovers, via `shortYearDate`.
 - **Chart x axes:** every dated chart uses `datedCategoryXScale`: eight evenly spaced `YY-MM-DD` ticks at 45°.
-- **Word dates:** heatmap month labels only, via `wordDate`: `Aug 26`.
 - **Times:** `HH:MM`, 24-hour.
-- **LeetCode durations:** `H:MM` everywhere shown (`0:07`, `4:05`), hovers included; only the Log form takes minutes.
 - **Home Date card:** the one exception, reading year, month and day.
 
 ## Chart hovers

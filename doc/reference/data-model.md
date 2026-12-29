@@ -9,8 +9,8 @@ Every tab of the Google Sheet behind Ledger, column by column.
 - **One sheet per user:** cloned from the template; tab names live only in `CONFIG.SHEETS` (`config.js`).
 - **Finance:** Transaction, Account, Statement, Breakdown.
 - **Market:** Watchlist, Trade, Analysis.
-- **Track and Settings:** eTimeSheet, Travel, Application, LeetCode, Contact, Setting.
-- **Read and write rules:** typed text stays as typed, columns found by header, appends after the last data row; see [Data access](../development/data-access.md).
+- **Track and Setting:** eTimeSheet, Travel, Application, Contact, Setting.
+- **Read and write rules:** typed text stays as typed, appends after the last data row; see [Data access](../development/data-access.md).
 
 ## Tab index
 
@@ -25,7 +25,6 @@ Every tab of the Google Sheet behind Ledger, column by column.
 | `SETTINGS` | `Setting` | You (optional) | Every setting key |
 | `TRAVEL` | `Travel` | Template | Track › Travel |
 | `APPLICATIONS` | `Application` | Template | Track › Application |
-| `LEETCODE` | `LeetCode` | The app | Track › LeetCode |
 | `WATCHLIST` | `Watchlist` | The app | Market › Watch List, Stock's picker |
 | `TRADES` | `Trade` | The app | Market › Portfolio |
 | `STOCK_ANALYSIS` | `Analysis` | The app | Market › Stock |
@@ -155,23 +154,6 @@ Every tab of the Google Sheet behind Ledger, column by column.
 - **Footer:** rows whose Action says "Total" are footer formulas and skipped.
 - **New applications:** inserted at row 2 so the footer formulas shift down intact.
 
-## LeetCode
-
-- **Rows:** one per solve, written `RAW`; columns found by header, a missing one added after the last used column.
-- **Roadmap:** the LeetCode link (or Problem name) ticks the problem off the NeetCode 250 roadmap.
-
-| Header | Notes |
-|---|---|
-| Date | Date solved |
-| Problem | Problem name |
-| Category | Roadmap category, e.g. Arrays & Hashing |
-| Difficulty | `Easy`, `Medium`, `Hard` |
-| LeetCode | Problem link |
-| NeetCode Page | Link; an old `NeetCode Video` header is renamed on the next save |
-| YouTube Video | Link |
-| Duration | The video's minutes; an old `Video Minutes` header is renamed on the next save |
-| Notes | Text |
-
 ## Watchlist
 
 | Column | Notes |
@@ -220,7 +202,7 @@ Every tab of the Google Sheet behind Ledger, column by column.
 - **Columns:** A Key, B Value, C Notes (Notes is never read), data from row 2 (`A2:C`).
 - **Optional:** a missing tab or row falls back to the built-in default.
 - **Written `RAW`:** a computed value round-trips exactly.
-- **Shared:** rows Ledger doesn't use are left as they are and not shown in Settings.
+- **Shared:** rows Ledger doesn't use are left as they are and not shown in Setting.
 - **Keys:** every key, its default and its page are listed in [Configuration](../development/configuration.md).
 
 ## Related

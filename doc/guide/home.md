@@ -2,20 +2,23 @@
 
 [Docs](../README.md) › Guide
 
-The home page (`/`) is an overview of every section: each section's glance cards and its page tiles.
+The home page (`/`): Finance's glance cards and the page icons.
 
 ## At a glance
 
-- **Glance cards:** Finance's summary and net worth cards, the same ones its hub shows.
-- **Tiles:** one card per section, titled with its name, holding a tile per page; a tile opens that page. **Market** (Watch List, Portfolio, Insight) has its own card between Finance and Track.
-- **Badges:** tiles carry the same red badges as on the hubs (overdue logs, stale reads, met alerts).
+- **Glance cards:** Summary and Cumulative Net Worth, shown only here.
+- **Icons:** one card, Finance, for the main pages and one for Track; an icon opens its page. [Setting](setting.md) picks which show, and in what order.
+- **Badges:** red pills on the icons (overdue logs, stale reads, met alerts).
+- **Hide a card:** untick it under **Home Card** on [Setting](setting.md).
 
 ## What it shows
 
-- **Finance:** one card with Net Worth, Monthly Cash Flow, Monthly Income and Monthly Expenditure, then a Cumulative Net Worth line.
+- **Order:** Summary, Cumulative Net Worth, Finance, then Track.
+- **Summary:** Net Worth, Monthly Cash Flow, Monthly Income and Monthly Expenditure.
+- **Cumulative Net Worth:** a line with one point per month.
   - See [Finance — Overview](finance/overview.md#summary).
-- **Track:** tiles only (LeetCode, Work Time, Car Service, Travel, Application, Contact).
-- **Settings:** its own card at the end, with one tile that opens `/setting/`.
+- **Finance:** Chart, Transaction, Account, Recurring, Portfolio, Watch List, Insight, Car Service and Setting.
+- **Track:** Work Time, Travel, Application and Contact.
 
 ## Actions
 
@@ -23,18 +26,20 @@ The home page (`/`) is an overview of every section: each section's glance cards
 
 ## Data
 
-- **Read:** only what the glance cards need, plus Transaction, eTimeSheet, LeetCode, Watchlist and Analysis for tile badges.
+- **Read:** only what the glance cards need, plus Transaction, eTimeSheet, Watchlist and Analysis for tile badges.
+- **Setting keys:** `LEDGER_DISPLAY_JSON` on the Setting tab.
 - **Columns:** see the [data model](../reference/data-model.md).
 
 ## Code
 
 | File | Role |
 |---|---|
-| `index.html` | The home page and every section's markup |
-| `asset/script/page-nav.js` | Tile cards and badges (`buildPageTiles`, `setPageBadge`) |
+| `app.html` | The home page's and every section's markup |
+| `asset/script/page-nav.js` | Icon cards and badges (`buildTileCard`, `setPageBadge`) |
+| `asset/script/display.js` | Which cards and icons show, and the icons' order |
 | `asset/script/app.js` | Boot and the summary card |
 
 ## Related
 
-- [Navigation](navigation.md): hubs, sidebar, bottom bar and the account menu.
+- [Navigation](navigation.md): tiles, sidebar, bottom bar and the account menu.
 - [Finance — Overview](finance/overview.md): the glance cards.

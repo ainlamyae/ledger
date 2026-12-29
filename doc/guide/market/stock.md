@@ -2,7 +2,7 @@
 
 [Docs](../../README.md) › Guide › Market
 
-Stock (`/market/stock/`, in the Market section) analyses one stock: a rule-based verdict, a chart, risk signals, news and an AI read.
+Stock (`/stock/`, opened from Insight) analyses one stock: a rule-based verdict, a chart, risk signals, news and an AI read.
 
 ## At a glance
 
@@ -18,7 +18,7 @@ Stock (`/market/stock/`, in the Market section) analyses one stock: a rule-based
 - **Chart:** close with SMA200, 52-week high, trailing stop and the market index (SPY or XIC.TO) rebased to the first close.
   - **1d / 1w:** intraday close only (5- and 30-minute); 1d is disabled for TSX stocks.
   - **TSX long ranges:** 2y and longer add month-end prices before the ~100 free daily bars.
-- **Signals table:** Evidence, Risk, Levels and Caution rows; each row's hover gives its definition and source.
+- **Signal table:** Evidence, Risk, Levels and Caution rows; each row's hover gives its definition and source.
 - **Descriptive (weak evidence):** a folded table of RSI14, MACD 12/26/9, Bollinger %B and SMA50.
 - **News:** Finnhub headlines from the last 30 days, newest first; none for TSX stocks on the free plan.
 - **Response:** the newest AI read for this stock, shown again when you come back.

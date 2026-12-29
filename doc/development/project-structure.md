@@ -6,19 +6,21 @@ Every folder and file in the repository, one line each.
 
 ## At a glance
 
-- **One page of markup:** `index.html`; the section folders hold copies of a small stub.
+- **One page of markup:** `app.html`; `index.html` and the page folders are small stubs that load it.
+- **One list of pages:** `asset/script/route.js`; `script/page.cjs` writes everything that follows from it.
 - **One stylesheet:** `asset/style/style.css`.
 - **Scripts:** `asset/script/`, named `<section>-<block>[-<part>].js`, plus core files with no prefix.
-- **Tools:** `script/` holds the local server, the version stamper, the sitemap builder and tests.
+- **Tools:** `script/` holds the local server, the page writer and the version stamper; `test/` the tests.
 - **Docs:** `doc/`, with `guide/`, `reference/` and `development/`.
 
 ## Top level
 
 | Path | What it is |
 |---|---|
-| `index.html` | The page shell: every block, form and modal, the CSP and the script order |
-| `finance/`, `market/`, `track/`, `setting/` | Section pages; every sub-folder is a block, button or view address holding a stub `index.html` |
-| `404.html` | Serves row addresses (`/market/watchlist/<symbol>/`); one inline script, allowed by hash |
+| `app.html` | The markup: every block, form and modal, and the script order |
+| `index.html` | The home page's stub, and the pattern for every page's |
+| `chart/`, `transaction/`, … `setting/` | One folder per page, form or view address, each a stub written by `script/page.cjs` |
+| `404.html` | Serves row addresses (`/watchlist/<symbol>/`); one inline script, allowed by hash |
 | `sw.js` | Service worker, registered only while **Works offline** is on: network first, then the kept files |
 | `favicon.svg`, `manifest.json`, `robots.txt`, `sitemap.xml` | Icon, web app manifest, crawler rules, address list |
 | `.gitattributes` | Keeps `404.html` and `script/hook/*` LF |
@@ -33,7 +35,9 @@ Every folder and file in the repository, one line each.
 |---|---|
 | `motion.js` | Every animation, behind `window.Motion`: page and form moves, toast, confetti, warning pulse |
 | `theme-boot.js` | Before first paint on every page: the system's theme and the sidebar state |
-| `page-boot.js` | Before first paint in `index.html`: hub/page classes, service worker registration or removal |
+| `first-read.js` | In every page's head: asks Google for the page's sheet reads before the other scripts load |
+| `route.js` | The one list of pages: address, name, icon, tint, buttons |
+| `page-boot.js` | Before first paint in `app.html`: home/page classes, service worker registration or removal |
 | `config.js` | `CONFIG`: Client ID, template id, Picker key, tab names |
 | `auth.js` | Google sign-in and out, token storage, silent redirect renewal, quiet expiry, `ensureAccessToken` |
 | `drive.js` | Template copy link, Picker, chosen spreadsheet id, file name |
@@ -47,15 +51,15 @@ Every folder and file in the repository, one line each.
 | `gate.js` | Signed-out view, file gate and sign-in state changes |
 | `version.js` | `APP_VERSION`, written by `script/version.cjs` |
 | `app.js` | Boot, `loadDashboard`, summary card, settings, menus, privacy mode, shortcuts |
-| `router.js` | Block, button and row addresses, filters in the `#hash`, history steps, drawing a block only once its page is open |
-| `page-nav.js` | Hub icons, breadcrumb, ❌ and wide-screen sidebar |
-| `section-page.js` | Section stubs only: rebuilds `index.html` and shows one group |
+| `router.js` | Block, button and row addresses, history steps, drawing a block only once its page is open |
+| `page-nav.js` | Home's icons, breadcrumb, ❌ and wide-screen sidebar |
+| `section-page.js` | Every stub: rebuilds `app.html` and shows home or one section |
 
 ## Finance scripts
 
 | File | Role |
 |---|---|
-| `finance-chart.js` | Finance Chart data (from Transaction) and renderers: net worth, category trend, breakdowns, allocation |
+| `finance-chart.js` | Finance Chart data (from Transaction; net worth from Statement) and renderers: net worth, category trend, breakdowns, allocation |
 | `finance-transaction.js` | Transaction log: filters, sorting, paging, edit, bulk actions |
 | `finance-account.js` | Account block, formula-preserving edits, transfers |
 | `finance-breakdown.js` | Breakdown block: Category and Type rows |
@@ -74,7 +78,7 @@ Every folder and file in the repository, one line each.
 | `market-portfolio.js` | Portfolio block: trades, holdings, gain charts, Market Value write |
 | `market-stock.js` | Stock block: chart, signals, news, AI read, Analysis history |
 
-## Track and Settings scripts
+## Track and Setting scripts
 
 | File | Role |
 |---|---|
@@ -84,11 +88,9 @@ Every folder and file in the repository, one line each.
 | `track-travel.js` | Travel block |
 | `track-travel-chart.js` | Travel charts and the world map |
 | `track-application.js` | Applications cards |
-| `track-leetcode.js` | LeetCode block: solves, progress, heatmap, roadmap, Problems table and filter, Cheat Sheet |
-| `track-leetcode-roadmap.js` | NeetCode 250 list, videos and roadmap graph (data only) |
-| `track-leetcode-cheatsheet.js` | Cheat Sheet Python constructs (data only) |
 | `track-contact.js` | Contacts block |
-| `setting.js` | Settings block (Ledger's own keys only), masking, `saveSettingValues` |
+| `display.js` | Which cards and icons home shows, the icons' order, and their lists on Setting |
+| `setting.js` | Setting block (Ledger's own keys only), masking, `saveSettingValues` |
 
 ## `script/`
 
@@ -97,10 +99,18 @@ Every folder and file in the repository, one line each.
 | `serve.py` | Local server with GitHub Pages' `404.html` fallback: `python script/serve.py 8000` |
 | `dev-server.py` | Older fallback server on port 8000; `serve.py` replaces it |
 | `version.cjs` | Version from commit messages; writes `version.js` and `doc/changelog.md` |
-| `hooks/post-commit` | Runs `version.cjs --hook` after each commit |
-| `hooks/commit-msg` | Strips trailer and attribution lines from commit messages |
-| `build_sitemap.py` | Writes `sitemap.xml` from the stub folders |
+| `hook/post-commit` | Runs `version.cjs --hook` after each commit |
+| `hook/commit-msg` | Strips trailer and attribution lines from commit messages |
+| `page.cjs` | From `route.js`: the page folders, `404.html`'s list and hash, `sitemap.xml`, the names in `app.html`; `--check` only compares |
 | `build_template.py` | Builds a demo-data template workbook from a local export |
+
+## `test/`
+
+| File | Role |
+|---|---|
+| `app.mjs` | Drives the app in headless Chrome: every page, old addresses, the home page's cards and icons, saves, the tab's copy, offline use, phone width |
+| `fake-google.js` | Stands in for Google's sign-in and Sheets |
+| `sample-sheet.js` | The made-up sheet the tests start from |
 | `market-math.mjs` | Node tests for `market-math.js` |
 | `portfolio-math.mjs` | Node tests for `market-portfolio-math.js` |
 

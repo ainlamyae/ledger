@@ -28,9 +28,10 @@ How to publish Ledger on GitHub Pages and keep the OAuth client and Content-Secu
 
 ## Keeping pages in step
 
-- **New page or address:** copy a stub from the same depth, change only `<base href>` and `<title>`, then run `python script/build_sitemap.py`.
-- **New script host or API:** add the host to the CSP `<meta>` on every page: `index.html`, every stub and `404.html`.
-- **Edited `404.html` script:** recompute its `sha256-` hash in that page's CSP (see [Security](security.md)).
+- **New page or address:** add it to `asset/script/route.js` and the site map, then run `node script/page.cjs`; `--check` says whether anything is out of step.
+- **New script host or API:** add the host to the CSP `<meta>` in `index.html`, then run `node script/page.cjs`, which copies it to every page.
+- **Edited `404.html` script:** run `node script/page.cjs`, which rewrites its hash.
+- **Changed script or style:** raise `?v=ledger-N` in `index.html`, then run `node script/page.cjs`, so a browser can't mix in older files.
 - **New library version:** update the URL and its integrity hash together (see [Security](security.md)).
 - **Absolute URLs:** `sitemap.xml` and the root `index.html` canonical name the published site; update them if the repository moves.
 

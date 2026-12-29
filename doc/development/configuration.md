@@ -7,9 +7,9 @@ Every place Ledger reads configuration from: `config.js`, the `Setting` tab, and
 ## At a glance
 
 - **`config.js`:** the OAuth Client ID, the template spreadsheet, the Picker key and every tab name; none are secrets.
-- **`Setting` tab:** per-user keys and preferences, edited in Settings; API keys live only here.
-- **Browser storage:** sign-in, the chosen spreadsheet and view preferences; never sheet data.
-- **Stock prices:** the one data cache, in IndexedDB, cleared on sign-out.
+- **`Setting` tab:** per-user keys and preferences, edited in Setting; API keys live only here.
+- **Browser storage:** sign-in, the chosen spreadsheet and view preferences. Sheet rows stay only in the open tab, or on the device while **Works offline** is on.
+- **Stock prices:** kept in IndexedDB, cleared on sign-out.
 
 ## `config.js`
 
@@ -33,14 +33,13 @@ Every place Ledger reads configuration from: `config.js`, the `Setting` tab, and
 | `SETTINGS` | `Setting` | |
 | `TRAVEL` | `Travel` | |
 | `APPLICATIONS` | `Application` | |
-| `LEETCODE` | `LeetCode` | Created on the first save |
 | `WATCHLIST` | `Watchlist` | Created on the first save |
 | `TRADES` | `Trade` | Created on the first save |
 | `STOCK_ANALYSIS` | `Analysis` | Created on the first save |
 
 ## Setting keys for developers
 
-The `Setting` tab holds every personal preference; the list is in [Settings](../guide/setting.md). These are the ones that switch services on.
+The `Setting` tab holds every personal preference; the list is in [Setting](../guide/setting.md). These are the ones a developer meets first.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -52,8 +51,9 @@ The `Setting` tab holds every personal preference; the list is in [Settings](../
 | `MARKET_ATR_MULT` | 4 | Trailing stop distance below the 22-day highest close, in ATR14s |
 | `MARKET_RISK_FREE_PCT` | 0 | Yearly risk-free rate for Sharpe and Sortino |
 | `PORTFOLIO_WRITE_MARKET_VALUE` | 0 | 1 shows Portfolio's 🔄 **Update Market Value** |
+| `LEDGER_DISPLAY_JSON` | — | Which cards and icons the home page shows, and the icons' order; blank for the app's own |
 
-- **Masking:** any key ending `_API_KEY`, `_TOKEN` or `_SECRET` is hidden in Settings until its 👁️.
+- **Masking:** any key ending `_API_KEY`, `_TOKEN` or `_SECRET` is hidden in Setting until its 👁️.
 - **Where to get keys:** see [Getting started](getting-started.md).
 
 ## Browser storage
@@ -69,7 +69,10 @@ The `Setting` tab holds every personal preference; the list is in [Settings](../
 | `ledger_auth_redirect` | `auth.js` | `sessionStorage`: `{ state, returnTo, silent, startedAt }` for the redirect in flight |
 | `ledger_silent_renew_at` | `auth.js` | `sessionStorage`: when this tab last tried a silent renewal (loop guard) |
 | `ledger_spreadsheet_id` | `drive.js` | The chosen spreadsheet's Drive id; cleared on sign-out |
+| `ledger_first_reads_<page>` | `sheet.js` | Which sheet ranges the page read last time; cleared on sign-out |
+| `ledger_tab_copy_*` | `offline.js` | `sessionStorage`: the rows this browser tab last read, without API keys; gone with the tab or on sign-out |
 | `ledger_side_nav` | `page-nav.js` | `'closed'` when the wide-screen sidebar is collapsed |
+| `ledger_display` | `display.js` | The device's copy of `LEDGER_DISPLAY_JSON`, for the right cards and icons before settings load; cleared on sign-out |
 | `ledger_switches` | `app.js` | Last known Amounts switch, for use before settings load |
 | `ledger_offline` | `offline.js` | `'1'` while **Works offline** is on; cleared on sign-out |
 | `ledger_offline_transactions` | `offline.js` | Transactions waiting to be sent; cleared on sign-out |
@@ -91,4 +94,4 @@ The `Setting` tab holds every personal preference; the list is in [Settings](../
 - [Data access](data-access.md): Sheets read/write rules, batching, quota, caching.
 - [Security](security.md): scopes, secrets, what leaves the browser, CSP, pinned libraries.
 - [Data model](../reference/data-model.md): every sheet tab, column by column.
-- [Settings](../guide/setting.md): every key, by tab.
+- [Setting](../guide/setting.md): every key, by tab.

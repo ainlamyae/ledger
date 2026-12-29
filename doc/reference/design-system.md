@@ -49,7 +49,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Glass:** the floating layer only: header, sidebar, bottom bar, action bars, account menu and wide-screen dialogs.
 - **Glass tokens:** `--glass-bg`, `--glass-bg-strong`, `--glass-blur`, `--glass-border`, `--glass-highlight`.
 - **Phone bars:** lighter glass (40% surface, 12px blur); every glass turns solid without blur support or with reduced transparency.
-- **Page tiles:** home screen icons, four a row: an emoji (`TILE_ICONS`) on a flat square of `--tile-tint`, its name under it. Insight's own tiles are glass capsules, without blur, over a 15% wash of `--tile-tint`; lift on hover, shrink while pressed.
+- **Page tiles:** home screen icons, four a row: an emoji (`icon` in `route.js`) on a flat square of `--tile-tint`, its name under it. Insight's own tiles are glass capsules, without blur, over a 15% wash of `--tile-tint`; lift on hover, shrink while pressed.
 - **Switches:** every on/off setting is an iPhone switch (`.switch`), gray off, green on, label left.
 
 | Tile kind | `--tile-tint` | Opens |
@@ -161,11 +161,11 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | 📥 | Import CSV | 📤 | Screenshot |
 | 📱 | Export for Google/Phone | 📧 | Export for Outlook |
 | 🔔 | Alerts | 📌 | Apply suggested alerts |
-| 🖨️ | Print Cheat Sheet | 🔑 | Sign in |
 | 🔠 | Capitalize Names | ✏️ | Edit |
 | 📋 | Duplicate | 🗑️ | Delete |
 | 🔗 | Merge Selected | ↩️ | Undo |
 | 🔁 | Track as recurring | ❌ | Close |
+| 🔑 | Sign in | | |
 
 - **Selection bars:** 🔗 Merge, ✏️ Edit, 🗑️ Delete, 📱 and 📧 exports, ❌ Clear selection.
   - **Placement:** the count and buttons lead the page's own in the bottom bar; ❌ still closes, so untick rows to clear.
@@ -213,5 +213,5 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 ## Related
 
 - [Conventions](convention.md): names, units, dates and hover format.
-- [Navigation](../guide/navigation.md): hubs, sidebar, bottom bar, addresses, forms, motion, shortcuts, offline use.
+- [Navigation](../guide/navigation.md): tiles, sidebar, bottom bar, addresses, forms, motion, shortcuts, offline use.
 - [Site map](site-map.md): every address and its breadcrumb.

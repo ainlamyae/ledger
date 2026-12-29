@@ -2,15 +2,15 @@
 
 [Docs](../../README.md) › Guide › Finance
 
-The Finance section tracks money: a summary card, charts, transactions, accounts, transfers and a spending breakdown.
+Everything about money: a summary card, charts, transactions, accounts, transfers and a spending breakdown.
 
 ## At a glance
 
-- **Hub:** `/finance/` shows the summary card, then tiles for Chart, Transaction, Recurring and Account.
+- **On home:** the Summary and Cumulative Net Worth cards, and the Finance card's icons. Finance has no page of its own.
 - **Transactions drive everything:** each row is one money movement; the sheet's own formulas turn them into monthly figures.
 - **Accounts hold balances:** a transaction can move its account's Balance as it saves; 🔀 moves money between two accounts.
 - **Checks on the tiles:** red badges flag a stale log, a balance that doesn't match the transactions, and a missed payment.
-- **Stocks and AI:** [Watch List](../market/watchlist.md), [Portfolio](../market/portfolio.md), [Insight](../market/insight.md) and [Stock](../market/stock.md) are in the Market section.
+- **Stocks and AI:** [Watch List](../market/watchlist.md), [Portfolio](../market/portfolio.md), [Insight](../market/insight.md) and [Stock](../market/stock.md) have their own guides.
 - **Recurring:** [bills, medicines and groceries](recurring.md) predicted from past transactions.
 
 ## Summary
@@ -27,7 +27,7 @@ The Finance section tracks money: a summary card, charts, transactions, accounts
 
 ### What it shows
 
-- **Cumulative Net Worth:** a daily line of the running total, with a step on each deposit.
+- **Cumulative Net Worth:** a line with one point per month.
 - **Category Expenditure Trend:** stacked spend by category per step, with that step's income as a stepped line.
 - **Average Monthly Spending by Category:** grouped bars for Last Month, Quarter ÷ 3, Year ÷ 12 and Lifelong ÷ its complete months.
 - **Spending Breakdown by Category:** four donuts (Last Month, Last Quarter, Last Year, Lifelong).
@@ -36,21 +36,21 @@ The Finance section tracks money: a summary card, charts, transactions, accounts
 
 ### Actions
 
-- **Range:** 3m, 6m, 1y (default), 5y, All; windows the first two charts and sets their step: weekly (3m, 6m), monthly (1y), quarterly (5y, All).
+- **Range:** 3m, 6m, 1y (default), 5y, All; windows the first two charts and sets the spending bars' step: weekly (3m, 6m), monthly (1y), quarterly (5y, All).
 - **Legend:** click an entry to hide or show it; the axis refits.
 - **📤 Screenshot:** saves the whole page (phone gallery, or a download on a laptop).
 
 ### Rules & calculations
 
-- **Source:** every figure is summed from the Transaction tab; Statement only names the categories.
-- **Net worth:** the running total of every amount, one point per day through today.
+- **Source:** net worth comes from the Statement tab, which also names the categories; every other figure is summed from the Transaction tab.
+- **Net worth:** Statement's Cumulative column, through the latest month with income or expenses.
 - **Income:** every positive amount; a category's spend is its net (refunds lower it).
 - **Periods:** complete months only (previous month, 3, 12, all), so the current month never counts.
 - **Types:** a Description starting with one of that category's Breakdown Types counts as that Type.
 - **Labels:** thinned so they never overlap; grid lines stay on every step.
 - **Allocation sizes:** slices use the absolute balance, so a debt account still draws.
 
-## Transactions
+## Transaction
 
 ### What it shows
 
@@ -61,12 +61,12 @@ The Finance section tracks money: a summary card, charts, transactions, accounts
 
 ### Actions
 
-- **📝 Log** (or `n`): opens the form at `/finance/transaction/log/`.
+- **📝 Log** (or `n`): opens the form at `/transaction/log/`.
 - **Filters:** From/To dates, Account, Payee (or `/`), Category and Description; they combine.
 - **Add Filter:** builds field rules (Account, Payee, Description, Category, Amount) joined by AND or OR.
 - **Row buttons:** ✏️ edit, 📋 duplicate (hold it to make 1–100 copies at once), 🗑️ delete with Undo.
 - **Select rows:** tick boxes to show ✏️ Edit Selected and 🗑️ Delete Selected left of the page's buttons in the bottom bar; untick to clear.
-  - **Edit Selected** (`/finance/transaction/bulk-edit/`) changes only the fields you fill; Undo writes the old values back.
+  - **Edit Selected** (`/transaction/bulk-edit/`) changes only the fields you fill; Undo writes the old values back.
 - **Tax:** multiplies Amount by `TAX_RATE_PCT` (default 13) so you can check it before 💾; a second click taxes again.
 - **🔁 Track:** tracks the Description (or Payee) on [Recurring](recurring.md) as Alert or Restock, saved at once with Undo; it then reads ✅, and a click on ✅ stops tracking.
 - **Confetti:** saving an Income transaction above 0 fires a burst.
@@ -86,7 +86,8 @@ The Finance section tracks money: a summary card, charts, transactions, accounts
 
 ### What it shows
 
-- **Accounts table:** Account Name, Institution, Type, Balance, Market Value, with a Total row.
+- **Account table:** Account Name, Institution, Type, Balance, Market Value, with a Total row.
+- **Account Allocation:** the Chart page's donut, under the table; each page keeps its own legend choices.
 - **Market Value:** blank means not tracked and shows `—`; a text Balance (`Closed`) keeps its label.
 - **Reconciliation badge:** `A>T $13` when balances exceed what transactions sum to, `A<T $13` when below.
   - Whole dollars, rounded up; the exact gap is on hover.
@@ -94,7 +95,7 @@ The Finance section tracks money: a summary card, charts, transactions, accounts
 
 ### Actions
 
-- **➕ Add** (`/finance/account/add/`), ✏️ edit, 🗑️ delete.
+- **➕ Add** (`/account/add/`), ✏️ edit, 🗑️ delete.
 - **Payment Day:** an optional day of the month (1–31) on the form, for a balance repaid on a set day.
 
 ### Rules & calculations
@@ -107,7 +108,7 @@ The Finance section tracks money: a summary card, charts, transactions, accounts
 
 ### What it shows
 
-- **🔀 Transfer** on the Account page opens `/finance/account/transfer/` to move money between two of your accounts.
+- **🔀 Transfer** on the Account page opens `/account/transfer/` to move money between two of your accounts.
 - **Fields:** From, To (each with its `Institution Type: Balance`), Amount.
 
 ### Actions
@@ -127,14 +128,14 @@ The Finance section tracks money: a summary card, charts, transactions, accounts
 
 ### What it shows
 
-- **Address:** `/finance/breakdown/`; it has no tile or sidebar link.
+- **Address:** `/breakdown/`; it has no tile or sidebar link.
 - **Table:** one row per Category × Type with Last Month, Last Quarter, Last Year and Lifelong; 100 rows a page.
 - **Total rows:** a blank Type (`—`) is the category's own total.
 - **Groups:** a line marks the start of each Category.
 
 ### Actions
 
-- **➕ Add** (`/finance/breakdown/add/`) and 📋 Duplicate copy an existing row's formulas, so the totals compute themselves.
+- **➕ Add** (`/breakdown/add/`) and 📋 Duplicate copy an existing row's formulas, so the totals compute themselves.
 - **✏️ Edit:** changes Category and Type only; the four amounts show as read-only text.
 - **🗑️ Delete:** removes the row; the confirm warns that formulas pointing at it lose it.
 - **🔍 Search:** filters by category or type.

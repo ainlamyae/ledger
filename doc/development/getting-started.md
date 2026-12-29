@@ -27,15 +27,20 @@ How to set up your own copy of Ledger once: the template sheet, Google Cloud cre
 
 ## Running locally
 
-- **Why `serve.py`:** it answers unknown paths with `404.html`, as GitHub Pages does, so row addresses like `/market/watchlist/aapl/` load.
+- **Why `serve.py`:** it answers unknown paths with `404.html`, as GitHub Pages does, so row addresses like `/watchlist/aapl/` load.
 - **Plain `http.server` fails:** `python -m http.server` shows a 404 page for those row addresses.
 - **No stale files:** `serve.py` sends `Cache-Control: no-cache`, so an edited file shows on the next reload.
 - **No `python`:** use `python3` (e.g. on WSL).
 - **Scopes:** `drive.file` is not a sensitive scope, so the OAuth app needs no Google verification review.
 
+## Tests
+
+- **In a browser:** `node test/app.mjs` runs every group in headless Chrome against a stand-in for Google; add names (`save copy`) to run only those. Needs Node.js 22+ and Chrome or Edge.
+- **Calculations:** `node test/market-math.mjs` and `node test/portfolio-math.mjs`.
+
 ## API keys
 
-Each key is added as a row in **Settings → ➕**; a key ending `_API_KEY` is masked in the table.
+Each key is added as a row in **Setting → ➕**; a key ending `_API_KEY` is masked in the table.
 
 | Setting key | Service | Used for | Free limits |
 |---|---|---|---|
@@ -46,8 +51,8 @@ Each key is added as a row in **Settings → ➕**; a key ending `_API_KEY` is m
 | `FINNHUB_API_KEY` | [Finnhub](https://finnhub.io) | Company news on Stock | 60 calls/min (the app keeps to 50) |
 
 - **Stock keys:** Twelve Data alone covers US stocks, Alpha Vantage alone covers TSX; without Finnhub, Market has no news.
-- **First stock:** open Finance → **Watch List** and add one with ➕ (e.g. `AAPL` or `SHOP.TO`); this creates the `Watchlist` tab.
-- **Tabs made on first save:** logging a trade creates `Trade`, the first AI read creates `Analysis`, the first solve creates `LeetCode`.
+- **First stock:** open **Watch List** and add one with ➕ (e.g. `AAPL` or `SHOP.TO`); this creates the `Watchlist` tab.
+- **Tabs made on first save:** logging a trade creates `Trade`, the first AI read creates `Analysis`.
 - **TSX history:** Alpha Vantage's free plan gives about 100 trading days of daily prices; longer ranges use month-end prices until the saved history grows.
 - **Saving calls:** prices are kept in the browser, so later visits fetch only the newest days; a short TSX watchlist stretches the 25 daily calls.
 - **Without keys:** the pages that need one say which setting to add; nothing else changes.

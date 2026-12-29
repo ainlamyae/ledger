@@ -2,7 +2,7 @@
 
 [Docs](../../README.md) › Guide › Market
 
-Portfolio (`/market/portfolio/`) is your trade log and what your holdings are worth today, in CAD.
+Portfolio (`/portfolio/`) is your trade log and what your holdings are worth today, in CAD.
 
 ## At a glance
 
@@ -17,15 +17,15 @@ Portfolio (`/market/portfolio/`) is your trade log and what your holdings are wo
 - **Cards:** two by two on a phone.
 - **Gain / Loss (CAD):** total gain, unrealized and cumulative realized, one point per trading day from the first trade.
 - **Market Value vs Cost (CAD):** the two lines over the same days.
-- **Holdings:** Account, Symbol, Shares, Avg Cost, Close, Market Value, Unrealized, %, Realized.
+- **Holding:** Account, Symbol, Shares, Avg Cost, Close, Market Value, Unrealized, %, Realized.
   - In each stock's own currency (`US$` or `$`); % is unrealized against cost.
 - **By Account:** Holdings (CAD) against the Account page's Market Value; the Difference is usually cash.
-- **Trades:** Date, Account, Symbol, Action, Qty, Price, Fees, FX; sortable and paginated.
+- **Trade:** Date, Account, Symbol, Action, Qty, Price, Fees, FX; sortable and paginated.
 - **Privacy:** every figure follows the Amounts switch.
 
 ## Actions
 
-- **📝 Log** (`/market/portfolio/log/`): Date, Account, Symbol, Action, Quantity, Price, Fees, Currency, Notes, FX to CAD.
+- **📝 Log** (`/portfolio/log/`): Date, Account, Symbol, Action, Quantity, Price, Fees, Currency, Notes, FX to CAD.
 - **Row buttons:** ✏️ edit, 🗑️ delete with Undo.
 - **Range:** 1m, 3m, 6m, 1y, 2y, 5y, 10y, All (default) for both charts; the legend hides lines.
 - **🔄 Update Market Value:** writes each account's Holdings into its Market Value on the Account tab, after a confirm.

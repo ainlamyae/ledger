@@ -23,7 +23,8 @@ What Ledger can reach, what leaves the browser, and how the pages guard against 
 | `TWELVE_DATA_API_KEY`, `ALPHA_VANTAGE_API_KEY`, `FINNHUB_API_KEY` | Yes | Same; sent as a query parameter, as those services require |
 
 - **Redirect renewal:** the token comes back in the URL fragment, which never reaches a server; `auth.js` removes it from the address and history at once and accepts it only with the random `state` this tab sent, so a crafted link can't plant another account's token. Its scopes are the same as the popup's.
-- **Masking:** Settings masks any key ending `_API_KEY`, `_TOKEN` or `_SECRET`, until its 👁️; it hides again on reload.
+- **Masking:** Setting masks any key ending `_API_KEY`, `_TOKEN` or `_SECRET`, until its 👁️; it hides again on reload.
+- **The tab's copy:** the rows a browser tab last read stay in its `sessionStorage`, unencrypted, so pages open at once; API keys are left out, and closing the tab or signing out deletes it.
 - **Works offline:** keeps the sheet's rows unencrypted in this browser, so it is opt-in; API keys are left out, and sign-out or turning it off deletes it.
 - **Privacy mode:** hides amounts on screen only; it changes nothing stored or sent.
 
@@ -35,11 +36,9 @@ What Ledger can reach, what leaves the browser, and how the pages guard against 
 | AI: Stock read | **Send to AI** | One stock's signals, levels, recent and month-end closes, headlines; shares and cost only with **Include my position** |
 | Twelve Data, Alpha Vantage, Finnhub | Watch List, Stock, Portfolio, and alert checks on Market and home loads | Ticker symbols, dates and the key; no amounts, shares or account names |
 
-- **LeetCode:** sends nothing; the NeetCode list ships in the code and 🎥📄🔗 only open youtube.com, neetcode.io or leetcode.com in a new tab.
-
 ## Content-Security-Policy
 
-GitHub Pages can't send headers, so every page (`index.html`, each stub, `404.html`) carries the same policy in a `<meta http-equiv="Content-Security-Policy">`.
+GitHub Pages can't send headers, so every page (`index.html`, `app.html`, each stub, `404.html`) carries the same policy in a `<meta http-equiv="Content-Security-Policy">`.
 
 | Directive | Allows |
 |---|---|
@@ -52,7 +51,7 @@ GitHub Pages can't send headers, so every page (`index.html`, each stub, `404.ht
 | `object-src` | `'none'` |
 | `base-uri`, `form-action` | `'self'` |
 
-- **No inline scripts:** start-up code lives in `theme-boot.js` and `page-boot.js`, so injected `<script>`, `onerror=` and `javascript:` URLs are refused.
+- **No inline scripts:** start-up code lives in `theme-boot.js`, `first-read.js` and `page-boot.js`, so injected `<script>`, `onerror=` and `javascript:` URLs are refused.
 - **`404.html`'s inline script:** sets `<base>` before any relative URL resolves; it is allowed by its SHA-256 hash.
 - **Keep the hash valid:** `.gitattributes` keeps `404.html` LF; after editing that script, recompute the hash in its meta.
 - **New host or page:** add it to the policy on every page (see [Deployment](deployment.md)).
@@ -61,8 +60,8 @@ GitHub Pages can't send headers, so every page (`index.html`, each stub, `404.ht
 
 | File | Version | Loaded by |
 |---|---|---|
-| Chart.js | 4.6.1 (`dist/chart.umd.min.js`) | `index.html` |
-| chartjs-chart-geo | 4.3.6 (`build/index.umd.min.js`) | `index.html` |
+| Chart.js | 4.6.1 (`dist/chart.umd.min.js`) | `app.html` |
+| chartjs-chart-geo | 4.3.6 (`build/index.umd.min.js`) | `app.html` |
 | world-atlas | 2.0.2 (`countries-110m.json`) | `track-travel-chart.js`, `fetch` with `integrity` |
 | html2canvas-pro | 1.5.8 (`dist/html2canvas-pro.min.js`) | `chart-base.js`, on the first 📤 |
 
@@ -73,7 +72,7 @@ GitHub Pages can't send headers, so every page (`index.html`, each stub, `404.ht
 ## Data from the sheet and APIs
 
 - **Never parsed as HTML:** text from the sheet or an API is placed with `textContent` or `createTextNode`.
-- **Links from data:** Finnhub news and LeetCode links go through `safeHref()` (`ui-helper.js`), which keeps only `http:`, `https:`, `mailto:` and `tel:`.
+- **Links from data:** Finnhub news links go through `safeHref()` (`ui-helper.js`), which keeps only `http:`, `https:`, `mailto:` and `tel:`.
 
 ## Related
 

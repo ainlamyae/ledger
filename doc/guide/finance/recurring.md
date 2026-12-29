@@ -2,7 +2,7 @@
 
 [Docs](../../README.md) › Guide › Finance
 
-Recurring (`/finance/recurring/`) predicts when each tracked expense comes next, from your own transactions.
+Recurring (`/recurring/`) predicts when each tracked expense comes next, from your own transactions.
 
 ## At a glance
 
@@ -22,8 +22,8 @@ Recurring (`/finance/recurring/`) predicts when each tracked expense comes next,
 
 ## Actions
 
-- **➕ Add** (`/finance/recurring/add/`): Category, Description (suggested as on the transaction form) and Kind; 💾 saves to `RECURRING_EXPENSES`.
-- **Row buttons:** ✏️ edit (`/finance/recurring/<description>/`; a new Description replaces the old entry), 🗑️ stop tracking with Undo; the transactions stay.
+- **➕ Add** (`/recurring/add/`): Category, Description (suggested as on the transaction form) and Kind; 💾 saves to `RECURRING_EXPENSES`.
+- **Row buttons:** ✏️ edit (`/recurring/<description>/`; a new Description replaces the old entry), 🗑️ stop tracking with Undo; the transactions stay.
 - **🔁 Track** on the transaction form tracks its Category and Description (the Payee when Description is empty):
   - **Asks:** OK on "with a reminder 2 days before it's due?" saves it as alert; Cancel there asks restock; Cancel on both saves nothing.
   - **Saved** to `RECURRING_EXPENSES` at once, with a message and Undo; 🔁 then reads ✅.

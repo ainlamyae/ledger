@@ -2,51 +2,16 @@
 
 [Docs](../README.md) › Guide
 
-The Track section logs everything outside money: LeetCode practice, work hours, car service, travel and applications.
+Everything outside money: work hours, car service, travel, applications and contacts.
 
 ## At a glance
 
-- **Hub:** `/track/` has tiles for LeetCode, Work Time, Car Service, Travel, Application and Contact; no glance cards.
-- **LeetCode:** progress through the NeetCode 250, a daily heatmap, the roadmap and a Python cheat sheet.
+- **Where:** Track is a card on the home page with Work Time, Travel, Application and Contact; Car Service is on the Finance card. It has no page of its own.
 - **Work Time:** hours logged per day, with arrival, departure and overtime charts.
 - **Car Service:** service history read from Transportation transactions, and a forecast of the next services.
 - **Travel** and **Application:** a trip log with a country map, and application status cards.
-- **Contact** (`/track/contact/`): a searchable address book with Google, phone and Outlook export, merge and bulk delete.
-- **Reminders:** LeetCode, Work Time and Car Service badge their tiles; Work Time and Car Service can also notify in Chrome.
-
-## LeetCode
-
-### What it shows
-
-- **Progress:** three bars.
-  - **Problems:** `45/250`, then solved and left; a mark every 25.
-  - **Video time:** hours watched of all 250 problems' videos (a solve's Duration, else its video's), and hours to watch.
-  - **Time:** days since the first solve and days ahead at your recent pace, with the finish date.
-- **Daily Progress:** a heatmap of 7 day rows (Monday first) by weeks, from the first solve to today.
-  - **Shade:** by that day's video minutes; hover reads `26-08-23: 11 solves · 4:05`.
-- **Roadmap:** NeetCode's roadmap graph, one node per category with `9/13 (1:53/2:45)` (problems solved, then video time watched, in hours:minutes) and a progress bar.
-  - **Summary line:** `Solved 45/250 (8:10/57:58) · Easy …`, then Medium and Hard, in the nodes' format.
-  - **Rims:** green when a category is finished, blue on the one Problems is filtered to.
-- **Problems:** all 250 in one table, with the filtered rows' count above it (`9/13 (1:53/2:45)`, as a roadmap node).
-  - **Columns:** ✅ once solved, else its count among the unsolved (1, 2, …), Solved (first date, `×2` when solved again), Problem, Type (its roadmap category), Difficulty, Duration (`0:07`), then the row's buttons.
-- **Cheat Sheet:** every Python construct the 250 solutions use, by topic from basic to advanced.
-- **Badge:** a number on the tile, the solves today still owes to match the last 7 days' average.
-
-### Actions
-
-- **📝 Log** (`/track/leetcode/log/`): Date, Problem, Category, Difficulty, links, Duration (minutes) and Notes.
-  - **A row's 📝** opens the form prefilled from that problem.
-- **Row buttons:** 🎥 YouTube video, 📄 NeetCode page, 🔗 LeetCode problem; these work signed out.
-  - **✏️ / 🗑️** on a solved row edit or delete its latest solve.
-- **Problems filter:** by type, difficulty and solved or unsolved; the address keeps it (`/track/leetcode/#type=trees&difficulty=easy&status=solved`), so a reload or shared link shows the same rows.
-- **Roadmap node:** click to filter Problems to that category.
-- **🖨️ Print Cheat Sheet:** prints only the cheat sheet, fitted to one Letter page.
-
-### Rules & calculations
-
-- **Your own log:** only NeetCode 250 problems you've logged count, so it can differ from LeetCode's own total.
-- **Pace:** new problems a day, the faster of the last 7 days (with today) and the 7 days before; no solves leaves it `—`.
-- **Badge:** last 7 days' average (today excluded, rounded up) − today's solves; clears once today matches it.
+- **Contact** (`/contact/`): a searchable address book with Google, phone and Outlook export, merge and bulk delete.
+- **Reminders:** Work Time and Car Service badge their tiles, and can also notify in Chrome.
 
 ## Work Time
 
@@ -59,7 +24,7 @@ The Track section logs everything outside money: LeetCode practice, work hours, 
 
 ### Actions
 
-- **📝 Log** (`/track/work-time/log/`): Company, Date, Start, End, Break (h and m), Task.
+- **📝 Log** (`/work-time/log/`): Company, Date, Start, End, Break (h and m), Task.
   - **Log Time:** a live duration preview under the times; `🏖 Holiday` when there are no times but a Task.
   - **Day Off:** a button beside 💾; blanks Start, End and Break, sets Task to `Day off` if empty, and saves.
 - **✏️:** edits a day; saving a date that already exists updates that row.
@@ -120,7 +85,7 @@ The Track section logs everything outside money: LeetCode practice, work hours, 
 
 ### Actions
 
-- **📝 Log** (`/track/travel/log/`): "Country, City", Port, Type (Departure or Arrival), Via, Date, Time, Reason, Detail.
+- **📝 Log** (`/travel/log/`): "Country, City", Port, Type (Departure or Arrival), Via, Date, Time, Reason, Detail.
 - **🔍 Search:** country, city, port, via, reason or detail.
 - **Row buttons:** ✏️ edit, 🗑️ delete.
 
@@ -129,7 +94,7 @@ The Track section logs everything outside money: LeetCode practice, work hours, 
 - **Time per country:** each Arrival opens a stay that the next Departure closes; an open stay runs to today.
 - **Before the first trip:** if the log starts with a Departure, that country counts from your birth date.
 
-## Applications
+## Application
 
 ### What it shows
 
@@ -139,7 +104,7 @@ The Track section logs everything outside money: LeetCode practice, work hours, 
 
 ### Actions
 
-- **📝 Log** (`/track/application/log/`): Type (e.g. Visa 6, Work Permit), App Number, Submitted Date, Action (default "Submited").
+- **📝 Log** (`/application/log/`): Type (e.g. Visa 6, Work Permit), App Number, Submitted Date, Action (default "Submited").
 - **🔍 Search:** type, app number or status.
 - **Card buttons:** ✏️ edit, 🗑️ delete.
 
@@ -148,7 +113,7 @@ The Track section logs everything outside money: LeetCode practice, work hours, 
 - **Ongoing:** an application with its submission or any update dated today; the rest are Closed.
 - **In the sheet:** Delay and later status rows are kept on the sheet itself, not entered here.
 
-## Contacts
+## Contact
 
 ### What it shows
 
@@ -157,7 +122,7 @@ The Track section logs everything outside money: LeetCode practice, work hours, 
 
 ### Actions
 
-- **➕ Add** (`/track/contact/add/`): name, prefix, tags, birthday, three phones, two emails, address, website, LinkedIn, two Telegrams, note.
+- **➕ Add** (`/contact/add/`): name, prefix, tags, birthday, three phones, two emails, address, website, LinkedIn, two Telegrams, note.
 - **🔍 Search:** name, tags, phone or email.
 - **Row buttons:** ✏️ edit, 🗑️ delete.
 - **Export all:** 📱 Export for Google/Phone and 📧 Export for Outlook download a CSV.
@@ -180,7 +145,6 @@ The Track section logs everything outside money: LeetCode practice, work hours, 
 
 | Tab | Columns used |
 |---|---|
-| LeetCode | Date, Problem, Category, Difficulty, LeetCode, NeetCode Page, YouTube Video, Duration, Notes (created on first save) |
 | eTimeSheet | Company, Date, Day, Start, End, Break, Duration, Task |
 | Transaction | Transportation rows with `@<km>km` in Description (Car Service has no tab of its own) |
 | Travel | "Country, City", Port, Type, Via, Date, Time, Reason, Detail |
@@ -194,9 +158,6 @@ The Track section logs everything outside money: LeetCode practice, work hours, 
 
 | File | Role |
 |---|---|
-| `asset/script/track-leetcode.js` | LeetCode page, progress, heatmap and badge |
-| `asset/script/track-leetcode-roadmap.js` | The NeetCode 250 list and roadmap layout |
-| `asset/script/track-leetcode-cheatsheet.js` | Python cheat sheet |
 | `asset/script/track-work-time.js` | Work Time table, form and reminder |
 | `asset/script/track-work-time-chart.js` | Distributions, averages and overtime |
 | `asset/script/track-car-service.js` | Car Service forecast, tables and reminder |

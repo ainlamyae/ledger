@@ -15,15 +15,16 @@ Every Ledger doc, grouped by what you need: using a page, looking up a fact, or 
 
 | Page | Covers |
 |---|---|
-| [Navigation](guide/navigation.md) | Hubs, icons, sidebar, bottom bar, ❌, addresses, forms, motion, shortcuts, working offline |
-| [Finance — Overview](guide/finance/overview.md) | Summary, Chart, Transactions, Account, Transfer, Breakdown |
+| [Home](guide/home.md) | Summary, net worth and page icons on `/` |
+| [Navigation](guide/navigation.md) | Icons, sidebar, bottom bar, ❌, addresses, forms, motion, shortcuts, working offline |
+| [Finance — Overview](guide/finance/overview.md) | Summary, Chart, Transaction, Account, Transfer, Breakdown |
 | [Finance — Recurring](guide/finance/recurring.md) | Bills, medicines and groceries: next dates and reminders |
 | [Market — Watch List](guide/market/watchlist.md) | Followed stocks, latest moves and price alerts |
 | [Market — Portfolio](guide/market/portfolio.md) | Trade log, holdings at average cost, gain/loss in CAD |
 | [Market — Insight](guide/market/insight.md) | Snapshot of your money and an AI read |
 | [Market — Stock](guide/market/stock.md) | One stock's verdict, chart, risk, news and AI read |
-| [Track](guide/track.md) | LeetCode, Work Time, Car Service, Travel, Applications, Contacts |
-| [Settings](guide/setting.md) | A box for every setting, on one page |
+| [Track](guide/track.md) | Work Time, Car Service, Travel, Application, Contact |
+| [Setting](guide/setting.md) | A box for every setting, and which cards and icons home shows |
 
 ## Reference
 
@@ -38,7 +39,7 @@ Every Ledger doc, grouped by what you need: using a page, looking up a fact, or 
 
 | Page | Covers |
 |---|---|
-| [Getting started](development/getting-started.md) | Template sheet, Google Cloud, `config.js`, local server, API keys |
+| [Getting started](development/getting-started.md) | Template sheet, Google Cloud, `config.js`, local server, tests, API keys |
 | [Configuration](development/configuration.md) | `CONFIG`, `Setting` keys and browser storage |
 | [Architecture](development/architecture.md) | System, section pages, boot order, modules, tech stack |
 | [Project structure](development/project-structure.md) | Every file, one line each |

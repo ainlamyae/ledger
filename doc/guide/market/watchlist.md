@@ -2,7 +2,7 @@
 
 [Docs](../../README.md) › Guide › Market
 
-Watch List (`/market/watchlist/`) holds the stocks you follow, their latest moves and your price alerts.
+Watch List (`/watchlist/`) holds the stocks you follow, their latest moves and your price alerts.
 
 ## At a glance
 
@@ -25,14 +25,14 @@ Watch List (`/market/watchlist/`) holds the stocks you follow, their latest move
 
 ## Actions
 
-- **➕ Add** (`/market/watchlist/add/`): type a symbol; picking a search result fills Name, Exchange and Currency.
+- **➕ Add** (`/watchlist/add/`): type a symbol; picking a search result fills Name, Exchange and Currency.
 - **Row buttons:**
 
 | Button | Does |
 |---|---|
 | ✅ | Dismisses a met alert until it clears (shown only when one is met) |
 | 🔬 | Opens the stock on Stock |
-| ✏️ | Edits the stock and its alerts (`/market/watchlist/<symbol>/`) |
+| ✏️ | Edits the stock and its alerts (`/watchlist/<symbol>/`) |
 | 🗑️ | Removes it, with Undo |
 
 - **Sort:** click the Symbol or Name header.

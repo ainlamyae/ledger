@@ -2,37 +2,37 @@
 
 [Docs](../README.md) › Guide
 
-How you move around Ledger: hubs and pages, the sidebar and bottom bar, addresses, forms, motion, shortcuts, offline use and the Amounts switch.
+How you move around Ledger: tiles, the sidebar and bottom bar, addresses, forms, motion, shortcuts, offline use and the Amounts switch.
 
 ## At a glance
 
-- **Hubs and pages:** `/finance/`, `/market/` and `/track/` are hubs of glance cards and tiles; each tile opens one page. `/setting/` has no hub: it is the Settings page itself.
-- **Breadcrumb:** the only heading, starting at **Ledger** (`Ledger / Finance / Transaction / Log`); every step is a link.
-- **Every width:** a bottom bar with your account button; **wide screens (≥1180px)** also get a left sidebar listing every section and page.
+- **Pages:** every page is one step below home. Finance, Market and Track only group them: none is a page, an address or a breadcrumb step.
+- **Breadcrumb:** the only heading, starting at **Ledger** (`Ledger / Transaction / Log`); every step is a link.
+- **Every width:** a bottom bar with your account button; **wide screens (≥1180px)** also get a left sidebar listing the pages.
 - **Forms are pages:** Log, Add, Edit and views replace the page under their own address; ❌ closes them.
 - **Every view has an address:** reload, Back, Forward or a shared link land on the same page, form or row.
 
 ## What it shows
 
-### Hubs and tiles
+### Tiles
 
-- **Hub:** the section's glance cards, then one card titled with the section's name holding a tile per page: an icon with its name under it, four a row.
+- **Home:** the only page of tiles: an icon with its name under it, four a row.
 - **Tile colour says what it opens:**
 
 | Colour | Opens | Tiles |
 |---|---|---|
-| Gray | A sheet's rows | Transaction, Recurring, Account, Portfolio, LeetCode, Work Time, Car Service, Travel, Application, Contact, Settings |
+| Gray | A sheet's rows | Transaction, Account, Recurring, Portfolio, Work Time, Car Service, Travel, Application, Contact, Setting |
 | Orange | Charts | Chart, Watch List |
 | Purple | An AI read | Insight, Stock and Snapshot |
 
-- **Order:** Finance: Chart, Transaction, Recurring, Account. Market: Watch List, Portfolio, Insight (`TILE_ORDER`).
-- **Tiles elsewhere:** Stock's tile sits on Insight's page beside Snapshot; Breakdown has no tile but `/finance/breakdown/` opens.
+- **Order:** the page list's (`route.js`), until you pick your own on [Setting](setting.md).
+- **Tiles elsewhere:** Stock's tile sits on Insight's page beside Snapshot; Breakdown has no tile but `/breakdown/` opens.
 - **Badges:** a small red pill on an icon's corner and after its breadcrumb, e.g. `5d`, `A<T $13`, `AC.TO<20.16`.
   - Each badge is explained on its page's guide; the Work Time badge opens today's day.
 
 ### Sidebar and bottom bar
 
-- **Sidebar (wide screens):** **Ledger** at the top, then each section with the same entries, names and order as its tile cards, then **Settings**; the current one is white on blue.
+- **Sidebar (wide screens):** **Ledger** at the top, then the Finance card's pages and **Track** with its own, in the home page's order and without its hidden icons; the current one is white on blue.
   - **Hide it:** the button beside **Ledger**, or Ctrl+. (⌘. on a Mac); the choice is kept in this browser.
 - **Bottom bar:** pinned to the bottom at every width; your avatar (or a glowing 🔑 sign-in) sits at its left and opens the account menu. It has no page links: tiles, the breadcrumb and the sidebar lead everywhere.
 - **Breadcrumb:** stays at the top while you scroll; on wide screens its icon hides or shows the sidebar.
@@ -65,7 +65,7 @@ How you move around Ledger: hubs and pages, the sidebar and bottom bar, addresse
 ### Theme and amounts
 
 - **Theme:** light or dark, always as the phone or computer is set; it changes with it, and there is no switch.
-- **Amounts:** off masks money, contact details and Settings values (for reading over a shoulder).
+- **Amounts:** off masks money, contact details and Setting values (for reading over a shoulder).
 - **Before sign-in:** Amounts works from this browser's last value; once signed in, the Setting tab's `SHOW_AMOUNTS` rules.
 
 ### Working offline
@@ -87,7 +87,7 @@ How you move around Ledger: hubs and pages, the sidebar and bottom bar, addresse
 
 ### Exports and printing
 
-- **Export Transactions:** a button on the Settings page; downloads every row as CSV.
+- **Export Transactions:** a button on the Setting page; downloads every row as CSV.
 - **Print:** drops navigation, buttons and range pickers; a chart is never split across sheets.
 
 ## Rules & calculations
@@ -96,22 +96,21 @@ How you move around Ledger: hubs and pages, the sidebar and bottom bar, addresse
 
 | Kind | Example |
 |---|---|
-| Page / form | `/finance/chart/`, `/finance/account/transfer/`, `/track/work-time/log/` |
-| View | `/market/insight/snapshot/` |
-| Row Edit | `/market/watchlist/aapl/`, `/track/work-time/2026-10-03/` |
-| Row duplicate | `/finance/transaction/2026-10-05-grocer/duplicate/` |
-| Bulk Edit | `/finance/transaction/bulk-edit/` |
+| Page / form | `/chart/`, `/account/transfer/`, `/work-time/log/` |
+| View | `/insight/snapshot/` |
+| Row Edit | `/watchlist/aapl/`, `/work-time/2026-10-03/` |
+| Row duplicate | `/transaction/2026-10-05-grocer/duplicate/` |
+| Bulk Edit | `/transaction/bulk-edit/` |
 
 - **Row names:** a row uses its label or date; repeats get `-2`, `-3`… in sheet order.
-- **Filters in the address:** LeetCode's Problems filter follows a `#` (`/track/leetcode/#type=trees`), so a reload keeps it; changing it adds no Back step.
 - **Reloading a form address** opens straight onto that form once data loads; signed out, it waits for sign-in.
 - **Running locally:** row addresses need `script/serve.py` (see [Getting started](../development/getting-started.md)).
 - **Full list:** [Site map](../reference/site-map.md).
 
 ### Motion
 
-- **Down / up:** going a level deeper (section → page → form) slides the old screen up and the new one in from below; back up reverses it.
-- **Sideways:** moving on the same level (next section, next page) slides left or right in menu order.
+- **Down / up:** going a level deeper (home → page → form) slides the old screen up and the new one in from below; back up reverses it.
+- **Sideways:** moving on the same level (page to page) slides left or right in menu order.
 - **Back and Forward:** follow the same rules, worked out from where you are and where you land.
 - **What moves:** only cards and fields; the breadcrumb, bars, sidebar and background stay put.
 
@@ -126,9 +125,9 @@ How you move around Ledger: hubs and pages, the sidebar and bottom bar, addresse
 
 | File | Role |
 |---|---|
-| `asset/script/page-nav.js` | Hubs, tiles, sidebar, action bar and badges |
+| `asset/script/page-nav.js` | Tiles, breadcrumb, sidebar, action bar and badges |
 | `asset/script/router.js` | Addresses, history and forms as pages |
-| `asset/script/section-page.js` | Builds a section page from the home page's markup |
+| `asset/script/section-page.js` | Builds every page from `app.html` |
 | `asset/script/motion.js` | Every slide, the toast and confetti |
 | `asset/script/app.js` | Shortcuts, Amounts switch, account menu and toasts |
 | `asset/script/offline.js`, `sw.js` | Works offline |

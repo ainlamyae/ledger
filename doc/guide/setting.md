@@ -1,16 +1,17 @@
-# Settings
+# Setting
 
 [Docs](../README.md) › Guide
 
-Settings is a section of its own at `/setting/`, opened from its tile on the home page.
+The page at `/setting/` for every preference, API key and what the home page shows.
 
 ## At a glance
 
-- **Where:** the **Settings** tile on the home page, or the sidebar on wide screens.
-- **Settings** (`/setting/`): a box for every setting on one page, with one 💾 and a CSV export.
+- **Where:** the **Setting** tile on the home page, or the sidebar on wide screens.
+- **One page:** a box for every setting, with one 💾 and a CSV export.
+- **Home page:** tick which cards and icons show, and move the icons.
 - **Changes apply live:** a saved setting takes effect without a reload.
 
-## Settings
+## Setting
 
 ### What it shows
 
@@ -18,8 +19,10 @@ Settings is a section of its own at `/setting/`, opened from its tile on the hom
 
 | Card | Boxes | Keys |
 |---|---|---|
+| Home Card | The home page's cards: tick to show | `LEDGER_DISPLAY_JSON` |
+| Finance Icon, Track Icon | The home page's icons: tick to show, ↑ and ↓ to move | `LEDGER_DISPLAY_JSON` |
 | AI | Provider, its API key and text model (only the chosen provider's) | `AI_JSON` |
-| Stock Prices | Twelve Data, Alpha Vantage and Finnhub keys | `*_API_KEY` |
+| Stock Price | Twelve Data, Alpha Vantage and Finnhub keys | `*_API_KEY` |
 | Market | Risk per trade, trailing stop, risk-free rate, Market Value | `MARKET_*`, `PORTFOLIO_WRITE_MARKET_VALUE` |
 | Personal | Birth date, sales tax | `PROFILE_JSON`, `TAX_RATE_PCT` |
 
@@ -36,6 +39,9 @@ Settings is a section of its own at `/setting/`, opened from its tile on the hom
 
 ### Rules & calculations
 
+- **Hiding an icon** only takes it off the home page and the sidebar: its page still opens by its address. Setting can move but always shows.
+- **Hiding a card** changes no figure. The Finance card always shows.
+- **`LEDGER_DISPLAY_JSON`:** `{"card": {"order": [...], "hidden": [...]}, "home": {...}, "track": {...}}`, blank for the app's own order. A page added later shows in its usual place. Health's own row is `DISPLAY_JSON`.
 - **Notes fill themselves:** a blank Note is filled with the app's default note for that key on save and on load.
 - **Insight's answer** used to be two rows, `FINANCIAL_INSIGHT_LAST_*`; the JSON row is written from them once, and they stay in the sheet, unread and unlisted.
 - **Obsolete keys** are removed from the tab on load.
@@ -56,7 +62,8 @@ Settings is a section of its own at `/setting/`, opened from its tile on the hom
 
 | File | Role |
 |---|---|
-| `asset/script/setting.js` | Settings boxes, form, default notes and secret masking |
+| `asset/script/setting.js` | Setting boxes, form, default notes and secret masking |
+| `asset/script/display.js` | The card and icon lists, and the home page's layout |
 | `asset/script/csv.js` | Export Transactions |
 
 ## Related

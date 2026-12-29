@@ -81,7 +81,7 @@
         <h2 class="panel-group-title">Finance</h2>
 
         <div class="cards">
-            <div class="card finance-summary-card">
+            <div class="card finance-summary-card" data-card="summary">
                 <h3>Summary</h3>
                 <div class="widget-row"><span>Net Worth</span><span class="value" id="net-worth">—</span></div>
                 <div class="widget-row"><span id="cashflow-label">Monthly Cash Flow</span><span class="value" id="savings-value">—</span></div>
@@ -90,7 +90,7 @@
             </div>
 
             <!-- Full width: Cumulative Net Worth line. -->
-            <div class="card finance-trend-card">
+            <div class="card finance-trend-card" data-card="trend">
                 <h3>Cumulative Net Worth</h3>
                 <div class="chart-box chart-box-glance chart-box-flush">
                     <canvas id="finance-glance-networth-chart"></canvas>
@@ -1553,6 +1553,7 @@
 <script src="asset/script/csv.js?v=ledger-1" defer></script>
 <script src="asset/script/track-contact.js?v=ledger-1" defer></script>
 <script src="asset/script/setting.js?v=ledger-1" defer></script>
+<script src="asset/script/display.js?v=ledger-1" defer></script>
 <script src="asset/script/track-travel.js?v=ledger-1" defer></script>
 <script src="asset/script/track-application.js?v=ledger-1" defer></script>
 <script src="asset/script/market-insight.js?v=ledger-1" defer></script>

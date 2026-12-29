@@ -562,6 +562,7 @@ async function loadSheet(forceRefresh = false) {
         syncSwitch(s);
       });
       cacheSwitches();
+      applySavedDisplay();
       renderInsightAgeBadges();
     });
 

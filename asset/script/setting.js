@@ -298,7 +298,7 @@ function fillSettingBoxes() {
   settingBoxesEdited = false;
   const saved = savedSettings();
   const cards = [['AI', aiSettingRows(saved)], ...SETTING_CARDS.map(([title, fields]) => [title, fields.map((field) => settingRow(field, saved))])];
-  document.getElementById('setting-boxes').replaceChildren(...cards.map(([title, rows]) => {
+  document.getElementById('setting-boxes').replaceChildren(...displayCards(saved[DISPLAY_KEY] ?? ''), ...cards.map(([title, rows]) => {
     const card = document.createElement('div');
     card.className = 'panel-section card setting-card';
     card.append(Object.assign(document.createElement('h3'), { textContent: title }), ...rows);
@@ -311,7 +311,7 @@ async function saveSettingBoxes() {
   const saved = savedSettings();
   const values = {};
   try {
-    document.querySelectorAll('#setting-boxes :is(input, select)').forEach((box) => {
+    document.querySelectorAll('#setting-boxes .setting-box-row :is(input, select)').forEach((box) => {
       const typed = box.value.trim();
       const { key, models, number } = box.dataset;
       if (typed === box.dataset.saved) return;
@@ -325,7 +325,10 @@ async function saveSettingBoxes() {
       const next = typed ? { text: typed, ...others } : others;
       values[models] = Object.keys(next).length ? JSON.stringify(next) : '';
     });
+    const display = readDisplayCards();
+    if (display !== (saved[DISPLAY_KEY] ?? '')) values[DISPLAY_KEY] = display;
     if (Object.keys(values).length) await saveSettingValues(values);
+    applySavedDisplay();
     fillSettingBoxes();
     showToast('Saved');
   } catch (err) {
@@ -368,7 +371,7 @@ async function submitSettingForm(event) {
 
   // Trimmed: a stray trailing Enter in the multi-line box would be saved ("male\n").
   const typedValue = document.getElementById('setting-value').value.trim();
-  if ((key === INSIGHT_FINANCE_KEY || SHARED_SETTING_ROWS[key]) && typedValue && !parseJsonObject(typedValue)) {
+  if (([INSIGHT_FINANCE_KEY, DISPLAY_KEY].includes(key) || SHARED_SETTING_ROWS[key]) && typedValue && !parseJsonObject(typedValue)) {
     showFieldError('setting-form-error', 'The value is not valid JSON: check the quotes, commas and braces.');
     return;
   }
@@ -392,6 +395,7 @@ async function submitSettingForm(event) {
       const saved = allSettingRows.find((r) => r.key === key);
       return saved ? [saved.row] : [];
     });
+    applySavedDisplay();
     const savedSetting = allSettingRows.find((r) => r.key === key);
     if (savedSetting) {
       openSettingForm(savedSetting);
@@ -439,6 +443,7 @@ const SETTING_DEFAULT_NOTES = {
   ALPHA_VANTAGE_API_KEY: 'Alpha Vantage API key for Market prices and news',
   FINNHUB_API_KEY: 'Finnhub API key for Market quotes and news',
   INSIGHT_FINANCE_JSON: 'Insight\'s last finance answer and when it was generated',
+  LEDGER_DISPLAY_JSON: 'Which cards and icons Ledger\'s home page shows, and the icons\' order, saved by Setting',
   RECURRING_EXPENSES: 'Expenses tracked on Finance → Recurring (JSON), Description → {category, kind}, e.g. {"Home Rent":{"category":"Housing","kind":"alert"}}: alert = reminder 2 days before, restock = buy-by date; ➕ there or 🔁 on a transaction adds one',
   PROFILE_JSON: 'Your birth date, which Travel counts days per country from, and what Health keeps about you',
   SHOW_AMOUNTS: '1 shows amounts; 0 turns on privacy mode, masking amounts',

@@ -2799,6 +2799,32 @@ html[data-action-bar] .app-form .modal-actions.action-bar {
     }
 }
 
+/* Setting's icon lists: a tick, a name, then ↑ and ↓. */
+.display-list {
+    max-width: 24rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.display-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.display-list label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-s);
+    min-height: 36px;
+}
+
+.display-list .btn {
+    min-width: 36px;
+}
+
 /* The key glows and grows until sign-in, which hides it (setUIState, gate.js).
    Under reduced motion too: it is small, and the only way in. */
 #signin-btn {

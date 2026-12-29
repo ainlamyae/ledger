@@ -449,6 +449,7 @@ function signOut() {
   // Nothing of this user's sheet stays on the device.
   turnOfflineModeOff().catch((err) => console.warn('Removing the offline copy failed:', err));
   clearTabCopy();
+  applyDisplay('');
   Object.keys(localStorage).filter((key) => key.startsWith(FIRST_READS_PREFIX)).forEach((key) => localStorage.removeItem(key));
   clearActiveSpreadsheetId();
   clearMarketCache();

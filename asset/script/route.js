@@ -16,7 +16,7 @@
 //   tile      false: no tile or sidebar link, only its address
 //   host      the element its tile goes in, instead of a card
 //   home      its tile is on home's main card, whatever its section's
-// The order here is the order on the screen.
+// The order here is the order on the screen, until the user picks their own (display.js).
 const APP_SECTIONS = {
   finance: {
     path: '',

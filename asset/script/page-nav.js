@@ -59,13 +59,12 @@ function createTile(className, label, setup) {
   return tile;
 }
 
-// Tiles and sidebar links alike: the home page's main card ('home') or Track's ('track').
+// Tiles and sidebar links alike, in the user's order (display.js): the home page's main
+// card ('home') or Track's ('track'), without the hidden ones.
 function listEntries(name) {
-  return pageNavSections().flatMap((section) => {
-    const listed = APP_SECTIONS[section.id];
-    return (listed.route ? [listed] : listed.pages)
-      .filter((page) => page.tile !== false && !page.host && Boolean(listed.home || page.home) === (name === 'home'))
-      .map(({ route, name: label, icon, tint }) => ({ label, icon, tint, section, panel: section.panels.find((panel) => panel.dataset.route === route) }));
+  return displayList(name).filter((item) => !item.hidden).map(({ id, sectionId, name: label, icon, tint }) => {
+    const section = navSection(sectionId);
+    return { label, icon, tint, section, panel: section.panels.find((panel) => panel.dataset.route === id) };
   });
 }
 
@@ -75,8 +74,10 @@ function setEntryLink(el, { section, panel }) {
   el.addEventListener('click', (event) => onPageLinkClick(event, section.id, panel));
 }
 
-function fillTileGrid(grid, entries) {
-  const tiles = entries.map((entry) => {
+const tileCards = []; // { groupId, card, grid, entries() } for refreshPageNav
+
+function fillTileCard({ groupId, card, grid, entries }) {
+  const tiles = entries().map((entry) => {
     const tile = createTile('page-tile icon-tile', entry.label, (el) => {
       if (entry.tint) el.dataset.kind = entry.tint;
       const icon = Object.assign(document.createElement('span'), { className: 'page-tile-icon', textContent: entry.icon });
@@ -87,6 +88,7 @@ function fillTileGrid(grid, entries) {
     return tile;
   });
   grid.replaceChildren(...tiles);
+  card.hidden = !tiles.length || (groupId === 'track' && homeCardHidden('track'));
 }
 
 // A card of tiles, under its group's glance cards if it has any, headed by `title`.
@@ -100,7 +102,8 @@ function buildTileCard(groupId, entries, label, title) {
   card.append(grid);
   const group = document.getElementById(groupId);
   group.insertBefore(card, group.querySelector(':scope > .panel'));
-  fillTileGrid(grid, entries);
+  tileCards.push({ groupId, card, grid, entries });
+  fillTileCard(tileCards.at(-1));
 }
 
 // A page with a `host` has its tile there (Stock's among Insight's modes).
@@ -113,6 +116,15 @@ function buildHostedTiles(section) {
     setEntryLink(tile, { section, panel });
     document.getElementById(host).appendChild(tile);
   });
+}
+
+// The tiles and sidebar again, after their order changes (applyDisplay).
+function refreshPageNav() {
+  if (!window.ledgerSectionPage) showHomeCards();
+  tileCards.forEach(fillTileCard);
+  fillSideNav();
+  markSideNav(window.ledgerSectionPage ? currentRoutedPanel() : null);
+  renderPageBadges();
 }
 
 // --- Badges ("A<T $13", "28d", "Log") on a tile's corner and after its breadcrumb.
@@ -363,8 +375,9 @@ function initPageNav() {
   if (!window.ledgerSectionPage) {
     document.documentElement.classList.add('home-hub');
     buildHomeCrumb();
-    buildTileCard('finance', listEntries('home'), 'Finance pages', APP_SECTIONS.finance.name);
-    buildTileCard('track', listEntries('track'), 'Track pages', APP_SECTIONS.track.name);
+    showHomeCards();
+    buildTileCard('finance', () => listEntries('home'), 'Finance pages', APP_SECTIONS.finance.name);
+    buildTileCard('track', () => listEntries('track'), 'Track pages', APP_SECTIONS.track.name);
     // Their tiles are on the main card.
     ['market', 'setting'].forEach((id) => { document.getElementById(id).hidden = true; });
     renderPageBadges();

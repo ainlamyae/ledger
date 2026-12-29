@@ -14,7 +14,16 @@ function missingSettingsTabMessage(purpose) {
   return `No "${CONFIG.SHEETS.SETTINGS}" tab found — add one with columns Key | Value | Notes to ${purpose}.`;
 }
 
-async function initSettingsPanel(forceRefresh = false) {
+// One at a time: it adds and deletes rows by number.
+let settingsPanelLoad = Promise.resolve();
+
+function initSettingsPanel(forceRefresh = false) {
+  const load = settingsPanelLoad.then(() => loadSettingsPanel(forceRefresh));
+  settingsPanelLoad = load.catch(() => {});
+  return load;
+}
+
+async function loadSettingsPanel(forceRefresh) {
   const spreadsheet = await getSpreadsheetMetadata();
   const sheet = spreadsheet.sheets.find((s) => s.properties.title === CONFIG.SHEETS.SETTINGS);
   settingsSheetId = sheet ? sheet.properties.sheetId : null;
@@ -33,6 +42,7 @@ async function initSettingsPanel(forceRefresh = false) {
     await refreshSettingsList(forceRefresh);
     if (!usingOfflineCopy()) {
       await removeRetiredSettings();
+      await mergeSharedSettings();
       await writeMissingInsightJson();
       await fillBlankSettingNotes();
     }
@@ -62,7 +72,7 @@ function isLedgerSettingKey(key) {
   return Object.hasOwn(SETTING_DEFAULT_NOTES, name) || /^(MARKET|PORTFOLIO)_/.test(name);
 }
 
-// The key in lowercase, underscores kept (AI_PROVIDER -> ai_provider).
+// The key in lowercase, underscores kept (AI_JSON -> ai_json).
 function settingRouteSlug(setting) {
   return setting.key.trim().toLowerCase();
 }
@@ -84,10 +94,78 @@ async function refreshSettingsList(forceRefresh = false) {
 
 // Credential keys, masked even with privacy mode off (that toggle hides amounts,
 // it isn't meant to guard credentials).
-const SECRET_SETTING_KEY_PATTERN = /(API_KEY|_TOKEN|_SECRET)$/i;
+const SECRET_SETTING_KEY_PATTERN = /(API_KEY|_TOKEN|_SECRET)$|^AI_JSON$/i;
 
 function isSecretSettingKey(key) {
   return SECRET_SETTING_KEY_PATTERN.test(key);
+}
+
+// --- The JSON rows shared with Health -------------------------------------------
+//
+// The AI settings and the profile, as Health keeps them in the same sheet: { key: its place in the
+// row's JSON }. The app still reads each by its own key. What Ledger doesn't know, such as Health's
+// vision model and height, stays in the JSON.
+const SHARED_SETTING_ROWS = {
+  AI_JSON: {
+    AI_PROVIDER: 'provider',
+    GROQ_API_KEY: 'groq.api_key',
+    GROQ_MODELS: 'groq.models',
+    OPENROUTER_API_KEY: 'openrouter.api_key',
+    OPENROUTER_MODELS: 'openrouter.models',
+  },
+  PROFILE_JSON: { BIRTH_DATE: 'birth_date' },
+};
+
+const sharedRowOf = (key) => Object.keys(SHARED_SETTING_ROWS).find((row) => Object.hasOwn(SHARED_SETTING_ROWS[row], key));
+
+// Spreads those rows over their keys. A sheet from before them has a row per key, read as it is.
+function expandSharedSettings(settings) {
+  Object.entries(SHARED_SETTING_ROWS).forEach(([row, places]) => {
+    const json = parseJsonObject(settings[row]);
+    if (!json) return;
+    Object.entries(places).forEach(([key, place]) => {
+      const value = place.split('.').reduce((part, name) => part?.[name], json);
+      if (value !== undefined && value !== '') settings[key] = typeof value === 'object' ? JSON.stringify(value) : value;
+    });
+  });
+  return settings;
+}
+
+// The row's text with each of its keys in `values` put in its place; a blank one leaves it.
+function sharedRowJson(row, values, saved) {
+  const json = parseJsonObject(saved[row]) ?? {};
+  if (saved[row] && !parseJsonObject(saved[row])) {
+    throw new Error(`${row} in the Setting tab isn't valid, so nothing was saved. Restore it from the sheet's version history.`);
+  }
+  Object.entries(SHARED_SETTING_ROWS[row]).filter(([key]) => Object.hasOwn(values, key)).forEach(([key, place]) => {
+    const names = place.split('.');
+    const last = names.pop();
+    const value = String(values[key] ?? '').trim();
+    if (value) names.reduce((part, name) => (part[name] ??= {}), json)[last] = parseJsonObject(value) ?? value;
+    else delete names.reduce((part, name) => part?.[name], json)?.[last];
+  });
+  return JSON.stringify(json);
+}
+
+// Once: each key's own row goes in the JSON, and is deleted when that has read back whole.
+async function mergeSharedSettings() {
+  const rowOf = (key) => allSettingRows.find((setting) => setting.key.trim() === key);
+  for (const [row, places] of Object.entries(SHARED_SETTING_ROWS)) {
+    const old = Object.keys(places).filter(rowOf);
+    const saved = savedSettings();
+    if (!old.length || (saved[row] && !parseJsonObject(saved[row]))) continue;
+    if (old.some((key) => saved[key])) {
+      const json = sharedRowJson(row, saved, saved);
+      if (json !== rowOf(row)?.value) {
+        const line = [row, json, rowOf(row)?.notes || settingDefaultNote(row)];
+        if (rowOf(row)) await updateValues(settingRange(`A${rowOf(row).row}:C${rowOf(row).row}`), [line], 'RAW');
+        else await appendValues(SETTINGS_PANEL_RANGE, [line], 'RAW');
+        await refreshSettingsList(true);
+        if (rowOf(row)?.value !== json) throw new Error(`${row} didn't save. Your settings are as they were.`);
+      }
+      await removeSettingRows(old);
+    }
+  }
 }
 
 // --- The page: a box per setting, a card per subject, one 💾 ---------------------
@@ -279,6 +357,10 @@ async function submitSettingForm(event) {
     showFieldError('setting-form-error', 'Key is required.');
     return;
   }
+  if (sharedRowOf(key)) {
+    showFieldError('setting-form-error', `${key} is part of ${sharedRowOf(key)} now: change it there.`);
+    return;
+  }
   if (!isLedgerSettingKey(key)) {
     showFieldError('setting-form-error', `${key} isn't a setting Ledger uses.`);
     return;
@@ -286,7 +368,7 @@ async function submitSettingForm(event) {
 
   // Trimmed: a stray trailing Enter in the multi-line box would be saved ("male\n").
   const typedValue = document.getElementById('setting-value').value.trim();
-  if (key === INSIGHT_FINANCE_KEY && typedValue && !parseJsonObject(typedValue)) {
+  if ((key === INSIGHT_FINANCE_KEY || SHARED_SETTING_ROWS[key]) && typedValue && !parseJsonObject(typedValue)) {
     showFieldError('setting-form-error', 'The value is not valid JSON: check the quotes, commas and braces.');
     return;
   }
@@ -353,16 +435,12 @@ async function reloadSettingsAfterWrite(rowsToRepair) {
 
 // The note a save writes into a blank Notes cell (a typed note is kept).
 const SETTING_DEFAULT_NOTES = {
-  AI_PROVIDER: 'groq or openrouter',
+  AI_JSON: 'The AI provider with each one\'s API key and models, shared with Health',
   ALPHA_VANTAGE_API_KEY: 'Alpha Vantage API key for Market prices and news',
-  BIRTH_DATE: 'Your birth date (YYYY-MM-DD); Travel counts days per country from it',
   FINNHUB_API_KEY: 'Finnhub API key for Market quotes and news',
-  GROQ_API_KEY: 'Groq API key for AI (Insight, Market) when AI_PROVIDER is groq',
-  GROQ_MODELS: 'JSON naming the "text" model for Groq',
   INSIGHT_FINANCE_JSON: 'Insight\'s last finance answer and when it was generated',
   RECURRING_EXPENSES: 'Expenses tracked on Finance → Recurring (JSON), Description → {category, kind}, e.g. {"Home Rent":{"category":"Housing","kind":"alert"}}: alert = reminder 2 days before, restock = buy-by date; ➕ there or 🔁 on a transaction adds one',
-  OPENROUTER_API_KEY: 'OpenRouter API key for AI (Insight, Market) when AI_PROVIDER is openrouter',
-  OPENROUTER_MODELS: 'JSON naming the "text" model for OpenRouter',
+  PROFILE_JSON: 'Your birth date, which Travel counts days per country from, and what Health keeps about you',
   SHOW_AMOUNTS: '1 shows amounts; 0 turns on privacy mode, masking amounts',
   TWELVE_DATA_API_KEY: 'Twelve Data API key for Market and Portfolio prices',
   TAX_RATE_PCT: 'Sales tax (%) the transaction form adds to Amount, default 13',
@@ -399,7 +477,12 @@ async function writeSettingValues(values) {
   const updates = [];
   const newRows = [];
 
-  Object.entries(values).forEach(([key, value]) => {
+  // A shared row's keys go in its JSON, the rest in their own rows.
+  const saved = savedSettings();
+  const rows = Object.fromEntries(Object.entries(values).filter(([key]) => !sharedRowOf(key)));
+  new Set(Object.keys(values).map(sharedRowOf).filter(Boolean)).forEach((row) => { rows[row] = sharedRowJson(row, values, saved); });
+
+  Object.entries(rows).forEach(([key, value]) => {
     const existing = existingByKey.get(key);
     const defaultNote = settingDefaultNote(key);
     if (existing) {
@@ -412,7 +495,7 @@ async function writeSettingValues(values) {
   await Promise.all(updates);
   if (newRows.length > 0) await appendValues(SETTINGS_PANEL_RANGE, newRows, 'RAW');
 
-  const writtenKeys = new Set(Object.keys(values));
+  const writtenKeys = new Set(Object.keys(rows));
   await reloadSettingsAfterWrite(() => allSettingRows.filter((r) => writtenKeys.has(r.key)).map((r) => r.row));
 }
 
@@ -451,14 +534,19 @@ async function fillBlankSettingNotes() {
   await refreshSettingsList(true);
 }
 
-async function removeRetiredSettings() {
+const removeRetiredSettings = () => removeSettingRows(RETIRED_SETTING_KEYS);
+
+async function removeSettingRows(keys) {
+  if (settingsSheetId === null || !allSettingRows.some((setting) => keys.includes(setting.key.trim()))) return;
+  // Read again, for the rows' numbers as they are now.
+  await refreshSettingsList(true);
   const rows = allSettingRows
-    .filter((setting) => RETIRED_SETTING_KEYS.includes(setting.key.trim()))
+    .filter((setting) => keys.includes(setting.key.trim()))
     .map((setting) => setting.row)
     // Bottom-up, so each deletion leaves the rows still to delete where they were.
     .sort((a, b) => b - a);
-  if (!rows.length || settingsSheetId === null) return;
+  if (!rows.length) return;
   await batchUpdate(rows.map((row) => sheetRowDeleteRequest(settingsSheetId, row)));
-  console.info(`[settings] removed retired keys: ${RETIRED_SETTING_KEYS.join(', ')}`);
+  console.info(`[settings] removed rows no longer read: ${keys.join(', ')}`);
   await refreshSettingsList(true);
 }

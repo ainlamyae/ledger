@@ -373,10 +373,11 @@ async function loadSettings() {
 }
 
 // Column A is the key, B its value; C (Notes) is never read. A later duplicate wins.
+// The JSON rows shared with Health are spread over their keys (settings.js).
 function parseSettings(settingsRows) {
   const settings = {};
   settingsRows.forEach((row) => { if (row[0]) settings[row[0]] = row[1]; });
-  return settings;
+  return expandSharedSettings(settings);
 }
 
 // A numeric setting, or `fallback` if it's missing, blank or not a number.

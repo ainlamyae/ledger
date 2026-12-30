@@ -41,16 +41,22 @@ function amountSignClass(value) {
   return value < 0 ? 'expense' : 'income';
 }
 
-// Fills a datalist with the non-blank values, most used first.
-function fillFrequencyDatalist(datalistId, values) {
+// The distinct non-blank values, most used first.
+function valuesByFrequency(values) {
   const counts = new Map();
   values.filter(Boolean).forEach((value) => counts.set(value, (counts.get(value) || 0) + 1));
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([value]) => value);
+}
 
+function fillDatalist(datalistId, values) {
   const datalist = document.getElementById(datalistId);
   datalist.innerHTML = '';
-  [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .forEach(([value]) => appendOption(datalist, value));
+  values.forEach((value) => appendOption(datalist, value));
+}
+
+// Fills a datalist with the non-blank values, most used first.
+function fillFrequencyDatalist(datalistId, values) {
+  fillDatalist(datalistId, valuesByFrequency(values));
 }
 
 // --- Transactions ---
@@ -114,9 +120,9 @@ async function initTransactions(forceRefresh = false) {
   });
   document.getElementById('tx-cancel-btn').addEventListener('click', closeTransactionForm);
   document.getElementById('tx-tax-btn').addEventListener('click', applyTaxToAmount);
-  document.addEventListener('focusin', (e) => {
-    if (e.target.getAttribute?.('list')?.startsWith('tx-')) populateAutocompleteOptions();
-  });
+  ['focusin', 'input'].forEach((type) => document.addEventListener(type, (e) => {
+    if (e.target.getAttribute?.('list')?.startsWith('tx-')) showAutocompleteOptions(e.target);
+  }));
   setupRecurring();
   onFormSubmit('tx-form', submitTransactionForm);
 
@@ -202,14 +208,29 @@ function updateTransactionStaleBadge() {
 
 // Past values as suggestions, listed once a box that offers them is entered.
 let autocompleteStale = false;
+// Every suggestion by datalist id, most used first.
+let autocompleteValues = {};
+// The browser draws every option it is given, and thousands freeze it.
+const AUTOCOMPLETE_MAX = 50;
 
-function populateAutocompleteOptions() {
+function populateAutocompleteValues() {
   if (!autocompleteStale) return;
   autocompleteStale = false;
-  fillFrequencyDatalist('tx-payee-options', allTransactions.map((t) => t.payee));
-  fillFrequencyDatalist('tx-description-options', allTransactions.map((t) => t.description));
-  // Breakdown's list plus whatever was typed on past rows (e.g. "Income").
-  fillFrequencyDatalist('tx-category-options', [...categoryOptions, ...allTransactions.map((t) => t.category)]);
+  autocompleteValues = {
+    'tx-payee-options': valuesByFrequency(allTransactions.map((t) => t.payee)),
+    'tx-description-options': valuesByFrequency(allTransactions.map((t) => t.description)),
+    // Breakdown's list plus whatever was typed on past rows (e.g. "Income").
+    'tx-category-options': valuesByFrequency([...categoryOptions, ...allTransactions.map((t) => t.category)]),
+  };
+}
+
+// Lists the most used values that contain the box's text.
+function showAutocompleteOptions(input) {
+  populateAutocompleteValues();
+  const datalistId = input.getAttribute('list');
+  const text = input.value.trim().toLowerCase();
+  const matches = (autocompleteValues[datalistId] || []).filter((value) => value.toLowerCase().includes(text));
+  fillDatalist(datalistId, matches.slice(0, AUTOCOMPLETE_MAX));
 }
 
 async function refreshAccountOptions() {

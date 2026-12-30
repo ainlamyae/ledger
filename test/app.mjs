@@ -234,6 +234,10 @@ const GROUPS = {
     t.check('the sidebar switches page in place', await t.eval(`location.pathname === '/transaction/' && ${CRUMB} === 'Ledger/Transaction'`));
     t.check('the breadcrumb is one colour', await t.eval(`new Set([...document.querySelectorAll('.page-crumb a:not(.page-crumb-icon), .page-crumb-current')].filter((e) => e.checkVisibility()).map((e) => getComputedStyle(e).color)).size === 1`));
     await t.click('#add-transaction-btn'); await t.until(`location.pathname === '/transaction/log/'`); await sleep(300);
+    await t.eval(`($('#tx-payee').focus(), true)`);
+    t.check('Payee suggests only the most used', await t.eval(`$('#tx-payee-options').options.length === 50`));
+    const last = await t.eval(`autocompleteValues['tx-payee-options'].at(-1)`); await t.cdp('Input.insertText', { text: last.toLowerCase() });
+    t.check('and any other once typed', await t.eval(`[...$('#tx-payee-options').options].some((o) => o.value === ${JSON.stringify(last)})`));
     await t.eval(`(history.back(), true)`); await t.until(`location.pathname === '/transaction/' && ${NO_FORM}`); t.check('Back closes the form', true);
     await t.eval(`(history.back(), true)`); await t.until(`location.pathname === '/chart/'`); t.check('Back again opens the page before', true);
     for (const [old, now] of [['finance/', '/'], ['market/', '/'], ['finance/transaction/', '/transaction/'], ['finance/market/', '/stock/'], ['track/', '/'], ['track/leetcode/', '/'], ['track/travel/', '/travel/'], ['market/watchlist/aapl/', '/watchlist/aapl/']]) {

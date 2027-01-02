@@ -30,8 +30,8 @@ function cacheSwitches() {
 // Best-effort save to Setting; signed out it stays in this browser.
 function saveSwitchSetting(values) {
   cacheSwitches();
-  if (!isSignedIn() || !getActiveSpreadsheetId()) return;
-  saveSettingValues(values).catch((err) => {
+  if (!isSignedIn() || !getActiveSpreadsheetId()) return Promise.resolve();
+  return saveSettingValues(values).catch((err) => {
     console.error(`Failed to save ${Object.keys(values).join(', ')} setting:`, err);
   });
 }
@@ -558,7 +558,7 @@ async function loadSheet(forceRefresh = false) {
       currentSettings = settings;
       // Each switch is on unless its setting is 0.
       VISIBILITY_SWITCHES.forEach((s) => {
-        s.set(getSetting(s.key, 1) !== 0);
+        if (!switchesChanging.has(s.key)) s.set(getSetting(s.key, 1) !== 0);
         syncSwitch(s);
       });
       cacheSwitches();
@@ -715,6 +715,9 @@ const VISIBILITY_SWITCHES = [
   { id: 'privacy-toggle', key: 'SHOW_AMOUNTS', isOn: () => !privacyMode, set: (on) => { privacyMode = !on; } },
 ];
 
+// Switches just flipped, not yet saved and redrawn: the sheet still has their old value.
+const switchesChanging = new Map(); // key -> its latest change
+
 function syncSwitch(s) {
   document.getElementById(s.id).checked = s.isOn();
 }
@@ -726,8 +729,12 @@ function setupVisibilitySwitches() {
       s.set(e.target.checked);
       syncSwitch(s);
       // Re-render masked or not; signed out there are no amounts yet.
-      if (isSignedIn() && !document.getElementById('dashboard').hidden) loadDashboard(false);
-      saveSwitchSetting({ [s.key]: s.isOn() ? 1 : 0 });
+      const change = {};
+      switchesChanging.set(s.key, change);
+      const redrawn = isSignedIn() && !document.getElementById('dashboard').hidden ? loadDashboard(false) : null;
+      Promise.allSettled([redrawn, saveSwitchSetting({ [s.key]: s.isOn() ? 1 : 0 })]).then(() => {
+        if (switchesChanging.get(s.key) === change) switchesChanging.delete(s.key);
+      });
     });
   });
 }

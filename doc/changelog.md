@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 5.2.2 | perf(finance): suggest only the 50 most used matches in transaction boxes |
+| (this commit) | 5.2.3 | fix(setting): keep the Amounts switch where it was put |
+| `e37e956` | 5.2.2 | perf(finance): suggest only the 50 most used matches in transaction boxes |
 | `7e91aa4` | 5.2.1 | chore(cache): raise the file version to 2 |
 | `61cd277` | **5.2.0** | feat(copyright): add a Copyright page that shows LICENSE.md |
 | `0724831` | 5.1.3 | fix(finance): keep the net worth chart still while a page loads |
@@ -58,7 +59,7 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 | `1f71180` | **3.46.0** | feat(nav): mirror hub tiles in the sidebar and fix Calculate's merging, rounding and toast |
 | `fe988e0` | 3.45.1 | fix(physique): make Calculate settle in one click, stop weights counting as servings, and match Δm′ to D |
 | `988479d` | **3.45.0** | feat(forms): turn Transfer's Pay Off, Work Time's Holiday and Physique's Pattern ticks into buttons |
-| `268f470` | 3.44.1 | fix(physique): make Consumption the reference for Calculate, put selection buttons beside the header's, and refactor the touched files |
+| `268f470` | 3.44.1 | fix(physique): make Consumption the reference for Calculate, put selection buttons beside the header's, and refactor the touched files Calculate: - A typed weight ("5g Coffee") is the amount eaten, never the AI's guess. - A unit the Nutrition Amount names counts servings ("2 cup Coffee" on   "5g (1cup)" is 10 g, not 480 g). - Reused Breakdown rows take the Consumption line's amount; rows from   Nutrition are repriced from the sheet as it is now, so an edited food   (Coffee 0 -> 2 kcal) updates every recalculated day. |
 | `91fe04f` | **3.44.0** | feat(nav): replace Other with a Settings section at /setting/ and colour Watch List as a chart |
 | `aeb831e` | **3.43.0** | feat(nav): move Contact under Track, order hub tiles, and give every dated chart one x axis |
 | `9504604` | **3.42.0** | feat(finance): build every chart from Transaction, shorten displayed years, and refactor the touched files |

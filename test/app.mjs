@@ -156,7 +156,7 @@ const GROUPS = {
     await t.open(''); await t.loaded();
     await t.click('.site-footer a[href="copyright/"]');
     await t.until(`location.pathname === '/copyright/' && document.querySelectorAll('#license h3').length > 5`);
-    const words = readFileSync(join(ROOT, 'LICENSE.md'), 'utf8').replace(/\|---.*\n/, '').replace(/\]\([^)]*\)|[\s#*|<>[\]]/g, '');
+    const words = readFileSync(join(ROOT, 'LICENSE.md'), 'utf8').replace(/\|---.*\r?\n/, '').replace(/\]\([^)]*\)|[\s#*|<>[\]]/g, '');
     t.check('© opens Copyright, which shows LICENSE.md word for word', await t.eval(`document.getElementById('license').textContent.replace(/\\s/g, '')`) === words);
     t.check('the © there stays, Ledger goes home', await t.eval(`[...document.querySelectorAll('.site-footer a')].map((a) => a.pathname).join() === '/copyright/,/,/'`));
     await sleep(700); await t.shot('copyright');

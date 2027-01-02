@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 5.2.4 | fix(account): show the cents in the reconciliation badge |
+| (this commit) | 5.2.5 | test(copyright): accept LICENSE.md with Windows line endings |
+| `d92a10c` | 5.2.4 | fix(account): show the cents in the reconciliation badge |
 | `e3040c5` | 5.2.3 | fix(setting): keep the Amounts switch where it was put |
 | `e37e956` | 5.2.2 | perf(finance): suggest only the 50 most used matches in transaction boxes |
 | `7e91aa4` | 5.2.1 | chore(cache): raise the file version to 2 |

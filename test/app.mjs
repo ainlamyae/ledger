@@ -225,6 +225,7 @@ const GROUPS = {
   page3: (t) => showsEvery(t, share(2)),
   async move(t) {
     await t.open('chart/'); await t.loaded(); await sleep(300);
+    t.check('the Account badge has its cents', await t.eval(`(() => { const kept = privacyMode; privacyMode = false; try { renderReconciliationStatus(-13.4); return accountBadgeParts.reconcile.text; } finally { privacyMode = kept; renderReconciliationStatus(0); } })()`) === 'A<T $13.40');
     t.check('1y is 13 months of net worth', await t.eval(`financeCharts['savings-trend-chart'].data.labels.length === 13`));
     await t.open('account/'); await t.loaded(); await sleep(300);
     t.check('Account has the allocation chart under its table', await t.eval(`financeCharts['account-allocation-chart'].data.labels.length === allAccounts.length && $('#accounts-table').getBoundingClientRect().bottom < $('#account-allocation-chart').getBoundingClientRect().top`));

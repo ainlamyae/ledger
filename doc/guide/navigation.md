@@ -27,7 +27,7 @@ How you move around Ledger: tiles, the sidebar and bottom bar, addresses, forms,
 
 - **Order:** the page list's (`route.js`), until you pick your own on [Setting](setting.md).
 - **Tiles elsewhere:** Stock's tile sits on Insight's page beside Snapshot; Breakdown has no tile but `/breakdown/` opens.
-- **Badges:** a small red pill on an icon's corner and after its breadcrumb, e.g. `5d`, `A<T $13`, `AC.TO<20.16`.
+- **Badges:** a small red pill on an icon's corner and after its breadcrumb, e.g. `5d`, `A<T $13.40`, `AC.TO<20.16`.
   - Each badge is explained on its page's guide; the Work Time badge opens today's day.
 
 ### Sidebar and bottom bar

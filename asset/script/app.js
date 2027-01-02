@@ -445,8 +445,7 @@ function renderReconciliationStatus(missingAmount) {
 
   // A>T: accounts above the transactions' total; A<T: below.
   setAccountBadgePart('reconcile', gap < RECONCILED_EPSILON ? null : {
-    // Whole dollars rounded up (a few cents still show $1); the exact figure in its hover.
-    text: `A${above ? '>' : '<'}T ${formatCurrency(Math.ceil(gap)).replace(/\.00$/, '')}`,
+    text: `A${above ? '>' : '<'}T ${formatCurrency(gap)}`,
     title: `Accounts ${above ? 'above' : 'below'} the transactions by ${formatCurrency(gap)}`,
   });
 }

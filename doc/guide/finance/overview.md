@@ -89,7 +89,7 @@ Everything about money: a summary card, charts, transactions, accounts, transfer
 - **Account table:** Account Name, Institution, Type, Balance, Market Value, with a Total row.
 - **Account Allocation:** the Chart page's donut, under the table; each page keeps its own legend choices.
 - **Market Value:** blank means not tracked and shows `—`; a text Balance (`Closed`) keeps its label.
-- **Reconciliation badge:** `A>T $13` when balances exceed what transactions sum to, `A<T $13` when below.
+- **Reconciliation badge:** `A>T $13.40` when balances exceed what transactions sum to, `A<T $13.40` when below.
   - Whole dollars, rounded up; the exact gap is on hover.
 - **Payment badge:** `Pay 3d` after an account's name and on the tile when a payment day was missed.
 

@@ -127,7 +127,7 @@ function refreshPageNav() {
   renderPageBadges();
 }
 
-// --- Badges ("A<T $13", "28d", "Log") on a tile's corner and after its breadcrumb.
+// --- Badges ("A<T $13.40", "28d", "Log") on a tile's corner and after its breadcrumb.
 // `badge` is { text, title, record? } (record: the row it opens), or null to clear.
 const pageBadges = new Map(); // "<section id>/<block slug>" -> badge
 

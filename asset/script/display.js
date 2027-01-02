@@ -11,17 +11,17 @@ const DISPLAY_KEY = 'LEDGER_DISPLAY_JSON';
 // The device's copy, so the next load starts in the right order instead of jumping to it.
 const DISPLAY_STORAGE_KEY = 'ledger_display';
 
-// The home page's cards, by data-card in app.html. The main card isn't one: it has Setting.
+// The home page's cards, by data-card in app.html. The main card isn't one: it always shows.
 const HOME_CARDS = [
   { id: 'summary', name: 'Summary' },
   { id: 'track', name: 'Track' },
 ];
 
 const iconPages = (onMainCard) => Object.entries(APP_SECTIONS).flatMap(([sectionId, section]) => (
-  (section.route ? [section] : section.pages)
+  // Setting is the breadcrumb's icon (page-nav.js).
+  (sectionId === 'setting' ? [] : section.route ? [section] : section.pages)
     .filter((page) => page.tile !== false && !page.host && Boolean(section.home || page.home) === onMainCard)
-    // Setting always shows: it is the way back to this list.
-    .map((page) => ({ id: page.route, sectionId, name: page.name, icon: page.icon, tint: page.tint, locked: sectionId === 'setting' }))
+    .map((page) => ({ id: page.route, sectionId, name: page.name, icon: page.icon, tint: page.tint }))
 ));
 
 // Each list Setting offers, in the app's own order.
@@ -43,7 +43,7 @@ function displayList(name, text = displayText) {
   });
   const hidden = ids(saved.hidden);
   return order.map((id) => items.find((item) => item.id === id))
-    .map((item) => ({ ...item, hidden: !item.locked && hidden.includes(item.id) }));
+    .map((item) => ({ ...item, hidden: hidden.includes(item.id) }));
 }
 
 // Icons a row: the number picked, or null for as many as fit (style.css, .icon-tiles).
@@ -110,10 +110,9 @@ function fillDisplayList(list, items) {
     const row = document.createElement('li');
     row.dataset.id = item.id;
     const label = document.createElement('label');
-    const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !item.hidden, disabled: Boolean(item.locked) });
+    const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !item.hidden });
     box.addEventListener('change', () => { item.hidden = !box.checked; });
     label.append(box, item.icon ? `${item.icon} ${item.name}` : item.name);
-    if (item.locked) label.title = 'Always shown: it leads back here';
     row.append(label);
     // The cards keep their places.
     if (item.icon) row.append(

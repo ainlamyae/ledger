@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **5.4.0** | feat(home): fit the icons to the width of the screen |
+| (this commit) | **5.5.0** | feat(nav): move Setting to the right of the breadcrumb |
+| `e41a748` | **5.4.0** | feat(home): fit the icons to the width of the screen |
 | `4ec207f` | **5.3.0** | feat(home): redesign the Summary card |
 | `f2d60cd` | 5.2.5 | test(copyright): accept LICENSE.md with Windows line endings |
 | `d92a10c` | 5.2.4 | fix(account): show the cents in the reconciliation badge |

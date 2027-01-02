@@ -6,7 +6,7 @@ The page at `/setting/` for every preference, API key and what the home page sho
 
 ## At a glance
 
-- **Where:** the **Setting** tile on the home page, or the sidebar on wide screens.
+- **Where:** ⚙️ at the top right of every page, or the sidebar on wide screens.
 - **One page:** a box for every setting, with one 💾 and a CSV export.
 - **Home page:** tick which cards and icons show, and move the icons.
 - **Changes apply live:** a saved setting takes effect without a reload.
@@ -40,7 +40,7 @@ The page at `/setting/` for every preference, API key and what the home page sho
 
 ### Rules & calculations
 
-- **Hiding an icon** only takes it off the home page and the sidebar: its page still opens by its address. Setting can move but always shows.
+- **Hiding an icon** only takes it off the home page and the sidebar: its page still opens by its address.
 - **Icons per Row:** a picked number holds wherever it fits; a narrower screen shows as many as it can.
 - **Hiding a card** changes no figure. The Finance card always shows.
 - **`LEDGER_DISPLAY_JSON`:** `{"icons": 8, "card": {"order": [...], "hidden": [...]}, "home": {...}, "track": {...}}`, blank for the app's own order. A page added later shows in its usual place. Health's own row is `DISPLAY_JSON`.

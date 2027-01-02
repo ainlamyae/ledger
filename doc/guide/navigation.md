@@ -21,7 +21,7 @@ How you move around Ledger: tiles, the sidebar and bottom bar, addresses, forms,
 
 | Colour | Opens | Tiles |
 |---|---|---|
-| Gray | A sheet's rows | Transaction, Account, Recurring, Portfolio, Work Time, Car Service, Travel, Application, Contact, Setting |
+| Gray | A sheet's rows | Transaction, Account, Recurring, Portfolio, Work Time, Car Service, Travel, Application, Contact |
 | Orange | Charts | Chart, Watch List |
 | Purple | An AI read | Insight, Stock and Snapshot |
 

@@ -2236,6 +2236,18 @@ html.home-hub .page-crumb {
     height: 1.25rem;
 }
 
+/* As far from the right edge as the logo is from the left; after a badge, which comes later. */
+.page-crumb .page-crumb-setting {
+    order: 1;
+    margin-left: auto;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.page-crumb .page-crumb-setting:hover {
+    text-decoration: none;
+}
+
 .page-crumb-current {
     color: var(--color-text);
     font-weight: 600;

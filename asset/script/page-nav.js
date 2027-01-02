@@ -68,6 +68,12 @@ function listEntries(name) {
   });
 }
 
+// Setting has no tile: its links are the breadcrumb's icon and the sidebar's.
+function settingEntry() {
+  const section = navSection('setting');
+  return { label: APP_SECTIONS.setting.name, section, panel: section.panels[0] };
+}
+
 // Sets an entry's link attributes and click handling on `el`.
 function setEntryLink(el, { section, panel }) {
   setPageLink(el, section, panel);
@@ -200,6 +206,15 @@ function crumbIcon() {
   return link;
 }
 
+// Setting's icon at the breadcrumb's right end, opposite the logo.
+function crumbSettingLink() {
+  const { icon, name } = APP_SECTIONS.setting;
+  const link = Object.assign(document.createElement('a'), { className: 'page-crumb-icon page-crumb-setting', textContent: icon, title: name });
+  link.setAttribute('aria-label', name);
+  setEntryLink(link, settingEntry());
+  return link;
+}
+
 function crumbHomeLink() {
   const home = document.createElement('a');
   home.href = routerRoot;
@@ -220,7 +235,7 @@ function buildHomeCrumb() {
   const current = document.createElement('span');
   current.className = 'page-crumb-current';
   current.textContent = 'Ledger';
-  crumb.append(crumbIcon(), current);
+  crumb.append(crumbIcon(), current, crumbSettingLink());
   const dashboard = document.getElementById('dashboard');
   dashboard.insertBefore(crumb, dashboard.firstChild);
 }
@@ -238,6 +253,7 @@ function buildPageCrumb(section) {
   const current = document.createElement('span');
   current.className = 'page-crumb-current';
   crumb.append(crumbIcon(), crumbHomeLink(), crumbSeparator(), block, blockSeparator, current);
+  if (section.id !== 'setting') crumb.append(crumbSettingLink());
   group.insertBefore(crumb, group.firstChild);
 }
 
@@ -256,7 +272,7 @@ function buildSideNav() {
   initSideNavToggle();
 }
 
-// Same entries and order as home's tiles: the main card's, then Track over its own.
+// Same entries and order as home's tiles: the main card's and Setting, then Track over its own.
 function fillSideNav() {
   const link = (entry, child) => {
     const a = document.createElement('a');
@@ -269,7 +285,7 @@ function fillSideNav() {
   // Track's name only heads its links.
   const heading = Object.assign(document.createElement('span'), { className: 'side-nav-page side-nav-section', textContent: APP_SECTIONS.track.name });
   document.querySelector('.side-nav-links').replaceChildren(
-    ...listEntries('home').map((entry) => link(entry, false)),
+    ...[...listEntries('home'), settingEntry()].map((entry) => link(entry, false)),
     heading,
     ...listEntries('track').map((entry) => link(entry, true)),
   );

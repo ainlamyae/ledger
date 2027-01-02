@@ -146,7 +146,7 @@ const GROUPS = {
   },
   async signedout(t) {
     await t.open('');
-    t.check('the key shows, with every icon', await t.eval(`shown('#signin-btn') && [...document.querySelectorAll('.icon-tile')].filter((e) => e.checkVisibility()).length === 13`));
+    t.check('the key shows, with every icon', await t.eval(`shown('#signin-btn') && [...document.querySelectorAll('.icon-tile')].filter((e) => e.checkVisibility()).length === 12`));
     t.check('nothing was read', await t.eval(`!__requests.length`));
     await t.click('#signin-btn'); await t.until(`shown('#file-gate')`);
     t.check('signed in, it asks for a spreadsheet', await t.eval(`shown('#select-sheet-btn') && shown('#get-template-btn') && !shown('#dashboard')`));
@@ -167,9 +167,9 @@ const GROUPS = {
     await t.open(''); await t.loaded(); await sleep(300);
     t.check('home is named Ledger alone', await t.eval(`document.title === 'Ledger' && ${CRUMB} === 'Ledger'`));
     t.check('no link to /finance/, /market/ or /track/', await t.eval(`![...document.querySelectorAll('a')].some((a) => /^\\/(finance|market|track)(\\/|$)/.test(a.pathname))`));
-    t.check('Setting has its tile', await t.eval(`(() => { const tile = $('.icon-tile[data-section="setting"]'); return tile.checkVisibility() && tile.innerText.includes('⚙️') && /Setting/.test(tile.innerText) && new URL(tile.href).pathname === '/setting/'; })()`));
+    t.check('Setting is at the right of the breadcrumb, opposite the logo', await t.eval(`(() => { const [logo, gear] = [...document.querySelectorAll('.page-crumb > .page-crumb-icon')]; const c = gear.parentNode.getBoundingClientRect(), a = logo.getBoundingClientRect(), b = gear.getBoundingClientRect(); return !$('.icon-tile[data-section="setting"]') && gear.textContent === '⚙️' && new URL(gear.href).pathname === '/setting/' && Math.abs((a.left - c.left) - (c.right - b.right)) < 1 && Math.abs((a.top + a.bottom) - (b.top + b.bottom)) < 4; })()`));
     const want = Object.values(APP_SECTIONS).flatMap((s) => (s.route ? [{ home: s.home, address: s.path }] : s.pages.filter((p) => p.tile !== false && !p.host).map((p) => ({ home: s.home || p.home, address: `${s.path}${p.route}/` })))).sort((a, b) => Number(Boolean(b.home)) - Number(Boolean(a.home))).map((p) => `/${p.address}`).join();
-    t.check('a tile for every page, in the list order', await t.eval(`[...document.querySelectorAll('.icon-tile')].filter((e) => e.checkVisibility()).map((e) => new URL(e.href).pathname).join()`) === want);
+    t.check('a tile for every page, in the list order', await t.eval(`[...document.querySelectorAll('.icon-tile')].filter((e) => e.checkVisibility()).map((e) => new URL(e.href).pathname).join()`) === want.replace('/setting/,', ''));
     t.check('the sidebar has the same pages', await t.eval(`[...document.querySelectorAll('#side-nav a:not(.side-nav-section)')].map((e) => new URL(e.href).pathname).join()`) === want);
     t.check('net worth with its chart, the icons, then Track', await t.eval(`(() => { const top = (e) => e.getBoundingClientRect().top; const tops = [$('#net-worth').closest('.card'), $('#finance-glance-networth-chart').closest('.card'), ...[...document.querySelectorAll('.icon-tiles')].map((e) => e.closest('.card'))].map(top); return tops.length === 4 && tops[0] === tops[1] && tops.every((y, i) => i < 2 || y > tops[i - 1]); })()`));
     t.check('its top names look alike', await t.eval(`new Set([...document.querySelectorAll('.side-nav-page:not(.side-nav-child)')].map((e) => { const c = getComputedStyle(e); return [c.fontSize, c.color, c.display].join(); })).size === 1`));
@@ -200,17 +200,17 @@ const GROUPS = {
     const row = (list, id) => `#display-${list} li[data-id="${id}"]`;
     const save = async () => { await t.eval(`($('#undo-toast-message').textContent = '', true)`); await t.click('#setting-save-btn'); await t.until(`$('#undo-toast-message').textContent === 'Saved' && !$('#setting-save-btn').dataset.busy`); };
     const page = async () => { await t.open('setting/'); await t.loaded(); await t.until(`shown('#display-home li')`); await sleep(300); };
-    const main = 'chart,transaction,account,recurring,portfolio,watchlist,insight,car-service,settings';
+    const main = 'chart,transaction,account,recurring,portfolio,watchlist,insight,car-service';
     await t.open(''); await t.loaded(); const own = await t.eval(tiles);
-    t.check('the main card: Finance, with Car Service then Setting last', await t.eval(`(() => { const card = $('.icon-tiles').closest('.card'); return card.querySelector('h3').textContent === 'Finance' && [...card.querySelectorAll('.icon-tile')].map((e) => e.dataset.route).join(); })()`) === main);
+    t.check('the main card: Finance, with Car Service last', await t.eval(`(() => { const card = $('.icon-tiles').closest('.card'); return card.querySelector('h3').textContent === 'Finance' && [...card.querySelectorAll('.icon-tile')].map((e) => e.dataset.route).join(); })()`) === main);
     await page();
-    t.check("Setting can't be hidden, and the ends don't move past", await t.eval(`$('${row('home', 'settings')} input').disabled && $('#display-home li:first-child button').disabled && $('#display-home li:last-child button:last-child').disabled`));
+    t.check("the ends don't move past", await t.eval(`$('#display-home li:first-child button').disabled && $('#display-home li:last-child button:last-child').disabled`));
     await t.click(`${row('home', 'account')} button`); await t.click(`${row('home', 'recurring')} input`);
     await t.click(`${row('track', 'work-time')} button:last-child`); await t.click(`${row('track', 'travel')} input`);
     await t.shot('display'); await save();
     const next = 'chart,account,transaction,portfolio,watchlist,insight,car-service,settings,work-time,application,contact';
     t.check('saved in its own row, and the sidebar follows at once', await t.eval(`${saved}.length === 1 && ${side} === '${next}'`));
-    await t.open(''); await t.loaded(); t.check('home follows it', await t.eval(tiles) === next); await t.shot('display-home');
+    await t.open(''); await t.loaded(); t.check('home follows it', await t.eval(tiles) === next.replace('settings,', '')); await t.shot('display-home');
     const cards = `[...document.querySelectorAll('#dashboard .card h3')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`;
     const flip = async (...ids) => { await page(); for (const id of ids) await t.click(`${row('card', id)} input`); await save(); await t.open(''); await t.loaded(); await sleep(300); };
     t.check('every card shows', await t.eval(cards) === 'Summary,Finance,Track');
@@ -218,7 +218,7 @@ const GROUPS = {
     t.check('the unticked card is gone', await t.eval(cards) === 'Summary,Finance');
     await t.shot('display-card');
     await flip('summary');
-    t.check('all unticked: only the icons, right under the breadcrumb', await t.eval(`${cards} === 'Finance' && ${tiles}.endsWith('settings') && $('.icon-tiles').getBoundingClientRect().top < 120`));
+    t.check('all unticked: only the icons, right under the breadcrumb', await t.eval(`${cards} === 'Finance' && ${tiles}.endsWith('car-service') && $('.icon-tiles').getBoundingClientRect().top < 120`));
     await flip('summary', 'track');
     t.check('ticked again: all back', await t.eval(cards) === 'Summary,Finance,Track');
     // Icons a row: how many, and whether a name or an icon leaves its tile or the page.
@@ -250,7 +250,7 @@ const GROUPS = {
     await t.click(`${row('track', 'travel')} button:last-child`); await t.click(`${row('track', 'travel')} input`); await save();
     t.check("back to the app's order: a blank row, and Health's is untouched", await t.eval(`${saved}.join() === '' && ${sheet('Setting')}.some((r) => r[0] === 'DISPLAY_JSON' && r[1] === '{"theme":"dark"}')`));
     await t.open(''); await t.loaded(); t.check('and home is as it was', await t.eval(tiles) === own);
-    t.check("a broken row, or a page it doesn't know, falls back", await t.eval(`(() => { applyDisplay('{oops'); const a = ${tiles}; applyDisplay(JSON.stringify({ home: { order: ['nope', 'settings'], hidden: ['settings', 'nope'] }, track: 5 })); return a === '${own}' && ${tiles}.split(',').length === 13; })()`));
+    t.check("a broken row, or a page it doesn't know, falls back", await t.eval(`(() => { applyDisplay('{oops'); const a = ${tiles}; applyDisplay(JSON.stringify({ home: { order: ['nope', 'chart'], hidden: ['nope'] }, track: 5 })); return a === '${own}' && ${tiles}.split(',').length === 12; })()`));
     await t.eval(`(signOut(), true)`); await sleep(300);
     t.check('sign-out forgets it', await t.eval(`!localStorage.ledger_display && ${tiles} === '${own}'`));
     await t.phone(); await sleep(300); await t.shot('home-phone');

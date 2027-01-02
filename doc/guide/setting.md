@@ -20,6 +20,7 @@ The page at `/setting/` for every preference, API key and what the home page sho
 | Card | Boxes | Keys |
 |---|---|---|
 | Home Card | The home page's cards: tick to show | `LEDGER_DISPLAY_JSON` |
+| Icons per Row | Auto fits as many as the screen has room for; or 3 to 12 | `LEDGER_DISPLAY_JSON` |
 | Finance Icon, Track Icon | The home page's icons: tick to show, ↑ and ↓ to move | `LEDGER_DISPLAY_JSON` |
 | AI | Provider, its API key and text model (only the chosen provider's) | `AI_JSON` |
 | Stock Price | Twelve Data, Alpha Vantage and Finnhub keys | `*_API_KEY` |
@@ -40,8 +41,9 @@ The page at `/setting/` for every preference, API key and what the home page sho
 ### Rules & calculations
 
 - **Hiding an icon** only takes it off the home page and the sidebar: its page still opens by its address. Setting can move but always shows.
+- **Icons per Row:** a picked number holds wherever it fits; a narrower screen shows as many as it can.
 - **Hiding a card** changes no figure. The Finance card always shows.
-- **`LEDGER_DISPLAY_JSON`:** `{"card": {"order": [...], "hidden": [...]}, "home": {...}, "track": {...}}`, blank for the app's own order. A page added later shows in its usual place. Health's own row is `DISPLAY_JSON`.
+- **`LEDGER_DISPLAY_JSON`:** `{"icons": 8, "card": {"order": [...], "hidden": [...]}, "home": {...}, "track": {...}}`, blank for the app's own order. A page added later shows in its usual place. Health's own row is `DISPLAY_JSON`.
 - **Notes fill themselves:** a blank Note is filled with the app's default note for that key on save and on load.
 - **Insight's answer** used to be two rows, `FINANCIAL_INSIGHT_LAST_*`; the JSON row is written from them once, and they stay in the sheet, unread and unlisted.
 - **Obsolete keys** are removed from the tab on load.

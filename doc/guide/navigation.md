@@ -16,7 +16,7 @@ How you move around Ledger: tiles, the sidebar and bottom bar, addresses, forms,
 
 ### Tiles
 
-- **Home:** the only page of tiles: an icon with its name under it, four a row.
+- **Home:** the only page of tiles: an icon with its name under it, as many a row as the screen fits ([Setting](setting.md) can fix the number).
 - **Tile colour says what it opens:**
 
 | Colour | Opens | Tiles |

@@ -51,7 +51,7 @@ The `Setting` tab holds every personal preference; the list is in [Setting](../g
 | `MARKET_ATR_MULT` | 4 | Trailing stop distance below the 22-day highest close, in ATR14s |
 | `MARKET_RISK_FREE_PCT` | 0 | Yearly risk-free rate for Sharpe and Sortino |
 | `PORTFOLIO_WRITE_MARKET_VALUE` | 0 | 1 shows Portfolio's 🔄 **Update Market Value** |
-| `LEDGER_DISPLAY_JSON` | — | Which cards and icons the home page shows, and the icons' order; blank for the app's own |
+| `LEDGER_DISPLAY_JSON` | — | Which cards and icons the home page shows, the icons' order and how many a row; blank for the app's own |
 
 - **Masking:** any key ending `_API_KEY`, `_TOKEN` or `_SECRET` is hidden in Setting until its 👁️.
 - **Where to get keys:** see [Getting started](getting-started.md).

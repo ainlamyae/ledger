@@ -1,7 +1,7 @@
 // Which cards the home page shows, and which icons, in what order: its main card's, then
 // Track's. Set on Setting, in one row of the Setting tab, LEDGER_DISPLAY_JSON (DISPLAY_JSON
 // is Health's):
-//   { "card": { "order": [...], "hidden": [...] }, "home": {...}, "track": {...} },
+//   { "icons": 8, "card": { "order": [...], "hidden": [...] }, "home": {...}, "track": {...} },
 // cards by HOME_CARDS' id, icons by route (route.js). No row: everything, in the app's own
 // order. The sidebar follows the icons.
 //
@@ -46,6 +46,20 @@ function displayList(name, text = displayText) {
     .map((item) => ({ ...item, hidden: !item.locked && hidden.includes(item.id) }));
 }
 
+// Icons a row: the number picked, or null for as many as fit (style.css, .icon-tiles).
+const ICON_ROW_COUNTS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+function pickedIconRow(text = displayText) {
+  const count = parseJsonObject(text)?.icons;
+  return ICON_ROW_COUNTS.includes(count) ? count : null;
+}
+
+function applyIconRow() {
+  const count = pickedIconRow();
+  document.documentElement.style.setProperty('--icon-row', count ?? '');
+  document.documentElement.style.setProperty('--icon-min', count ? '3.75rem' : '');
+}
+applyIconRow();
+
 const homeCardHidden = (id) => displayList('card').find((card) => card.id === id).hidden;
 
 // Home's cards but Track's, whose tiles fillTileCard draws. A row with none left goes too.
@@ -63,6 +77,7 @@ function applyDisplay(text) {
   } catch (e) {}
   if (next === displayText) return;
   displayText = next;
+  applyIconRow();
   refreshPageNav();
 }
 
@@ -109,8 +124,19 @@ function fillDisplayList(list, items) {
   }));
 }
 
+function iconRowCard(text) {
+  const card = document.createElement('div');
+  card.className = 'panel-section card';
+  const select = Object.assign(document.createElement('select'), { id: 'display-icons', title: 'Auto fits as many as the screen has room for' });
+  select.setAttribute('aria-label', 'Icons per row');
+  select.append(new Option('Auto', ''), ...ICON_ROW_COUNTS.map((count) => new Option(count, count)));
+  select.value = pickedIconRow(text) ?? '';
+  card.append(Object.assign(document.createElement('h3'), { textContent: 'Icons per Row' }), select);
+  return card;
+}
+
 function displayCards(text) {
-  return Object.entries(DISPLAY_TITLES).map(([name, title]) => {
+  const lists = Object.entries(DISPLAY_TITLES).map(([name, title]) => {
     const card = document.createElement('div');
     card.className = 'panel-section card';
     const list = Object.assign(document.createElement('ul'), { id: `display-${name}`, className: 'display-list' });
@@ -118,6 +144,9 @@ function displayCards(text) {
     card.append(Object.assign(document.createElement('h3'), { textContent: title }), list);
     return card;
   });
+  // After the cards, before the icons it lays out.
+  lists.splice(1, 0, iconRowCard(text));
+  return lists;
 }
 
 // The lists as they stand, as the row's JSON; blank when they are the app's own.
@@ -129,6 +158,7 @@ function readDisplayCards() {
       hidden: rows.filter((row) => !row.querySelector('input').checked).map((row) => row.dataset.id),
     }];
   }));
-  const own = Object.entries(DISPLAY_LISTS).every(([name, items]) => !lists[name].hidden.length && lists[name].order.join() === items.map(({ id }) => id).join());
-  return own ? '' : JSON.stringify(lists);
+  const icons = Number(document.getElementById('display-icons').value) || null;
+  const own = !icons && Object.entries(DISPLAY_LISTS).every(([name, items]) => !lists[name].hidden.length && lists[name].order.join() === items.map(({ id }) => id).join());
+  return own ? '' : JSON.stringify(icons ? { icons, ...lists } : lists);
 }

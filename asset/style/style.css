@@ -2369,10 +2369,20 @@ html.section-pages .panel.page-active .panel-toggle-icon {
 }
 
 /* A tile with an emoji (route.js, icon) is a home screen icon: a flat tinted square, its name
-   under it, four a row. :root outweighs the glass capsule above, dark theme included. */
+   under it. :root outweighs the glass capsule above, dark theme included. */
+/* As many a row as fit, or the number picked on Setting where the screen has room for it (applyIconRow). */
 html.home-hub .page-tiles.icon-tiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-m) var(--space-xs);
+    --icon-gap: var(--space-xs);
+    --icon-auto: 5.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(max(var(--icon-min, var(--icon-auto)), calc((100% - (var(--icon-row, 99) - 1) * var(--icon-gap)) / var(--icon-row, 99) - .1px)), 1fr));
+    gap: var(--space-m) var(--icon-gap);
+}
+
+@media (max-width: 600px) {
+    html.home-hub .page-tiles.icon-tiles {
+        --icon-gap: 0px;
+        --icon-auto: 4rem;
+    }
 }
 
 :root .page-tile.icon-tile,

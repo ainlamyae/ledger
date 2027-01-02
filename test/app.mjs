@@ -221,6 +221,26 @@ const GROUPS = {
     t.check('all unticked: only the icons, right under the breadcrumb', await t.eval(`${cards} === 'Finance' && ${tiles}.endsWith('settings') && $('.icon-tiles').getBoundingClientRect().top < 120`));
     await flip('summary', 'track');
     t.check('ticked again: all back', await t.eval(cards) === 'Summary,Finance,Track');
+    // Icons a row: how many, and whether a name or an icon leaves its tile or the page.
+    const iconRow = async (width) => {
+      await t.cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false }); await sleep(200);
+      return t.eval(`(() => { const range = document.createRange(); const grids = [...document.querySelectorAll('.icon-tiles')]; const all = [...document.querySelectorAll('.icon-tile')].filter((e) => e.checkVisibility());
+        const whole = all.every((e) => { range.selectNodeContents(e.querySelector('.page-tile-title')); const r = range.getBoundingClientRect(), b = e.getBoundingClientRect(); return r.width <= b.width + .5 && e.querySelector('.page-tile-icon').offsetWidth <= b.width + .5 && b.right <= document.documentElement.clientWidth; });
+        return [...new Set(grids.map((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length))].join('/') + (whole ? '' : 'cut'); })()`);
+    };
+    await t.eval(`(applyDisplay(''), true)`);
+    const auto = []; for (const width of [320, 393, 768, 1024, 1440]) auto.push(await iconRow(width));
+    console.log('icons a row at 320, 393, 768, 1024, 1440:', auto.join());
+    t.check('Auto fits more icons on a wider screen, in both cards', auto.every((n, i) => Number(n) >= (i ? Number(auto[i - 1]) : 4)) && Number(auto[4]) >= 9);
+    await t.shot('icons-wide');
+    await t.eval(`(applyDisplay('{"icons":6}'), true)`);
+    const fixed = [await iconRow(1440), await iconRow(768), await iconRow(393), await iconRow(320)];
+    t.check('a picked number holds where it fits', fixed[0] === '6' && fixed[1] === '6' && fixed.slice(2).every((n) => Number(n) >= 4) || console.log(fixed));
+    t.check('a number not offered is Auto', await t.eval(`['50', '"x"'].every((v) => { applyDisplay('{"icons":' + v + '}'); return pickedIconRow() === null && !document.documentElement.style.getPropertyValue('--icon-row'); })`));
+    await iconRow(1400); await page(); await t.set('#display-icons', '8'); await save();
+    t.check('Setting saves the number', await t.eval(`JSON.parse(${saved}[0]).icons === 8 && $('#display-icons').value === '8'`)); await t.shot('icons-setting');
+    await t.open(''); await t.loaded(); t.check('and home has it', await iconRow(1400) === '8');
+    await page(); await t.set('#display-icons', ''); await save(); t.check('Auto again', await t.eval(`pickedIconRow() === null`));
     await t.open('recurring/'); await t.loaded(); t.check('a hidden page still opens by its address', await t.eval(`${CRUMB} === 'Ledger/Recurring'`));
     await t.open('setting/'); await t.loaded(); await t.until(`shown('#display-home li')`);
     t.check('the list comes back as saved', await t.eval(`[...$('#display-home').children].map((e) => e.dataset.id).slice(0, 3).join() === 'chart,account,transaction' && !$('${row('home', 'recurring')} input').checked`));

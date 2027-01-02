@@ -44,7 +44,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 ## Summary card
 
-- **Own palette:** the home page's Summary follows Wealthsimple's home screen, with its own `--ws-…` colours; nothing else uses them.
+- **Own palette:** the home page's Summary follows Wealthsimple's home screen, with its own `--ws-…` colours; only Finance › Chart shares them.
 - **Light:** measured from that app's screenshot; dark is matched to it by eye.
 
 ## Surfaces
@@ -181,6 +181,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **Legends are switches:** each entry hides its series; a hidden entry stays dimmed and struck through so it can come back.
 - **Axes refit:** hiding an entry refits the axes to what's left.
 - **Dated x axis:** 8 evenly spaced gridlines, first and last date on the edges.
+- **Finance › Chart:** after Wealthsimple: no grid lines, up to 4 flat labels an axis, lines over fading dots, rounded bars and thin rings.
 - **Currency axes:** dollar ticks as currency; hours and percentages stay plain numbers.
 - **Hovers:** drawn over the page, beside the pointer and kept on screen; format in [Conventions](convention.md).
 - **Flush:** every chart sits directly under its card heading.

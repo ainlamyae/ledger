@@ -29,9 +29,9 @@ Laid out and coloured after Wealthsimple's home screen.
 
 ### What it shows
 
-- **Cumulative Net Worth:** a line with one point per month.
+- **Cumulative Net Worth:** a line with one point per month over fading dots, green when the range gained and red when it lost.
 - **Category Expenditure Trend:** stacked spend by category per step, with that step's income as a stepped line.
-- **Average Monthly Spending by Category:** grouped bars for Last Month, Quarter ÷ 3, Year ÷ 12 and Lifelong ÷ its complete months.
+- **Average Monthly Spending by Category:** grouped bars for Last Month, Quarter ÷ 3, Year ÷ 12 and Lifelong ÷ its complete months, in shades of blue.
 - **Spending Breakdown by Category:** four donuts (Last Month, Last Quarter, Last Year, Lifelong).
 - **`<Category> by Type`:** one card of four donuts per category with named Types, plus an *Untyped* remainder.
 - **Account Allocation:** a nested donut of account type (inner), institution (middle) and account (outer).
@@ -49,7 +49,7 @@ Laid out and coloured after Wealthsimple's home screen.
 - **Income:** every positive amount; a category's spend is its net (refunds lower it).
 - **Periods:** complete months only (previous month, 3, 12, all), so the current month never counts.
 - **Types:** a Description starting with one of that category's Breakdown Types counts as that Type.
-- **Labels:** thinned so they never overlap; grid lines stay on every step.
+- **Labels:** a few per axis, with no grid lines.
 - **Allocation sizes:** slices use the absolute balance, so a debt account still draws.
 
 ## Transaction

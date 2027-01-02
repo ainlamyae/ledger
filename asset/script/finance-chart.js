@@ -245,23 +245,46 @@ function financeDonutOptions(total, nameOf = (item) => item.label) {
   };
 }
 
+// Rounded slices, parted by a see-through gap.
+const DONUT_SLICE = { borderWidth: 0, borderRadius: 4, spacing: 2 };
+// Rings inside one another: the card's colour parts them too.
+const RING_GAP = { borderWidth: 2, borderColor: () => chartColor('--color-surface'), spacing: 0 };
+
 function drawFinanceDonut(canvasId, labels, values, colors) {
   const total = values.reduce((sum, v) => sum + v, 0);
   drawFinanceChart(canvasId, {
     type: 'doughnut',
-    data: { labels, datasets: [{ data: values, backgroundColor: colors }] },
-    options: financeDonutOptions(total),
+    data: { labels, datasets: [{ data: values, backgroundColor: colors, ...DONUT_SLICE }] },
+    options: { ...financeDonutOptions(total), cutout: '74%' },
   });
 }
 
-// The filled blue running-total line, smoothed; `monotone` stops overshoot.
+// Chart page look: no grid or axis lines, a few flat labels.
+const PLAIN_AXIS = { grid: { display: false }, border: { display: false } };
+const plainMoneyAxis = () => ({ ...PLAIN_AXIS, afterFit: fixTrendYAxisWidth, ticks: { callback: formatCurrency, maxTicksLimit: 4 } });
+
+// As many flat dates as the axis has room for, 2 to 4.
+const dateLabelCount = (axis) => Math.max(2, Math.min(4, Math.floor(axis.width / 90)));
+
+function plainDateAxis(scale, count) {
+  return {
+    ...scale,
+    ...PLAIN_AXIS,
+    afterBuildTicks: (axis) => { axis.ticks = evenlySpacedIndices(count, dateLabelCount(axis)).map((value) => ({ value })); },
+    ticks: { ...scale.ticks, minRotation: 0, maxRotation: 0, align: 'inner' },
+  };
+}
+
+// The running total over fading dots: green when the range gained, red when it lost.
 function netWorthLineDataset(points) {
+  const color = points.at(-1).cumulative < points[0].cumulative ? '--ws-red' : '--ws-green';
   return {
     label: 'Cumulative Net Worth',
     data: points.map((p) => p.cumulative),
-    borderColor: chartColor('--chart-blue'),
-    backgroundColor: chartColor('--chart-blue', 0.1),
-    fill: true,
+    borderColor: chartColor(color),
+    borderWidth: 2,
+    backgroundColor: dottedFill(color),
+    fill: 'start',
     tension: 0.3,
     cubicInterpolationMode: 'monotone',
     pointRadius: 0,
@@ -282,6 +305,7 @@ function drawNetWorthChart(canvasId, months, scales) {
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
+      interaction: { mode: 'index', intersect: false },
       plugins: { legend: { display: false }, tooltip: netWorthTooltip },
       scales,
     },
@@ -317,8 +341,8 @@ function renderSavingsTrendChart(allMonths) {
   const months = range.months ? allMonths.slice(-(range.months + 1)) : allMonths;
 
   drawNetWorthChart(canvasId, months, {
-    x: monthCategoryXScale(months.map((m) => m.label)),
-    y: { beginAtZero: false, afterFit: fixTrendYAxisWidth, ticks: { callback: formatCurrency } },
+    x: plainDateAxis(monthCategoryXScale(months.map((m) => m.label)), months.length),
+    y: { ...plainMoneyAxis(), beginAtZero: false },
   });
 }
 
@@ -384,6 +408,8 @@ function renderExpenseBreakdownTrendChart(trend) {
           label: c.name,
           data: steps.map((s) => s.spend[ci]),
           backgroundColor: c.color,
+          borderRadius: 6,
+          maxBarThickness: 36,
           order: 1,
         })),
       ],
@@ -393,8 +419,9 @@ function renderExpenseBreakdownTrendChart(trend) {
       maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { callbacks: { title: datedTooltipTitle } } },
       scales: {
-        x: { ...datedCategoryXScale(dates), stacked: true },
-        y: { stacked: true, beginAtZero: true, afterFit: fixTrendYAxisWidth, ticks: { callback: formatCurrency } },
+        // offset: the first and last bars whole.
+        x: { ...plainDateAxis(datedCategoryXScale(dates), dates.length), offset: true, stacked: true },
+        y: { ...plainMoneyAxis(), stacked: true, beginAtZero: true },
       },
     },
   });
@@ -504,7 +531,10 @@ function renderSpendingTrendChart(categories, lifelongMonths) {
       datasets: FINANCE_PERIODS.map((p) => ({
         label: p.label,
         data: shown.map((c) => spendingMonthlyAverage(c, p, lifelongMonths)),
-        backgroundColor: shown.map((c) => hslWithAlpha(c.color, p.alpha)),
+        // Categories are named under their bars, so the shade is the period's.
+        backgroundColor: chartColor('--ws-blue', p.alpha),
+        borderRadius: 6,
+        maxBarThickness: 28,
       })),
     },
     options: {
@@ -517,8 +547,8 @@ function renderSpendingTrendChart(categories, lifelongMonths) {
       },
       scales: {
         // Every category named, tilting if it must.
-        x: { ticks: { autoSkip: false }, border: { width: 3 } },
-        y: { beginAtZero: true, ticks: { callback: formatCurrency } },
+        x: { ...PLAIN_AXIS, ticks: { autoSkip: false } },
+        y: { ...PLAIN_AXIS, beginAtZero: true, ticks: { callback: formatCurrency, maxTicksLimit: 4 } },
       },
     },
   });
@@ -691,7 +721,7 @@ function renderAccountCompositionChart(accounts, id) {
     type: 'doughnut',
     data: {
       labels: accountRing.labels,
-      datasets: rings.map((ring) => ({ data: ring.values, backgroundColor: ring.colors, weight: 1 })),
+      datasets: rings.map((ring) => ({ data: ring.values, backgroundColor: ring.colors, weight: 1, ...DONUT_SLICE, ...RING_GAP })),
     },
     options: {
       // Named from the hovered ring, not the account-ring labels.

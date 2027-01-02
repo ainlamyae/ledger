@@ -14,10 +14,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
 
-    # Always revalidate, so an edited file shows on the next reload.
+    # Nothing kept by the browser, so an edited file shows on the next reload.
     def end_headers(self):
-        self.send_header('Cache-Control', 'no-cache')
+        self.send_header('Cache-Control', 'no-store')
         super().end_headers()
+
+    # Never "not modified": another app served on this port leaves files of the same names.
+    def send_head(self):
+        del self.headers['If-Modified-Since']
+        return super().send_head()
 
     def send_error(self, code, message=None, explain=None):
         if code != 404 or self.command != 'GET':

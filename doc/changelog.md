@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versioning](devel
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **5.6.0** | feat(home): add the month's figures and category ring to the Summary card |
+| (this commit) | 5.6.1 | fix(serve): keep the browser from storing local files |
+| `41a7676` | **5.6.0** | feat(home): add the month's figures and category ring to the Summary card |
 | `8e083a8` | 5.5.2 | chore(cache): raise the file version to 3 |
 | `564878e` | 5.5.1 | style(chart): simplify the Chart page's charts |
 | `29279c5` | **5.5.0** | feat(nav): move Setting to the right of the breadcrumb |

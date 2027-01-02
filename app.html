@@ -85,19 +85,19 @@
                 <h3 class="visually-hidden">Summary</h3>
                 <span class="ws-worth-value" id="net-worth">—</span>
                 <span class="ws-worth-name">Net worth</span>
+                <div class="ws-month">
+                    <div><span class="ws-name">Earnings</span><span id="month-earnings">—</span></div>
+                    <div><span class="ws-name">Spend</span><span id="month-spend">—</span></div>
+                    <div><span class="ws-name">Net Income</span><span id="month-net">—</span></div>
+                </div>
 
                 <div class="ws-tiles">
                     <div class="ws-tile">
-                        <span class="ws-name">Spend</span>
-                        <span class="ws-value" id="expenses-value">—</span>
                         <div class="ws-chart"><canvas id="finance-glance-spend-chart"></canvas></div>
-                        <span class="ws-note" id="income-value">—</span>
+                        <span class="ws-note" id="expenses-note"></span>
                     </div>
-                    <div class="ws-tile">
-                        <span class="ws-name">Save</span>
-                        <span class="ws-value" id="savings-value">—</span>
-                        <div class="ws-chart"><canvas id="finance-glance-networth-chart"></canvas></div>
-                        <span class="ws-note" id="savings-note"></span>
+                    <div class="ws-tile ws-ring">
+                        <div class="ws-chart"><canvas id="finance-glance-category-chart"></canvas></div>
                     </div>
                 </div>
             </div>

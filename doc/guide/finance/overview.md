@@ -20,10 +20,11 @@ Everything about money: a summary card, charts, transactions, accounts, transfer
 Laid out and coloured after Wealthsimple's home screen.
 
 - **Net worth:** the Account tab's total, read from its cell D1.
-- **Spend:** the month's expenditure, its line day by day across the month, and what was earned.
-- **Save:** the month's income less expenditure, over net worth's line by month, and that saving as a share of the net worth the month began with. Red when overspent.
-- **Hover on Spend's figures:** the average of the previous 3 months (fewer early on); the current month never benchmarks itself.
-- **Month:** the latest with transactions; once it is over it reads "last month".
+- **Earnings, Spend, Net Income:** in a row under it, after Rocket Money: the month's income, expenditure and the difference, green or red.
+- **Spending line:** the month's expenditure day by day across the month over the whole month before's in gray, and how far it is from that month by the same day: green when less, red when more.
+- **Ring:** the same month's spending by category, largest first, each slice with its emoji on it (none on a slice too thin to hold one).
+- **Hover:** a slice names its category, amount and share; Spend shows the average of the previous 3 months (fewer early on), never the current one; the note, that month's spending by the same day.
+- **Month:** the latest with transactions; once it is over, the note compares it with "the month before".
 
 ## Chart
 

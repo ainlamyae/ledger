@@ -14,7 +14,7 @@ The home page (`/`): Finance's Summary card and the page icons.
 ## What it shows
 
 - **Order:** Summary, Finance, then Track.
-- **Summary:** net worth, and what the month spent and saved.
+- **Summary:** net worth, and what the month earned and spent.
   - See [Finance — Overview](finance/overview.md#summary).
 - **Finance:** Chart, Transaction, Account, Recurring, Portfolio, Watch List, Insight and Car Service.
 - **Setting:** ⚙️ at the right of the breadcrumb, opposite the logo, on every page.

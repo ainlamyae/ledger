@@ -413,29 +413,31 @@ function quarterAverages(monthlyRows, activeIndex) {
 function renderSummaryCards(data) {
   const set = (id, text) => { document.getElementById(id).textContent = text; };
   set('net-worth', formatCurrency(data.netWorth));
-  set('expenses-value', formatCurrency(data.expenses));
-  set('savings-value', formatCurrency(data.saved));
 
   // The latest month with transactions: a new month starts without any.
   const when = data.monthSpend?.when ?? 'this month';
-  // Whole dollars: a caption, not a figure to check.
-  set('income-value', `${formatCurrency(Math.round(data.income)).replace(/\.(00|\*\*)$/, '')} earned ${when}`);
 
-  // The average is only in the hover, since lumpy income makes an ordinary month
-  // read as a shortfall against it.
   const avg = data.quarterAverage;
-  [['income-value', 'income'], ['expenses-value', 'expenses']].forEach(([id, key]) => {
-    document.getElementById(id).title = avg
-      ? `Average of the previous ${avg.months} month${avg.months === 1 ? '' : 's'}: ${formatCurrency(avg[key])}`
-      : '';
-  });
+  document.getElementById('month-spend').title = avg
+    ? `Average of the previous ${avg.months} month${avg.months === 1 ? '' : 's'}: ${formatCurrency(avg.expenses)}`
+    : '';
 
-  // What the month added to the net worth it started from.
-  const before = data.netWorth - data.saved;
-  const pct = before > 0 ? ((data.saved / before) * 100).toFixed(2) : null;
-  const note = document.getElementById('savings-note');
-  note.textContent = pct === null ? '' : `${data.saved >= 0 ? '+' : ''}${privacyMode ? maskDigits(pct) : pct}% ${when}`;
-  note.classList.toggle('ws-down', data.saved < 0);
+  // Against the month before by the same day, where the two lines stand apart.
+  const { spent = [], spentBefore = [] } = data.monthSpend ?? {};
+  const then = spentBefore[Math.min(spent.length, spentBefore.length) - 1] ?? 0;
+  // Whole dollars: a caption, not a figure to check.
+  const gap = Math.round((spent.at(-1) ?? 0) - then);
+  const before = when === 'this month' ? 'last month' : 'the month before';
+  const dollars = formatCurrency(Math.abs(gap)).replace(/\.(00|\*\*)$/, '');
+  const note = document.getElementById('expenses-note');
+  note.textContent = spentBefore.at(-1) > 0 ? (gap ? `${dollars} ${gap > 0 ? 'more' : 'less'} than ${before}` : `Same as ${before}`) : '';
+  note.title = `By the same day ${before}: ${formatCurrency(then)}`;
+  note.classList.toggle('ws-down', gap > 0);
+
+  set('month-earnings', formatCurrency(data.income));
+  set('month-spend', formatCurrency(data.expenses));
+  set('month-net', formatCurrency(data.saved));
+  document.getElementById('month-net').className = data.saved < 0 ? 'ws-down' : 'ws-up';
 
   renderFinanceGlance(data);
 }

@@ -1675,11 +1675,31 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     font-weight: 500;
 }
 
+/* The month in one row under the net worth. */
+.ws-month {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 30rem;
+    margin: var(--space-s) auto 0;
+}
+
+.ws-month span {
+    display: block;
+}
+
 .ws-tiles {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-s);
     margin-top: var(--space-l);
+}
+
+.ws-tile.ws-ring {
+    padding: 0;
+}
+
+.ws-ring .ws-chart {
+    flex-basis: 11rem;
 }
 
 .ws-tile {
@@ -1709,24 +1729,21 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     letter-spacing: -.02em;
 }
 
-.ws-value {
-    font-size: 1.25rem;
-    font-weight: 500;
-    letter-spacing: -.02em;
-}
-
-/* Edge to edge, as the tile's own. */
+/* Edge to edge, as the tile's own; the shorter tile's grows to match. */
 .ws-chart {
     position: relative;
-    height: 5.5rem;
+    flex: 1 0 5.5rem;
+    min-height: 0;
     margin: var(--space-s) 0;
 }
 
-#savings-note {
+#expenses-note,
+.ws-up {
     color: var(--ws-green);
 }
 
-#savings-note.ws-down {
+#expenses-note.ws-down,
+.ws-down {
     color: var(--ws-red);
 }
 

@@ -158,27 +158,35 @@ function lifelongMonthCount(transactions) {
   return (now.getFullYear() - y) * 12 + now.getMonth() + 1 - m;
 }
 
-// The latest month with transactions: what was spent by the end of each day so far, from 0,
-// and how many days the month has. null without transactions.
+// What `month` had spent by the end of each of its first `last` days, from 0.
+function spentByDay(transactions, month, last) {
+  const byDay = Array(last + 1).fill(0);
+  transactions.forEach((t) => { if (t.amount < 0 && t.date.startsWith(month)) byDay[Number(t.date.slice(8))] -= t.amount; });
+  let sum = 0;
+  return byDay.map((v) => toCents(sum += v));
+}
+
+// The latest month with transactions: what was spent by the end of each day so far, the
+// whole month before it, and how many days the longer has. null without transactions.
 function monthSpendByDay(transactions, today = isoFromDate(new Date())) {
   const latest = transactions.at(-1)?.date;
   if (!latest) return null;
   const month = latest.slice(0, 7);
   const first = dateFromIso(`${month}-01`);
   const length = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const before = isoFromDate(new Date(first.getFullYear(), first.getMonth(), 0));
+  const beforeLength = Number(before.slice(8));
   const thisMonth = month === today.slice(0, 7);
   // A row dated ahead of today still counts.
   const last = thisMonth ? Math.max(Number(today.slice(8)), Number(latest.slice(8))) : length;
 
-  const byDay = Array(last + 1).fill(0);
-  transactions.forEach((t) => { if (t.amount < 0 && t.date.startsWith(month)) byDay[Number(t.date.slice(8))] -= t.amount; });
-  let sum = 0;
   const monthAfter = isoFromDate(new Date(first.getFullYear(), first.getMonth() + 1, 1)).slice(0, 7);
   return {
     month,
-    length,
+    length: Math.max(length, beforeLength),
     when: thisMonth ? 'this month' : monthAfter === today.slice(0, 7) ? 'last month' : `in ${month}`,
-    spent: byDay.map((v) => toCents(sum += v)),
+    spent: spentByDay(transactions, month, last),
+    spentBefore: spentByDay(transactions, before.slice(0, 7), beforeLength),
   };
 }
 
@@ -250,12 +258,13 @@ const DONUT_SLICE = { borderWidth: 0, borderRadius: 4, spacing: 2 };
 // Rings inside one another: the card's colour parts them too.
 const RING_GAP = { borderWidth: 2, borderColor: () => chartColor('--color-surface'), spacing: 0 };
 
-function drawFinanceDonut(canvasId, labels, values, colors) {
+function drawFinanceDonut(canvasId, labels, values, colors, options = {}, plugins = []) {
   const total = values.reduce((sum, v) => sum + v, 0);
   drawFinanceChart(canvasId, {
     type: 'doughnut',
     data: { labels, datasets: [{ data: values, backgroundColor: colors, ...DONUT_SLICE }] },
-    options: { ...financeDonutOptions(total), cutout: '74%' },
+    options: { ...financeDonutOptions(total), cutout: '74%', ...options },
+    plugins,
   });
 }
 
@@ -459,52 +468,110 @@ function dottedFill(color) {
   };
 }
 
-// The Summary card's two lines: the month's spending day by day, then net worth by month.
-// No axes or grid; the hover says when. Drawn still, and only when something changed.
-function renderFinanceGlance({ monthSpend, netWorthMonths, saved }) {
-  const drawLine = (canvasId, labels, values, color, name) => {
-    if (!values.length) return clearFinanceChart(canvasId);
-    const shows = JSON.stringify([labels, values, color, systemDark.matches, privacyMode]);
-    if (financeCharts[canvasId] && netWorthDrawn[canvasId] === shows) return;
-    netWorthDrawn[canvasId] = shows;
-    drawFinanceChart(canvasId, {
-      type: 'line',
-      data: {
-        labels,
-        datasets: [{
-          label: name,
-          data: values,
-          borderColor: chartColor(color),
-          borderWidth: 2,
-          backgroundColor: dottedFill(color),
-          fill: 'start',
-          tension: 0.3,
-          cubicInterpolationMode: 'monotone',
-          pointRadius: 0,
-        }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: false,
-        layout: { padding: { top: 2 } },
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: { callbacks: { title: () => '', label: (item) => `${item.label}: ${formatCurrency(item.raw)}` } },
-        },
-        scales: {
-          x: { display: false, grid: { display: false } },
-          y: { display: false, grid: { display: false }, beginAtZero: false },
-        },
-      },
-    });
-  };
+// The Summary card's line: the month's spending day by day, over the month before's in gray.
+// No axes or grid. Drawn still, and only when something changed.
+function renderFinanceGlance({ monthSpend, trend }) {
+  renderMonthCategories(monthSpend, trend);
+  const canvasId = 'finance-glance-spend-chart';
+  if (!monthSpend) return clearFinanceChart(canvasId);
+  const shows = JSON.stringify([monthSpend, systemDark.matches, privacyMode]);
+  if (financeCharts[canvasId] && netWorthDrawn[canvasId] === shows) return;
+  netWorthDrawn[canvasId] = shows;
 
-  // The whole month is the width, so the line grows across it.
-  const days = monthSpend ? Array.from({ length: monthSpend.length + 1 }, (_, day) => `${monthSpend.month}-${String(day || 1).padStart(2, '0')}`) : [];
-  drawLine('finance-glance-spend-chart', days, monthSpend?.spent ?? [], '--ws-blue', 'Spend');
-  drawLine('finance-glance-networth-chart', netWorthMonths.map((m) => m.label), netWorthMonths.map((m) => m.cumulative), saved < 0 ? '--ws-red' : '--ws-green', 'Net worth');
+  // The longer month is the width, so the line grows across it to a dot at its last day.
+  const { month, length, spent, spentBefore } = monthSpend;
+  const line = { borderWidth: 2, fill: 'start', tension: 0.3, cubicInterpolationMode: 'monotone', pointRadius: 0 };
+  const blue = chartColor('--ws-blue');
+  drawFinanceChart(canvasId, {
+    type: 'line',
+    data: {
+      labels: Array.from({ length: length + 1 }, (_, day) => `${month}-${String(day || 1).padStart(2, '0')}`),
+      datasets: [
+        { ...line, data: spent, borderColor: blue, backgroundColor: dottedFill('--ws-blue'), pointRadius: spent.map((_, day) => (day === spent.length - 1 ? 4 : 0)), pointBackgroundColor: blue, pointBorderWidth: 0 },
+        ...(spentBefore.at(-1) > 0 ? [{ ...line, label: 'Previous month', data: spentBefore, borderColor: chartColor('--ws-muted', 0.45), backgroundColor: chartColor('--ws-muted', 0.12) }] : []),
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { top: 5 } },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { title: () => '', label: (item) => `${item.datasetIndex ? item.dataset.label : item.label}: ${formatCurrency(item.raw)}` } },
+      },
+      scales: {
+        x: { display: false, grid: { display: false } },
+        y: { display: false, grid: { display: false }, beginAtZero: true },
+      },
+    },
+  });
+}
+
+// By the first word found in the category's name.
+const CATEGORY_EMOJIS = [
+  [/hous(e$|ing)|home|rent|mortgage/i, '🏠'],
+  [/transport|car|gas|fuel|transit/i, '🚗'],
+  [/grocer|food/i, '🍎'],
+  [/restaurant|dining|eat/i, '🍽️'],
+  [/household|furniture/i, '🛋️'],
+  [/medic|health|dental|pharmac/i, '💊'],
+  [/fee|bank|interest|tax/i, '🏦'],
+  [/personal/i, '👤'],
+  [/cloth|shop/i, '🛍️'],
+  [/entertain|fun|movie/i, '🎬'],
+  [/subscri|phone|internet/i, '📱'],
+  [/utilit|electric|hydro/i, '💡'],
+  [/educat|school|tuition|book/i, '📚'],
+  [/travel|vacation|flight/i, '✈️'],
+  [/gift|donat|charity/i, '🎁'],
+  [/insur/i, '🛡️'],
+  [/child|baby|kid/i, '🧸'],
+  [/pet/i, '🐾'],
+  [/sport|gym|fitness/i, '🏋️'],
+];
+const categoryEmoji = (name) => CATEGORY_EMOJIS.find(([word]) => word.test(name))?.[1] ?? '💵';
+
+// Each slice's emoji on its colour: smaller on a thin slice, none where it couldn't be read.
+const ringEmojiSize = (slice, band) => {
+  const size = Math.min(20, band * 0.75, slice * 0.85);
+  return size < 8 ? 0 : size;
+};
+const ringEmojis = {
+  id: 'ringEmojis',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    ctx.save();
+    ctx.fillStyle = '#000';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    chart.getDatasetMeta(0).data.forEach((arc, i) => {
+      const { x, y, startAngle, endAngle, innerRadius, outerRadius } = arc;
+      const radius = (innerRadius + outerRadius) / 2;
+      const size = ringEmojiSize((endAngle - startAngle) * radius, outerRadius - innerRadius);
+      if (!size) return;
+      const angle = (startAngle + endAngle) / 2;
+      ctx.font = `${size}px sans-serif`;
+      ctx.fillText(categoryEmoji(chart.data.labels[i]), x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+    });
+    ctx.restore();
+  },
+};
+
+// The same month's spending by category, in the Chart page's colours.
+function renderMonthCategories(monthSpend, { categories, days }) {
+  const canvasId = 'finance-glance-category-chart';
+  const inMonth = monthSpend ? days.filter((d) => d.date.startsWith(monthSpend.month)) : [];
+  const spent = categories
+    .map((c) => ({ ...c, value: toCents(inMonth.reduce((sum, d) => sum + (d.spend[c.name] || 0), 0)) }))
+    .filter((c) => c.value > 0)
+    .sort((a, b) => b.value - a.value);
+  if (!spent.length) return clearFinanceChart(canvasId);
+  const shows = JSON.stringify([spent, systemDark.matches, privacyMode]);
+  if (financeCharts[canvasId] && netWorthDrawn[canvasId] === shows) return;
+  netWorthDrawn[canvasId] = shows;
+  drawFinanceDonut(canvasId, spent.map((c) => c.name), spent.map((c) => c.value), spent.map((c) => c.color), { animation: false, cutout: '62%', layout: { padding: 4 } }, [ringEmojis]);
 }
 
 // ---------------------------------------------------------------------------

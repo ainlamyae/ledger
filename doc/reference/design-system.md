@@ -9,7 +9,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 - **One stylesheet:** pages and scripts carry no inline styles; scripts pass only numbers as custom properties (`--meter-pct`, `--col-width`).
 - **Apple system palette:** iOS blue, green and red on an off-white (light) or true-black (dark) page.
 - **Six text colours:** text, muted, white, red, green, blue; nothing else.
-- **Four type sizes, one bold:** `system-ui` at 600 weight; no italic, no all-caps.
+- **Five type sizes, one bold:** `system-ui` at 600 weight; no italic, no all-caps.
 - **Reuse before adding:** copy an existing block, row, table pattern or animation rather than writing new CSS.
 
 ## Colour tokens
@@ -41,6 +41,11 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 
 - **No new shades:** a new state reuses one of these six.
 - **On glass:** text uses `--glass-text`, which resolves to text.
+
+## Summary card
+
+- **Own palette:** the home page's Summary follows Wealthsimple's home screen, with its own `--ws-…` colours; nothing else uses them.
+- **Light:** measured from that app's screenshot; dark is matched to it by eye.
 
 ## Surfaces
 
@@ -84,6 +89,7 @@ Ledger's colours, type, spacing, tables, buttons and chart rules, all defined in
 | `--text-body` | 13px | Body text, breadcrumb, sidebar links, status lines |
 | `--text-title` | 1.1rem | Every heading (`h1`–`h4`), emoji buttons |
 | `--text-display` | 1.4rem | Action-bar emoji, landing title, flags |
+| `--text-hero` | 2.2rem | Summary's net worth |
 | `--input-font-size` | 15px (16px on touch) | Every input, select and textarea |
 
 - **Family:** `system-ui` for pages, fields and charts.

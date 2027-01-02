@@ -411,29 +411,33 @@ function quarterAverages(monthlyRows, activeIndex) {
 }
 
 function renderSummaryCards(data) {
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  set('net-worth', formatCurrency(data.netWorth));
+  set('expenses-value', formatCurrency(data.expenses));
+  set('savings-value', formatCurrency(data.saved));
+
+  // The latest month with transactions: a new month starts without any.
+  const when = data.monthSpend?.when ?? 'this month';
+  // Whole dollars: a caption, not a figure to check.
+  set('income-value', `${formatCurrency(Math.round(data.income)).replace(/\.(00|\*\*)$/, '')} earned ${when}`);
+
+  // The average is only in the hover, since lumpy income makes an ordinary month
+  // read as a shortfall against it.
   const avg = data.quarterAverage;
-  const priorMonths = avg ? `previous ${avg.months} month${avg.months === 1 ? '' : 's'}` : null;
+  [['income-value', 'income'], ['expenses-value', 'expenses']].forEach(([id, key]) => {
+    document.getElementById(id).title = avg
+      ? `Average of the previous ${avg.months} month${avg.months === 1 ? '' : 's'}: ${formatCurrency(avg[key])}`
+      : '';
+  });
 
-  document.getElementById('net-worth').textContent = formatCurrency(data.netWorth);
+  // What the month added to the net worth it started from.
+  const before = data.netWorth - data.saved;
+  const pct = before > 0 ? ((data.saved / before) * 100).toFixed(2) : null;
+  const note = document.getElementById('savings-note');
+  note.textContent = pct === null ? '' : `${data.saved >= 0 ? '+' : ''}${privacyMode ? maskDigits(pct) : pct}% ${when}`;
+  note.classList.toggle('ws-down', data.saved < 0);
 
-  // The month's own figure; its average is only in the hover, since lumpy
-  // income makes an ordinary month read as a shortfall against it.
-  const renderMonthCard = (labelId, label, valueId, key) => {
-    document.getElementById(labelId).textContent = label;
-    const el = document.getElementById(valueId);
-    el.textContent = formatCurrency(data[key]);
-    el.title = avg
-      ? `This month. Average of the ${priorMonths}: ${formatCurrency(avg[key])}`
-      : 'This month — no earlier months to average yet';
-  };
-  renderMonthCard('income-label', 'Monthly Income', 'income-value', 'income');
-  renderMonthCard('expenses-label', 'Monthly Expenditure', 'expenses-value', 'expenses');
-
-  document.getElementById('cashflow-label').textContent = 'Monthly Cash Flow';
-  const savingsEl = document.getElementById('savings-value');
-  savingsEl.textContent = formatCurrency(data.saved);
-  savingsEl.classList.toggle('income', data.saved >= 0);
-  savingsEl.classList.toggle('expense', data.saved < 0);
+  renderFinanceGlance(data);
 }
 
 // Under half a cent counts as reconciled.
@@ -581,7 +585,6 @@ async function loadSheet(forceRefresh = false) {
       renderInBlock('chart', 'spending', () => renderSpendingTrendChart(report.categoryComparison, report.lifelongMonths));
       renderInBlock('chart', 'categories', () => renderSpendingBreakdownCharts(report.categoryComparison));
       renderInBlock('chart', 'types', () => renderTypeBreakdownCharts(report.typeBreakdown));
-      renderFinanceGlanceNetWorthChart(report.netWorthMonths);
       renderReconciliationStatus(report.missingAmount);
     }) : done;
 
@@ -703,7 +706,7 @@ function setupPanelToggles() {
 function setupThemeChange() {
   systemDark.addEventListener('change', () => {
     applyChartTheme();
-    if (currentReport) renderFinanceGlanceNetWorthChart(currentReport.netWorthMonths);
+    if (currentReport) renderFinanceGlance(currentReport);
     redrawBlocks();
     if (analysisLoaded) drawAnalysisChart();
   });

@@ -2,20 +2,19 @@
 
 [Docs](../README.md) › Guide
 
-The home page (`/`): Finance's glance cards and the page icons.
+The home page (`/`): Finance's Summary card and the page icons.
 
 ## At a glance
 
-- **Glance cards:** Summary and Cumulative Net Worth, shown only here.
+- **Summary:** shown only here.
 - **Icons:** one card, Finance, for the main pages and one for Track; an icon opens its page. [Setting](setting.md) picks which show, and in what order.
 - **Badges:** red pills on the icons (overdue logs, stale reads, met alerts).
 - **Hide a card:** untick it under **Home Card** on [Setting](setting.md).
 
 ## What it shows
 
-- **Order:** Summary, Cumulative Net Worth, Finance, then Track.
-- **Summary:** Net Worth, Monthly Cash Flow, Monthly Income and Monthly Expenditure.
-- **Cumulative Net Worth:** a line with one point per month.
+- **Order:** Summary, Finance, then Track.
+- **Summary:** net worth, and what the month spent and saved.
   - See [Finance — Overview](finance/overview.md#summary).
 - **Finance:** Chart, Transaction, Account, Recurring, Portfolio, Watch List, Insight, Car Service and Setting.
 - **Track:** Work Time, Travel, Application and Contact.
@@ -26,7 +25,7 @@ The home page (`/`): Finance's glance cards and the page icons.
 
 ## Data
 
-- **Read:** only what the glance cards need, plus Transaction, eTimeSheet, Watchlist and Analysis for tile badges.
+- **Read:** only what the Summary card needs, plus Transaction, eTimeSheet, Watchlist and Analysis for tile badges.
 - **Setting keys:** `LEDGER_DISPLAY_JSON` on the Setting tab.
 - **Columns:** see the [data model](../reference/data-model.md).
 
@@ -42,4 +41,4 @@ The home page (`/`): Finance's glance cards and the page icons.
 ## Related
 
 - [Navigation](navigation.md): tiles, sidebar, bottom bar and the account menu.
-- [Finance — Overview](finance/overview.md): the glance cards.
+- [Finance — Overview](finance/overview.md): the Summary card.

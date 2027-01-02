@@ -14,7 +14,6 @@ const DISPLAY_STORAGE_KEY = 'ledger_display';
 // The home page's cards, by data-card in app.html. The main card isn't one: it has Setting.
 const HOME_CARDS = [
   { id: 'summary', name: 'Summary' },
-  { id: 'trend', name: 'Cumulative Net Worth' },
   { id: 'track', name: 'Track' },
 ];
 

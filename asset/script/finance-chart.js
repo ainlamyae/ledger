@@ -158,6 +158,30 @@ function lifelongMonthCount(transactions) {
   return (now.getFullYear() - y) * 12 + now.getMonth() + 1 - m;
 }
 
+// The latest month with transactions: what was spent by the end of each day so far, from 0,
+// and how many days the month has. null without transactions.
+function monthSpendByDay(transactions, today = isoFromDate(new Date())) {
+  const latest = transactions.at(-1)?.date;
+  if (!latest) return null;
+  const month = latest.slice(0, 7);
+  const first = dateFromIso(`${month}-01`);
+  const length = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const thisMonth = month === today.slice(0, 7);
+  // A row dated ahead of today still counts.
+  const last = thisMonth ? Math.max(Number(today.slice(8)), Number(latest.slice(8))) : length;
+
+  const byDay = Array(last + 1).fill(0);
+  transactions.forEach((t) => { if (t.amount < 0 && t.date.startsWith(month)) byDay[Number(t.date.slice(8))] -= t.amount; });
+  let sum = 0;
+  const monthAfter = isoFromDate(new Date(first.getFullYear(), first.getMonth() + 1, 1)).slice(0, 7);
+  return {
+    month,
+    length,
+    when: thisMonth ? 'this month' : monthAfter === today.slice(0, 7) ? 'last month' : `in ${month}`,
+    spent: byDay.map((v) => toCents(sum += v)),
+  };
+}
+
 // Everything the Chart page (and Insight) draws. `categoryNames` are the spending
 // categories, ranked here by lifelong spend and given hues spread round the wheel.
 function buildFinanceChartData(transactionRows, typeNameRows, categoryNames) {
@@ -179,6 +203,7 @@ function buildFinanceChartData(transactionRows, typeNameRows, categoryNames) {
     // What the account balances should add up to.
     transactionTotal: toCents(transactions.reduce((sum, t) => sum + t.amount, 0)),
     trend: { categories, days: spendByDay(transactions) },
+    monthSpend: monthSpendByDay(transactions),
     categoryComparison,
     typeBreakdown,
     lifelongMonths: lifelongMonthCount(transactions),
@@ -386,12 +411,73 @@ function renderExpenseBreakdownTrendChart(trend) {
   drawLegend();
 }
 
-// The Finance glance's net worth: the line alone, no axes or grid; hover names the month.
-function renderFinanceGlanceNetWorthChart(months) {
-  drawNetWorthChart('finance-glance-networth-chart', months, {
-    x: { display: false, grid: { display: false } },
-    y: { display: false, grid: { display: false }, beginAtZero: false },
-  });
+// A line's fill as rows of dots that fade out downwards.
+function dottedFill(color) {
+  return ({ chart }) => {
+    const { ctx, chartArea, width, height } = chart;
+    // No pattern can be made while the chart has no size.
+    if (!chartArea || width < 1 || height < 1) return 'transparent';
+    const scale = chart.currentDevicePixelRatio;
+    const dots = Object.assign(document.createElement('canvas'), { width: width * scale, height: height * scale });
+    const draw = dots.getContext('2d');
+    draw.scale(scale, scale);
+    draw.fillStyle = chartColor(color);
+    for (let y = chartArea.top; y < chartArea.bottom; y += 4) {
+      draw.globalAlpha = 0.55 * (1 - (y - chartArea.top) / (chartArea.bottom - chartArea.top));
+      for (let x = 1; x < width; x += 4) draw.fillRect(x, y, 1.6, 1.6);
+    }
+    const fill = ctx.createPattern(dots, 'no-repeat');
+    fill.setTransform(new DOMMatrix().scale(1 / scale));
+    return fill;
+  };
+}
+
+// The Summary card's two lines: the month's spending day by day, then net worth by month.
+// No axes or grid; the hover says when. Drawn still, and only when something changed.
+function renderFinanceGlance({ monthSpend, netWorthMonths, saved }) {
+  const drawLine = (canvasId, labels, values, color, name) => {
+    if (!values.length) return clearFinanceChart(canvasId);
+    const shows = JSON.stringify([labels, values, color, systemDark.matches, privacyMode]);
+    if (financeCharts[canvasId] && netWorthDrawn[canvasId] === shows) return;
+    netWorthDrawn[canvasId] = shows;
+    drawFinanceChart(canvasId, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: name,
+          data: values,
+          borderColor: chartColor(color),
+          borderWidth: 2,
+          backgroundColor: dottedFill(color),
+          fill: 'start',
+          tension: 0.3,
+          cubicInterpolationMode: 'monotone',
+          pointRadius: 0,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        layout: { padding: { top: 2 } },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { title: () => '', label: (item) => `${item.label}: ${formatCurrency(item.raw)}` } },
+        },
+        scales: {
+          x: { display: false, grid: { display: false } },
+          y: { display: false, grid: { display: false }, beginAtZero: false },
+        },
+      },
+    });
+  };
+
+  // The whole month is the width, so the line grows across it.
+  const days = monthSpend ? Array.from({ length: monthSpend.length + 1 }, (_, day) => `${monthSpend.month}-${String(day || 1).padStart(2, '0')}`) : [];
+  drawLine('finance-glance-spend-chart', days, monthSpend?.spent ?? [], '--ws-blue', 'Spend');
+  drawLine('finance-glance-networth-chart', netWorthMonths.map((m) => m.label), netWorthMonths.map((m) => m.cumulative), saved < 0 ? '--ws-red' : '--ws-green', 'Net worth');
 }
 
 // ---------------------------------------------------------------------------

@@ -76,6 +76,7 @@ textarea {
     --text-body: 13px;
     --text-title: 1.1rem;
     --text-display: 1.4rem;
+    --text-hero: 2.2rem;
     /* Every card's own text. */
     --card-text-size: var(--text-small);
     /* Chart colours, read by chart-base.js's chartColor. */
@@ -1601,14 +1602,132 @@ input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper {
     margin-bottom: 0;
 }
 
-/* Finance's Cumulative Net Worth card, full width under the summary card. */
-.finance-summary-card,
-.finance-trend-card {
+/* Full width. */
+.finance-summary-card {
     grid-column: 1 / -1;
 }
 
 .chart-box.chart-box-glance {
     height: 6.5rem;
+}
+
+/* Read aloud, not shown. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* Summary, after Wealthsimple's home screen, with its colours. */
+:root {
+    --ws-bg: #f2f2f2;
+    --ws-tile: #fafafa;
+    --ws-tile-edge: #ffffff;
+    --ws-lilac: #e0cee4;
+    --ws-peach: #eddfd2;
+    --ws-text: #000000;
+    --ws-muted: #6d6d6d;
+    --ws-blue: #5b88d9;
+    --ws-green: #357840;
+    --ws-red: #bf2416;
+    --ws-shadow: 0 4px 16px rgba(0, 0, 0, .05);
+}
+
+:root[data-theme="dark"] {
+    --ws-bg: #0e0e0e;
+    --ws-tile: #1b1b1b;
+    --ws-tile-edge: #262626;
+    --ws-lilac: #2f2434;
+    --ws-peach: #33291f;
+    --ws-text: #ffffff;
+    --ws-muted: #a3a3a3;
+    --ws-blue: #82a8ec;
+    --ws-green: #7cc488;
+    --ws-red: #f28b7f;
+    --ws-shadow: none;
+}
+
+.card.finance-summary-card {
+    padding: var(--space-xxl) var(--space-m) var(--space-m);
+    background:
+        linear-gradient(transparent, var(--ws-bg) 9rem),
+        linear-gradient(100deg, var(--ws-lilac), var(--ws-peach));
+    color: var(--ws-text);
+    box-shadow: none;
+    text-align: center;
+}
+
+.ws-worth-value {
+    display: block;
+    font-size: var(--text-hero);
+    font-weight: 500;
+    letter-spacing: -.03em;
+    line-height: 1.1;
+}
+
+.ws-worth-name {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-s);
+    color: var(--ws-muted);
+    font-size: var(--text-body);
+    font-weight: 500;
+}
+
+.ws-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+}
+
+.ws-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--space-l) 0;
+    overflow: hidden;
+    border: 1px solid var(--ws-tile-edge);
+    border-radius: var(--radius-md);
+    background: var(--ws-tile);
+    box-shadow: var(--ws-shadow);
+    text-align: left;
+}
+
+.ws-tile > span {
+    padding: 0 var(--space-m);
+}
+
+.ws-name,
+.ws-note {
+    color: var(--ws-muted);
+    font-size: var(--text-small);
+}
+
+.ws-note {
+    letter-spacing: -.02em;
+}
+
+.ws-value {
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -.02em;
+}
+
+/* Edge to edge, as the tile's own. */
+.ws-chart {
+    position: relative;
+    height: 5.5rem;
+    margin: var(--space-s) 0;
+}
+
+#savings-note {
+    color: var(--ws-green);
+}
+
+#savings-note.ws-down {
+    color: var(--ws-red);
 }
 
 #account-type::-webkit-calendar-picker-indicator {

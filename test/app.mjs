@@ -171,11 +171,27 @@ const GROUPS = {
     const want = Object.values(APP_SECTIONS).flatMap((s) => (s.route ? [{ home: s.home, address: s.path }] : s.pages.filter((p) => p.tile !== false && !p.host).map((p) => ({ home: s.home || p.home, address: `${s.path}${p.route}/` })))).sort((a, b) => Number(Boolean(b.home)) - Number(Boolean(a.home))).map((p) => `/${p.address}`).join();
     t.check('a tile for every page, in the list order', await t.eval(`[...document.querySelectorAll('.icon-tile')].filter((e) => e.checkVisibility()).map((e) => new URL(e.href).pathname).join()`) === want);
     t.check('the sidebar has the same pages', await t.eval(`[...document.querySelectorAll('#side-nav a:not(.side-nav-section)')].map((e) => new URL(e.href).pathname).join()`) === want);
-    t.check('net worth, its chart, the icons, then Track', await t.eval(`(() => { const top = (e) => e.getBoundingClientRect().top; const tops = [$('#net-worth').closest('.card'), $('#finance-glance-networth-chart').closest('.card'), ...[...document.querySelectorAll('.icon-tiles')].map((e) => e.closest('.card'))].map(top); return tops.length === 4 && tops.every((y, i) => !i || y > tops[i - 1]); })()`));
+    t.check('net worth with its chart, the icons, then Track', await t.eval(`(() => { const top = (e) => e.getBoundingClientRect().top; const tops = [$('#net-worth').closest('.card'), $('#finance-glance-networth-chart').closest('.card'), ...[...document.querySelectorAll('.icon-tiles')].map((e) => e.closest('.card'))].map(top); return tops.length === 4 && tops[0] === tops[1] && tops.every((y, i) => i < 2 || y > tops[i - 1]); })()`));
     t.check('its top names look alike', await t.eval(`new Set([...document.querySelectorAll('.side-nav-page:not(.side-nav-child)')].map((e) => { const c = getComputedStyle(e); return [c.fontSize, c.color, c.display].join(); })).size === 1`));
     t.check('net worth is monthly, with no future month', await t.eval(`(() => { const { labels } = financeCharts['finance-glance-networth-chart'].data; return labels.length === 49 && labels.at(-1) === isoFromDate(new Date()).slice(0, 7); })()`));
-    t.check('the glance figures come from the sheet', await t.eval(`$('#income-value').textContent === '$5,200.00' && $('#net-worth').textContent === formatCurrency(${sheet('Account')}[0][3])`));
-    noErrors(t); await t.shot('home');
+    const month = `${sheet('Statement')}.find((r) => r[0] === isoFromDate(new Date()).slice(0, 7))`;
+    t.check('Spend, Save and net worth come from the sheet', await t.eval(`(() => { const r = ${month}; return $('#expenses-value').textContent === formatCurrency(r[2]) && $('#savings-value').textContent === formatCurrency(r.at(-2)) && $('#income-value').textContent === formatCurrency(r[1]).replace('.00', '') + ' earned this month' && $('#net-worth').textContent === formatCurrency(${sheet('Account')}[0][3]); })()`));
+    t.check('the spending line ends today at the month\'s total', await t.eval(`(() => { const { labels, datasets } = financeCharts['finance-glance-spend-chart'].data; const d = datasets[0].data; return d.length === new Date().getDate() + 1 && d[0] === 0 && d.at(-1) === ${month}[2] && labels.length >= 29; })()`));
+    t.check('a finished month is last month, an older one by name', await t.eval(`[['2026-03-02', 'last month'], ['2026-06-02', 'in 2026-02']].every(([today, when]) => { const m = monthSpendByDay([{ date: '2026-02-10', amount: -5 }], today); return m.when === when && m.spent.length === 29 && m.spent.at(-1) === 5; }) && monthSpendByDay([]) === null`));
+    t.check('its corners are every card\'s', await t.eval(`new Set([...document.querySelectorAll('#dashboard .card, .ws-tile')].filter((e) => e.checkVisibility()).map((e) => getComputedStyle(e).borderRadius)).size === 1`));
+    await t.shot('home');
+    await t.click('#privacy-toggle'); await t.until(`$('#net-worth').textContent.includes('*')`);
+    t.check('the Amounts switch hides every amount', await t.eval(`!/\\d/.test($('.finance-summary-card').innerText)`));
+    await t.until(`${sheet('Setting')}.some((r) => r[0] === 'SHOW_AMOUNTS' && Number(r[1]) === 0)`); await t.open(''); await t.loaded(); await sleep(300);
+    t.check('and they stay hidden on the next visit', await t.eval(`$('#net-worth').textContent.includes('*') && !$('#privacy-toggle').checked`));
+    await t.click('#privacy-toggle'); await t.until(`/\\d/.test($('#net-worth').textContent)`);
+    await t.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }); await sleep(300); await t.shot('home-dark');
+    await t.phone(); await sleep(400);
+    t.check('fits a phone, nothing cut off', await t.eval(`document.documentElement.scrollWidth <= 390 && [...document.querySelectorAll('.ws-tile > span, .ws-worth-value')].every((e) => e.scrollWidth <= e.clientWidth) && $('#income-value').offsetHeight < 24`));
+    await t.shot('home-phone-dark');
+    await t.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] }); await sleep(300);
+    await t.shot('home-phone');
+    noErrors(t);
   },
   async display(t) {
     const tiles = `[...document.querySelectorAll('.icon-tile')].filter((e) => e.checkVisibility()).map((e) => e.dataset.route).join()`;
@@ -197,14 +213,14 @@ const GROUPS = {
     await t.open(''); await t.loaded(); t.check('home follows it', await t.eval(tiles) === next); await t.shot('display-home');
     const cards = `[...document.querySelectorAll('#dashboard .card h3')].filter((e) => e.checkVisibility()).map((e) => e.textContent).join()`;
     const flip = async (...ids) => { await page(); for (const id of ids) await t.click(`${row('card', id)} input`); await save(); await t.open(''); await t.loaded(); await sleep(300); };
-    t.check('every card shows', await t.eval(cards) === 'Summary,Cumulative Net Worth,Finance,Track');
-    await flip('trend');
-    t.check('the unticked card is gone', await t.eval(cards) === 'Summary,Finance,Track');
+    t.check('every card shows', await t.eval(cards) === 'Summary,Finance,Track');
+    await flip('track');
+    t.check('the unticked card is gone', await t.eval(cards) === 'Summary,Finance');
     await t.shot('display-card');
-    await flip('summary', 'track');
+    await flip('summary');
     t.check('all unticked: only the icons, right under the breadcrumb', await t.eval(`${cards} === 'Finance' && ${tiles}.endsWith('settings') && $('.icon-tiles').getBoundingClientRect().top < 120`));
-    await flip('summary', 'trend', 'track');
-    t.check('ticked again: all back', await t.eval(cards) === 'Summary,Cumulative Net Worth,Finance,Track');
+    await flip('summary', 'track');
+    t.check('ticked again: all back', await t.eval(cards) === 'Summary,Finance,Track');
     await t.open('recurring/'); await t.loaded(); t.check('a hidden page still opens by its address', await t.eval(`${CRUMB} === 'Ledger/Recurring'`));
     await t.open('setting/'); await t.loaded(); await t.until(`shown('#display-home li')`);
     t.check('the list comes back as saved', await t.eval(`[...$('#display-home').children].map((e) => e.dataset.id).slice(0, 3).join() === 'chart,account,transaction' && !$('${row('home', 'recurring')} input').checked`));
@@ -225,6 +241,7 @@ const GROUPS = {
   page3: (t) => showsEvery(t, share(2)),
   async move(t) {
     await t.open('chart/'); await t.loaded(); await sleep(300);
+    t.check('a dotted line with no size yet draws nothing, without an error', await t.eval(`dottedFill('--ws-green')({ chart: { ctx: null, chartArea: { top: 0, bottom: 0 }, width: 0, height: 0, currentDevicePixelRatio: 1 } }) === 'transparent'`));
     t.check('the Account badge has its cents', await t.eval(`(() => { const kept = privacyMode; privacyMode = false; try { renderReconciliationStatus(-13.4); return accountBadgeParts.reconcile.text; } finally { privacyMode = kept; renderReconciliationStatus(0); } })()`) === 'A<T $13.40');
     t.check('1y is 13 months of net worth', await t.eval(`financeCharts['savings-trend-chart'].data.labels.length === 13`));
     await t.open('account/'); await t.loaded(); await sleep(300);

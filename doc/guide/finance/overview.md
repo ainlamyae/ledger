@@ -6,7 +6,7 @@ Everything about money: a summary card, charts, transactions, accounts, transfer
 
 ## At a glance
 
-- **On home:** the Summary and Cumulative Net Worth cards, and the Finance card's icons. Finance has no page of its own.
+- **On home:** the Summary card, and the Finance card's icons. Finance has no page of its own.
 - **Transactions drive everything:** each row is one money movement; the sheet's own formulas turn them into monthly figures.
 - **Accounts hold balances:** a transaction can move its account's Balance as it saves; 🔀 moves money between two accounts.
 - **Checks on the tiles:** red badges flag a stale log, a balance that doesn't match the transactions, and a missed payment.
@@ -17,11 +17,13 @@ Everything about money: a summary card, charts, transactions, accounts, transfer
 
 ### What it shows
 
-- **Net Worth:** the Account tab's total, read from its cell D1.
-- **Monthly Cash Flow:** this month's income less expenditure; green at or above 0, red below.
-- **Monthly Income** and **Monthly Expenditure:** this month's figures alone.
-  - **Hover:** the average of the previous 3 months (fewer early on); the current month never benchmarks itself.
-- **Cumulative Net Worth:** a full-width line of every month, under the summary card.
+Laid out and coloured after Wealthsimple's home screen.
+
+- **Net worth:** the Account tab's total, read from its cell D1.
+- **Spend:** the month's expenditure, its line day by day across the month, and what was earned.
+- **Save:** the month's income less expenditure, over net worth's line by month, and that saving as a share of the net worth the month began with. Red when overspent.
+- **Hover on Spend's figures:** the average of the previous 3 months (fewer early on); the current month never benchmarks itself.
+- **Month:** the latest with transactions; once it is over it reads "last month".
 
 ## Chart
 
